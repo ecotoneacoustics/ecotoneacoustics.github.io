@@ -30,8 +30,8 @@
     })
   }
   ECO.motion = function () {
-    $$('.marks [data-in]').forEach(e => e.style.setProperty('--i', [...e.parentElement.children].indexOf(e))); $$('.plan-rows path').forEach((p, i) => p.style.setProperty('--i', i))
-    once($$('[data-in], .clients'), (e) => e.classList.add('in')); once($$('.clients'), (e) => e.classList.add('near'), '90%'); if ($('.end-plan')) new IntersectionObserver((e) => $('.end').classList.toggle('in', e[0].isIntersecting)).observe($('.end-plan'))
+    $$('.marks [data-in]').forEach(e => e.style.setProperty('--i', [...e.parentElement.children].indexOf(e))); 
+    once($$('[data-in], .clients'), (e) => e.classList.add('in')); once($$('.clients'), (e) => e.classList.add('near'), '90%'); if ($('.end-hall')) new IntersectionObserver((e, me) => { if (!e[0].isIntersecting) return; $('.end').classList.add('in'); me.disconnect() }, { threshold: .3 }).observe($('.end-hall'))
     if (ECO.strip) { ECO.strip($('.strip')); ECO.carpet($('.carpet')); ECO.cut($('.cut')) } if (ECO.reduced) return
     heads(); pictures(); services()
   }

@@ -22,14 +22,20 @@
   // ---- the products from the quotation list (js/quote.js)
   const chosen = document.getElementById('chosen'), Q = window.Quote, products = () => Q ? Q.text() : ''
   if (chosen && Q) {
-    const L = $('ul', chosen)
+    const L = $('ul', chosen), more = $('.chosen-more', chosen), FEW = 3; let all = false, count = 0      // a long list shows its first three lines, the button opens the rest
+    const cut = () => { [...L.children].forEach((li, i) => { li.hidden = !all && i >= FEW }); more.hidden = count <= FEW; more.setAttribute('aria-expanded', all); $('span', more).textContent = all ? 'Show fewer' : `Show all ${count}`; chosen.classList.toggle('all', all && count > FEW) }
+    more.addEventListener('click', () => {
+      const from = L.offsetHeight; all = !all; if (!all) L.scrollTop = 0; cut(); const to = L.offsetHeight
+      if (L.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) L.animate([{ height: from + 'px', overflow: 'hidden' }, { height: to + 'px', overflow: 'hidden' }], { duration: 520, easing: 'cubic-bezier(.16, 1, .3, 1)' })
+      if (!all && chosen.getBoundingClientRect().top < 0) chosen.scrollIntoView({ block: 'start' })
+    })
     const line = (q) => {
       const li = document.createElement('li'), a = document.createElement('a'), t = document.createElement('span'), s = document.createElement('small'), m = document.createElement('input'), x = document.createElement('button'), root = document.documentElement.dataset.root || '../'
       if (q.image && /^[\w/.-]+$/.test(q.image)) { const i = new Image(); i.src = root + q.image; i.alt = ''; i.width = 72; i.height = 54; a.append(i) } a.href = root + 'products/#' + encodeURIComponent(q.product || ''); t.textContent = q.name; s.textContent = q.choice || ''; t.append(s); a.append(t)
       m.type = 'text'; m.placeholder = 'Amount, m²'; m.value = q.amount || ''; m.maxLength = 40; m.setAttribute('aria-label', `Amount of ${q.name}`); m.addEventListener('input', () => Q.amount(q.id, m.value))
       x.type = 'button'; x.setAttribute('aria-label', `Take ${q.name} off the list`); x.innerHTML = '<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="m4 4 10 10M14 4 4 14"/></svg>'; x.addEventListener('click', () => Q.drop(q.id)); li.append(a, m, x); return li
     }
-    Q.on((list) => { chosen.hidden = !list.length; L.replaceChildren(...list.map(line)) })
+    Q.on((list) => { chosen.hidden = !list.length; count = list.length; if (count <= FEW) all = false; const y = L.scrollTop; L.replaceChildren(...list.map(line)); L.scrollTop = y; $('[data-count]', chosen).textContent = `(${count})`; cut() })
     if (Q.list().length) field('about').placeholder = 'For example: a meeting room, about 5 by 7 m, needed in March'
   }
 
@@ -109,7 +115,9 @@
   }
   const other = (way) => { if (check()) { sorry.textContent = ''; send(way); finish(way) } }
   form.addEventListener('submit', (e) => { e.preventDefault(); direct ? straight() : other('mail') }); $$('[data-send]').forEach(b => b.addEventListener('click', () => other(b.dataset.send)))
-  if (!direct) { $('[data-send=mail]').hidden = true; $$('[data-when]').forEach(e => { e.hidden = e.dataset.when !== 'open' }) }
+  // the address under the buttons: always there to read, and a click takes along what is already written
+  const post = $('.send-mail a'), bare = post.href
+  post.addEventListener('click', () => { const s = [value('about'), products() && `Please quote for:\n${products()}`, value('name') && `Name: ${value('name')}`].filter(Boolean).join('\n\n'); post.href = s ? `${bare}?subject=${encodeURIComponent('Project enquiry')}&body=${encodeURIComponent(s).replace(/%0A/g, '%0D%0A')}` : bare })
   draw()
 
   // ---- afterwards: open it again, copy it, change it, or start a new one

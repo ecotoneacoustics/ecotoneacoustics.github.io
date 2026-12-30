@@ -7,6 +7,8 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/textures/*
   Cache-Control: public, max-age=31536000, immutable
+/assets/carpet/*
+  Cache-Control: public, max-age=31536000, immutable
 /assets/scene.json
   Cache-Control: public, max-age=31536000, immutable
 /assets/blueprint.json

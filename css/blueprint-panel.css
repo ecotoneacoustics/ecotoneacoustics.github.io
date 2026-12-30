@@ -23,11 +23,11 @@
 .tuner input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--paper) } .tuner input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--paper) }
 .tuner-switch { -webkit-appearance: none; appearance: none; position: relative; width: 32px; height: 18px; margin: 0; border-radius: 9px; background: rgba(255, 255, 255, .16); cursor: pointer; transition: background-color .18s }
 .tuner-switch::after { content: ''; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--soft); transition: transform .18s, background-color .18s } .tuner-switch:checked { background: var(--accent) } .tuner-switch:checked::after { transform: translateX(14px); background: var(--paper) }
-.tuner .tuner-text { min-height: 36px; color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px }
+.tuner .tuner-text { min-height: 36px; padding: 0 12px; color: var(--text); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7) }
 .tuner-foot { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-top: 1px solid var(--line) }
-.tuner .tuner-save { height: 36px; padding: 0 14px; background: var(--paper); color: var(--ink); font-weight: 500 }
+.tuner .tuner-save { height: 36px; padding: 0 14px; background: #0C0F12; color: #fff; box-shadow: inset 0 0 0 1px rgba(244, 243, 239, .26); font-weight: 500 }
 .tuner-note { padding: 0 16px 12px; color: var(--soft) } .tuner-note:empty { display: none }
-@media (hover: hover) { .tuner .tuner-presets button:not([aria-pressed=true]):hover, .tuner summary:hover { color: var(--mist) } .tuner .tuner-save:hover { background: var(--mist) } }
+@media (hover: hover) { .tuner .tuner-presets button:not([aria-pressed=true]):hover, .tuner summary:hover { color: var(--mist) } .tuner .tuner-save:hover, .tuner .tuner-text:hover { background: #333F47 } }
 @media (max-width: 760px) {
   .tuner { left: 12px; right: 12px; bottom: 12px; width: auto; max-height: min(54%, 460px) } .tuner-row { min-height: 40px } .tuner input[type=range] { height: 28px; background-position: 0 13px } .tuner input[type=range]::-webkit-slider-thumb { width: 18px; height: 18px }
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-version="7f23c7df" data-root="../" class="inner page-contact">
+<html lang="en" data-version="f02b9956" data-root="../" class="inner page-contact">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -60,9 +60,9 @@
             <div><label>Phone or email<input type="text" name="reply" autocomplete="email" required aria-describedby="wrong-reply"></label><p class="enquiry-note" id="wrong-reply" role="status"></p></div>
           </div>
           <div class="chosen" id="chosen" hidden>
-            <div class="chosen-head"><h2>Your quotation list</h2><a class="link" href="../products/">Add more</a></div>
-            <ul></ul>
-            <p class="fine">These products go with your enquiry. Add an amount if you know&nbsp;it.</p>
+            <div class="chosen-head"><h2>Your quotation list <span data-count></span></h2><a class="button line small" href="../products/">Add more</a></div>
+            <ul id="chosen-list" data-lenis-prevent></ul>
+            <button type="button" class="button line small chosen-more" aria-controls="chosen-list" aria-expanded="false" hidden><span></span><svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 7 5 5 5-5"/></svg></button>
           </div>
           <fieldset><legend>What do you need?</legend><label><input type="checkbox" name="need" value="Interior Architecture" data-id="interiors"><span>Interiors</span></label><label><input type="checkbox" name="need" value="Civil Construction" data-id="construction"><span>Construction</span></label><label><input type="checkbox" name="need" value="Acoustic Solutions" data-id="acoustics"><span>Acoustics</span></label><label><input type="checkbox" name="need" value="Acoustic Panelling" data-id="panelling"><span>Panelling</span></label><label><input type="checkbox" name="need" value="Ceiling Systems" data-id="ceilings"><span>Ceilings</span></label><label><input type="checkbox" name="need" value="Carpet &amp; Flooring" data-id="flooring"><span>Carpet &amp; Flooring</span></label><label><input type="checkbox" name="need" value="Partitions" data-id="partitions"><span>Partitions</span></label><label><input type="checkbox" name="need" value="Acoustic Insulation" data-id="insulation"><span>Insulation</span></label><label><input type="checkbox" name="need" value="Acoustic Doors" data-id="doors"><span>Doors</span></label><label><input type="checkbox" name="need" value="Auditorium Solutions" data-id="auditoriums"><span>Auditorium</span></label><label><input type="checkbox" name="need" value="Turnkey Execution" data-id="turnkey"><span>Turnkey</span></label></fieldset>
           <label>Your project<textarea name="about" rows="3" placeholder="For example: a home theatre, about 5 by 7 m, voices are hard to follow"></textarea></label>
@@ -78,19 +78,19 @@
             <p class="enquiry-note" id="wrong-papers" role="alert"></p>
           </div>
           <div class="send">
-            <div class="actions"><button class="button prime" type="submit"><span>Submit</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></button><button class="button line" type="button" data-send="whatsapp"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>Send by WhatsApp</span></button><button class="link" type="button" data-send="mail">Send by email</button></div>
+            <div class="actions"><button class="button prime" type="submit"><span>Submit</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></button><button class="button line" type="button" data-send="whatsapp"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>Send by WhatsApp</span></button></div>
+            <p class="send-mail"><span>Or write to</span> <a href="mailto:marketing@ecotoneacoustics.com">marketing@ecotoneacoustics.com</a></p>
             <div class="sending" hidden><progress max="100" value="0" aria-label="Sending"></progress><p role="status"></p></div>
             <p class="enquiry-note" id="wrong-send" role="alert"></p>
           </div>
-          <p class="fine"><span data-when="direct">Submit sends your enquiry and the documents to our office. WhatsApp and email open with the message ready, and you add the documents&nbsp;there.</span><span data-when="open" hidden>Submit opens your mail program with the message ready. You can read it once more before you send&nbsp;it.</span> <a href="../privacy-policy/">Privacy Policy</a></p>
         </form>
         <div class="enquiry-done" id="enquiry-done" tabindex="-1" hidden>
           <h2><span data-way="direct">Your enquiry is on its way to&nbsp;us.</span><span data-way="whatsapp mail">Your message is&nbsp;ready.</span></h2>
           <p class="lead"><span data-way="direct">Thank you. We will answer at <span data-reply></span>.</span><span data-way="whatsapp">WhatsApp has opened in a new window. Press send there, and it is on its way to&nbsp;us.</span><span data-way="mail">Your mail program has opened with the message. Press send there, and it is on its way to&nbsp;us.</span></p>
           <div class="bring" data-papers><p data-way="direct">The documents you sent</p><p data-way="whatsapp">Your documents are not in the message yet. Add them in the chat, with the plus or the paper&nbsp;clip:</p><p data-way="mail">Your documents are not in the message yet. Attach them in your mail&nbsp;program:</p><ul class="papers-list"></ul></div>
           <pre></pre>
-          <div class="actions" data-way="direct"><button class="button" type="button" data-new><span>Write another enquiry</span></button><a class="link" href="../projects/">See the projects</a></div>
-          <div class="actions" data-way="whatsapp mail"><button class="button" type="button" data-again><span>Open it again</span></button><button class="link" type="button" data-copy>Copy the text</button><button class="link" type="button" data-back>Change something</button></div>
+          <div class="actions" data-way="direct"><button class="button" type="button" data-new><span>Write another enquiry</span></button><a class="button line" href="../projects/">See the projects</a></div>
+          <div class="actions" data-way="whatsapp mail"><button class="button" type="button" data-again><span>Open it again</span></button><button class="button line" type="button" data-copy>Copy the text</button><button class="button line" type="button" data-back>Change something</button></div>
           <p class="fine" data-way="whatsapp mail">Nothing opened? Copy the text and send it to <a href="mailto:marketing@ecotoneacoustics.com">marketing@ecotoneacoustics.com</a>, or call <a href="tel:+917990945511">+91 79909 45511</a>.</p>
         </div>
       </div>
@@ -105,9 +105,9 @@
           <p><span>WhatsApp</span><a href="https://wa.me/919727710701?text=Hello%20Khushnuma%2C%20I%20have%20a%20question%20about%20a%20room." target="_blank" rel="noopener"><svg viewBox="0 0 24 24"  fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>+91 97277 10701</a></p>
           <p><span>Phone</span><a href="tel:+917990945511">+91 79909 45511</a></p>
         </div>
-        <address><h2>Head office</h2>912/913, 9th floor, Aron Spectra, behind Rajpath Rangoli Road, Bodakdev, Ahmedabad 380054<a class="link" href="https://maps.app.goo.gl/gnHGGCwpEhJojNfs9">Open in Maps</a></address>
-        <address><h2>Gallery</h2>Shop No. 3, Ground Floor, Panchvilla Tower, near B.D. Rao Hall, Bhuyangdev Cross Road, Memnagar, Ahmedabad 380052<a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Panchvilla+Tower+Bhuyangdev+Cross+Road+Memnagar+Ahmedabad+380052">Open in Maps</a></address>
-        <address><h2>Factory</h2>Plot C-22,45, Akshar Industrial Park, opp. Zydus Cadila Pharma, Sarkhej Bavla National Highway, Changodar 382213<a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Akshar+Industrial+Park+Sarkhej+Bavla+Highway+Changodar+382213">Open in Maps</a></address>
+        <address><h2>Head office</h2>912/913, 9th floor, Aron Spectra, behind Rajpath Rangoli Road, Bodakdev, Ahmedabad 380054<a class="button line small" href="https://maps.app.goo.gl/gnHGGCwpEhJojNfs9">Open in Maps</a></address>
+        <address><h2>Gallery</h2>Shop No. 3, Ground Floor, Panchvilla Tower, near B.D. Rao Hall, Bhuyangdev Cross Road, Memnagar, Ahmedabad 380052<a class="button line small" href="https://www.google.com/maps/search/?api=1&amp;query=Panchvilla+Tower+Bhuyangdev+Cross+Road+Memnagar+Ahmedabad+380052">Open in Maps</a></address>
+        <address><h2>Factory</h2>Plot C-22,45, Akshar Industrial Park, opp. Zydus Cadila Pharma, Sarkhej Bavla National Highway, Changodar 382213<a class="button line small" href="https://www.google.com/maps/search/?api=1&amp;query=Akshar+Industrial+Park+Sarkhej+Bavla+Highway+Changodar+382213">Open in Maps</a></address>
       </div>
     </section>
   </main>
@@ -144,11 +144,12 @@
         <a href="https://maps.app.goo.gl/gnHGGCwpEhJojNfs9">Open in Maps</a>
       </address>
     </div>
-    <div class="end-plan" aria-hidden="true">
-      <svg class="plan" viewBox="0 0 2640 1920" fill="none" aria-hidden="true">
-        <path class="plan-stage" d="M476 10l23 16l38 22l43 20l32 12l51 17l37 9l60 13l44 8l72 9l52 6l119 8l153 4l220 1l124 -1l131 -6l117 -11l107 -15l99 -20l46 -12l44 -13l42 -13l40 -15l38 -16l52 -26"/>
-        <g class="plan-rows"><path d="M142 573A3639 3639 0 0 0 2498 573"/><path d="M141 670A3731 3731 0 0 0 2499 670"/><path d="M140 766A3823 3823 0 0 0 2500 766"/><path d="M139 863A3915 3915 0 0 0 2501 863"/><path d="M139 959A4007 4007 0 0 0 2501 959"/><path d="M138 1055A4099 4099 0 0 0 2502 1055"/><path d="M137 1151A4191 4191 0 0 0 2503 1151"/><path d="M136 1246A4283 4283 0 0 0 2504 1246"/><path d="M136 1342A4375 4375 0 0 0 2504 1342"/><path d="M135 1437A4467 4467 0 0 0 2505 1437"/><path d="M135 1532A4559 4559 0 0 0 2505 1532"/><path d="M134 1627A4651 4651 0 0 0 2506 1627"/><path d="M133 1722A4743 4743 0 0 0 2507 1722"/></g>
-      </svg>
+    <div class="end-hall">
+      <picture>
+        <source media="(max-width: 760px)" srcset="../assets/images/footer/hall-tall-s.webp 800w, ../assets/images/footer/hall-tall.webp 1200w" sizes="100vw" width="1200" height="960">
+        <img src="../assets/images/footer/hall-wide.webp" srcset="../assets/images/footer/hall-wide-m.webp 1440w, ../assets/images/footer/hall-wide.webp 2400w" sizes="100vw" alt="An auditorium seen from the last row: the seats, the stage with its projection screen, oak walls and a ceiling of timber fins" width="2400" height="1104" loading="lazy" decoding="async">
+      </picture>
+      <i></i><i></i>
     </div>
     <div class="wrap end-line"><p>Khushnuma Enterprise</p><p class="end-social"><a href="https://www.instagram.com/ecotone.acoustics">Instagram</a><a href="https://www.facebook.com/ecotone222?mibextid=ZbWKwL">Facebook</a><a href="https://in.linkedin.com/in/kalpesh-patel-jitu-ecotone-acoustics-606a5055">LinkedIn</a></p><p class="end-legal"><a href="../privacy-policy/">Privacy Policy</a><a href="../terms/">Terms &amp; Conditions</a></p><a class="end-up" href="#start">Back to top</a></div>
   </footer>

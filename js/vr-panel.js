@@ -28,7 +28,7 @@
     if (spec.size) sizes(spec)
     if (spec.wall) {
       const li = el('div', 'vr-group'); li.dataset.id = 'wall'; li.innerHTML = `<button type="button" class="vr-row" aria-expanded="false"><i class="patch"><img src="${image('sliding-partition', 'oak')}" alt=""></i><span><b>Sliding partition</b><small>One room or two</small></span></button><div class="vr-options"><div class="vr-inner"></div></div>`
-      $('.vr-row', li).addEventListener('click', () => unfold(open === 'wall' && !phone.matches ? '' : 'wall')); list.append(li); const s = el('label', 'vr-slide', `<span>Close the wall</span><input type="range" min="0" max="100" value="${vr.room.wall * 100}">`), a = el('a', 'link', 'Product details'), r = $('input', s); a.href = `${root}products/?view=sliding-partition#sliding-partition`
+      $('.vr-row', li).addEventListener('click', () => unfold(open === 'wall' && !phone.matches ? '' : 'wall')); list.append(li); const s = el('label', 'vr-slide', `<span>Close the wall</span><input type="range" min="0" max="100" value="${vr.room.wall * 100}">`), a = el('a', 'button line small', 'Product details'), r = $('input', s); a.href = `${root}products/?view=sliding-partition#sliding-partition`
       r.addEventListener('input', () => { vr.shut(vr.room, r.value / 100); fillOf(r) }); $('.vr-inner', li).append(s, a); fillOf(r)
     }
     if (spec.lights) {
@@ -53,7 +53,7 @@
     }
     const u = el('div', 'vr-kinds'); u.setAttribute('role', 'group'); u.setAttribute('aria-label', 'Unit')
     for (const [k, t] of [[false, 'Metres'], [true, 'Feet']]) { const b = el('button', '', t); b.type = 'button'; b.addEventListener('click', () => { feet = k; try { localStorage.setItem('khushnuma-feet', k ? '1' : '0') } catch (e) {} tell() }); all.push(() => b.setAttribute('aria-pressed', feet === k)); u.append(b) }
-    const a = el('a', 'link', 'Send us your plan'); a.href = `${root}contact/`; into.append(u, sum, a); tell()
+    const a = el('a', 'button line small', 'Send us your plan'); a.href = `${root}contact/`; into.append(u, sum, a); tell()
   }
   const fillOf = (r) => r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min))
   function name (g) { const c = vr.room.pick[side][g.id], li = $(`[data-id=${g.id}]`, list), q = goods[c.p]; $('small', li).textContent = q.extra ? finishOf(c).name : `${q.name}, ${finishOf(c).name}`; const p = $('.patch', li); p.outerHTML = patch(c) }
@@ -68,7 +68,7 @@
     if (k.products.length > 1) into.append(tiles(k.products.map(p => ({ c: { p, f: p === c.p ? c.f : like(p, c.f) }, label: goods[p].name, on: p === c.p })), g, 'designs'))
     const F_ = goods[c.p].finishes; if (F_.length > 1 || k.products.length === 1) into.append(tiles(F_.map(f => ({ c: { p: c.p, f: f.id }, label: f.name, on: f.id === c.f })), g, k.products.length > 1 ? 'ways' : 'finishes'))
     if (F.patterned[c.p]) { const s = el('label', 'vr-slide', `<span>Pattern size</span><input type="range" min="60" max="300" step="20" value="${(c.size || 1) * 100}">`), r = $('input', s); r.addEventListener('input', () => { fillOf(r); clearTimeout(r.t); r.t = setTimeout(() => choose(g, { ...vr.room.pick[side][g.id], size: r.value / 100 }, true), 60) }); fillOf(r); into.append(s) }
-    if (!goods[c.p].extra) { const a = el('a', 'link', 'Product details'); a.href = `${root}products/?view=${c.p}#${c.p}`; into.append(a) }
+    if (!goods[c.p].extra) { const a = el('a', 'button line small', 'Product details'); a.href = `${root}products/?view=${c.p}#${c.p}`; into.append(a) }
   }
   const like = (p, f) => (goods[p].finishes.find(q => q.id === f) || goods[p].finishes[0]).id
   function tiles (L, g, cls) {
@@ -87,7 +87,7 @@
   function marks () { const p = vr.room.pick[side]; $$('button', looks).forEach((b, i) => { const L = vr.room.spec.looks[i][1]; b.setAttribute('aria-pressed', Object.keys(L).every(k => same(parse(L[k]), p[k]))) }) }
 
   // ---------------------------------------------------------------- the quotation list
-  const foot = $('.vr-foot'), more = $('.link', foot)
+  const foot = $('.vr-foot'), more = $('.button.line', foot)
   function added (on) { foot.classList.toggle('done', on); $('button span', foot).textContent = on ? 'Added to my quote' : 'Add to my quote'; more.hidden = !(window.Quote && Quote.list().length) }
   function quote () {
     const p = vr.room.pick[side]; let n = 0; for (const g of vr.room.spec.groups) { const c = p[g.id], q = goods[c.p]; if (q.extra) continue; const f = finishOf(c); n++; Quote.add({ id: `${q.id}/${f.id}`, product: q.id, name: q.name, kind: kinds[q.cat], choice: vr.room.spec.size ? `${f.name}, ${ECO.VR.own.area(vr.room, g.id) ? `about ${square(ECO.VR.own.area(vr.room, g.id))}, ` : ''}for a room of ${measure()}` : `${f.name}, seen in the ${vr.room.spec.title}`, image: `assets/images/products/small/${q.picture}-${f.id}.webp`, link: `products/#${q.id}` }) }
@@ -112,7 +112,7 @@
     await vr.show(name_); if (busy !== name_) return; side = 0; rows(); stand(); vr.need = true; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); bar.style.setProperty('--p', 1); html.classList.remove('vr-loading'); added(false); if (phone.matches) { const b = $(`.vr-rooms [data-room=${name_}]`), s = b.parentElement; s.scrollLeft = b.offsetLeft - s.firstElementChild.offsetLeft - 20 }
     history.replaceState(null, '', `?room=${name_}`)
   }
-  let busy = ''; const go = (n, look) => { if (busy === n) return; busy = n; enter(n, look).catch(e => { console.error(e); busy = ''; $('span', load).textContent = 'The room could not be loaded. Please try again'; $('strong', load).innerHTML = `<a class="link" href="${root}products/">See the products</a>` }) }
+  let busy = ''; const go = (n, look) => { if (busy === n) return; busy = n; enter(n, look).catch(e => { console.error(e); busy = ''; $('span', load).textContent = 'The room could not be loaded. Please try again'; $('strong', load).innerHTML = `<a class="button line" href="${root}products/">See the products</a>` }) }
 
   // ---------------------------------------------------------------- places to stand
   function stand () {
@@ -142,7 +142,7 @@
     })
     const up = (e) => {
       if (!down.delete(e.pointerId)) return; gap = 0; if (down.size) return
-      if (far < 6 && e.type === 'pointerup') { const r = canvas.getBoundingClientRect(), u = vr.under(e.clientX - r.left, e.clientY - r.top); if (u.group) { if (vr.compare && u.side !== side) pressSide(u.side); fold(true); unfold(u.group.id); vr.glow(u.group.id) } } else if (performance.now() - last < 60 && !ECO.reduced) vr.spin = speed.map(v => Math.max(-1800, Math.min(1800, v)))
+      if (far < 6 && e.type === 'pointerup') { const r = canvas.getBoundingClientRect(), u = vr.under(e.clientX - r.left, e.clientY - r.top); if (u.group) { if (bare()) return; if (vr.compare && u.side !== side) pressSide(u.side); fold(true); unfold(u.group.id); vr.glow(u.group.id) } } else if (performance.now() - last < 60 && !ECO.reduced) vr.spin = speed.map(v => Math.max(-1800, Math.min(1800, v)))
     }
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('wheel', e => { e.preventDefault(); vr.zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .0022)) }, { passive: false })
     canvas.addEventListener('keydown', e => { const k = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 45], ArrowDown: [0, -45] }[e.key]; if (k) { e.preventDefault(); vr.turn(...k) } else if (/^[1-4]$/.test(e.key)) vr.go(e.key - 1); else if (e.key === '+' || e.key === '=') vr.zoom(.9); else if (e.key === '-') vr.zoom(1.1) })
@@ -150,10 +150,14 @@
     h.addEventListener('keydown', e => { const d = { ArrowLeft: -.03, ArrowRight: .03 }[e.key]; if (d) { e.preventDefault(); line(vr.split + d) } })
     $$('.vr-sides button').forEach(b => b.addEventListener('click', () => { pressSide(+b.dataset.side); tried = true }))
   }
-  function aside (quick) { if (panel.offsetWidth > box.clientWidth * .8) vr.aside(0, panel.classList.contains('away') ? 0 : panel.offsetHeight * .46, quick); else vr.aside(-(panel.offsetWidth + panel.offsetLeft) * .42, 0, quick) }
-  function fold (on) { panel.classList.toggle('away', !on); aside(); $('.vr-fold').setAttribute('aria-expanded', on) }
+  function aside (quick) { if (html.classList.contains('vr-bare')) vr.aside(0, 0, quick); else if (panel.offsetWidth > box.clientWidth * .8) vr.aside(0, panel.classList.contains('away') ? 0 : panel.offsetHeight * .46, quick); else vr.aside(panel.classList.contains('away') ? 0 : -(panel.offsetWidth + panel.offsetLeft) * .42, 0, quick) }
+  /** the panel in and out. The focus goes along: to the small button that stays, and back into the panel */
+  function fold (on, byHand) { if (panel.classList.contains('away') !== on) return; panel.classList.toggle('away', !on); html.classList.toggle('vr-folded', !on); aside(); for (const b of $$('.vr-fold, .vr-open')) b.setAttribute('aria-expanded', on); if (byHand) $(on ? '.vr-fold' : '.vr-open').focus({ preventScroll: true }) }
+  /** the bare room: nothing but the picture and one small button, which fades while nobody moves */
+  let still = 0; const awake = () => { if (!bare()) return; html.classList.remove('vr-still'); clearTimeout(still); still = setTimeout(() => html.classList.add('vr-still'), 2600) }, bare = () => html.classList.contains('vr-bare')
+  function strip (on, byHand) { if (bare() === on) return; html.classList.toggle('vr-bare', on); html.classList.remove('vr-still'); clearTimeout(still); aside(); if (on) awake(); if (byHand) $(on ? '.vr-show' : '[data-do=hide]').focus({ preventScroll: true }) }
   const DO = {
-    compare: () => compare(!vr.compare), quote,
+    compare: () => compare(!vr.compare), quote, hide: () => strip(true, true), show: () => strip(false, true),
     share: async () => { const u = url(); try { await navigator.clipboard.writeText(u); say('Link copied. It opens this room with these materials.') } catch (e) { prompt_(u) } },
     full: () => { if (document.fullscreenElement) document.exitFullscreen(); else if (html.requestFullscreen) html.requestFullscreen().catch(() => {}) }
   }
@@ -163,9 +167,14 @@
   const q = new URLSearchParams(location.search), first = ROOMS[q.get('room')] ? q.get('room') : 'own'
   for (const n of ['own', ...Object.keys(ROOMS).filter(n => n !== 'own')]) { const b = el('button', '', ROOMS[n].title); b.type = 'button'; b.dataset.room = n; b.addEventListener('click', () => { go(n); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }) }); $('.vr-rooms').append(b) }
   document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && DO[b.dataset.do]) DO[b.dataset.do]() })
-  $('.vr-fold').addEventListener('click', () => fold(panel.classList.contains('away'))); if (!html.requestFullscreen) $('[data-do=full]').remove()
+  $('.vr-fold').addEventListener('click', () => fold(false, true)); $('.vr-open').addEventListener('click', () => fold(true, true))
+  for (const n of ['pointermove', 'pointerdown', 'keydown']) addEventListener(n, awake, { passive: true })
+  addEventListener('keydown', e => { if (e.key === 'Escape' && bare() && !document.fullscreenElement) strip(false, true); else if ((e.key === 'h' || e.key === 'H') && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|TEXTAREA/.test(e.target.tagName)) strip(!bare(), true) })
+  // the cross always leads to the homepage, also out of the full screen and from a copy on the own computer
+  $('[data-do=leave]').addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const home = new URL(location.protocol === 'file:' ? root + 'index.html' : root || './', location.href).href, off = document.fullscreenElement ? document.exitFullscreen().catch(() => {}) : Promise.resolve(); off.then(() => location.assign(home)) })
+  if (!html.requestFullscreen) $('[data-do=full]').remove()
   document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; $('[data-do=full]').setAttribute('aria-pressed', on); $('[data-do=full] span').textContent = on ? 'Small screen' : 'Full screen' })
-  try { vr = window.vr = new Viewer(canvas) } catch (e) { html.classList.remove('vr-loading'); html.classList.add('vr-none'); box.append(el('p', 'vr-plain', `This device cannot show rooms in 3D. <a class="link" href="${root}products/">See the products</a>`)); return }
+  try { vr = window.vr = new Viewer(canvas) } catch (e) { html.classList.remove('vr-loading'); html.classList.add('vr-none'); box.append(el('p', 'vr-plain', `This device cannot show rooms in 3D. <a class="button line" href="${root}products/">See the products</a>`)); return }
   const fit = () => { vr.size(box.clientWidth, box.clientHeight); aside(true) }; fit(); new ResizeObserver(fit).observe(box); new ResizeObserver(() => aside()).observe(panel); phone.addEventListener('change', () => { if (vr.room) unfold(open || vr.room.spec.groups[0].id) })
   ECO.assets.onProgress(p => { if (html.classList.contains('vr-loading')) $('b', load).style.setProperty('--p', .04 + .9 * p) })
   vr.on('frame', dots); vr.on('go', i => $$('button', places).forEach((b, j) => b.setAttribute('aria-pressed', i === j))); hands(); if (window.Quote) Quote.on(() => added(foot.classList.contains('done')))
