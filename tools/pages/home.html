@@ -1,0 +1,566 @@
+
+  <script>
+    (function (d) {
+      if (!('WebGL2RenderingContext' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still/.test(location.search)) return
+      d.classList.add('film')
+      // the 3D begins to load right away, in a thread of its own (js/worker.js, js/remote.js)
+      if (!window.Worker || !HTMLCanvasElement.prototype.transferControlToOffscreen || location.protocol === 'file:' || /[?&]direct/.test(location.search)) return
+      try { window.ECO_3D = new Worker('js/worker.js?v=' + d.dataset.version); ECO_3D.onerror = function () { ECO_3D = null } } catch (e) { window.ECO_3D = null }
+    })(document.documentElement)
+  </script><!--SCRIPTS-->
+  <script src="@/js/blueprint-settings.js" defer></script>
+  <script src="@/js/stories.js" defer></script>
+  <script src="@/js/annotation.js" defer></script>
+  <script src="@/js/film.js" defer></script>
+  <script src="@/js/zoom.js" defer></script>
+  <script src="@/js/gates.js" defer></script>
+  <script src="@/js/reels/auditorium.js" defer></script>
+  <script src="@/js/reels/office.js" defer></script>
+  <script src="@/js/reels/classroom.js" defer></script>
+  <script src="@/js/texts.js" defer></script>
+  <script src="@/js/remote.js" defer></script>
+  <script src="@/js/legend.js" defer></script>
+  <script src="@/js/showroom.js" defer></script>
+  <script src="@/js/page.js" defer></script><!--MAIN-->  <div class="loader" aria-hidden="true">
+    <p class="loader-note">Preparing the hall</p>
+    <p class="loader-count"><span>0</span></p>
+    <i class="loader-line"></i>
+  </div>
+
+  <!-- the 3D stands still behind the page. Reels let it show, pages cover it -->
+  <div class="hall" aria-hidden="true">
+    <canvas id="scene"></canvas>
+    <div class="veil-opening"><div class="shade shade-top"></div><div class="shade shade-left"></div><div class="shade shade-right"></div><div class="shade shade-foot"></div><div class="shade shade-corner"></div><div class="shade shade-halves"></div></div>
+    <div class="veil-office"><div class="shade shade-top"></div><div class="shade shade-left"></div><div class="shade shade-right"></div><div class="shade shade-foot"></div><div class="shade shade-corner"></div></div>
+    <div class="veil-classroom"><div class="shade shade-top"></div><div class="shade shade-left"></div><div class="shade shade-right"></div><div class="shade shade-foot"></div><div class="shade shade-corner"></div></div>
+    <div class="told"><div class="told-left"></div><div class="told-right"></div><svg><polyline class="told-under"/><polyline/></svg><i class="told-end"></i><b class="told-number">1</b><b class="told-number">2</b><b class="told-number">3</b></div>
+  </div>
+
+  <nav class="where" aria-label="Where you are">
+    <a class="where-all" href="#spaces"><svg viewBox="0 0 26 20" width="26" height="20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1 1h13v10H1zM17 1h8v7h-8zM17 11h8v8h-8z"/></svg><span>All spaces</span></a>
+    <button type="button" aria-expanded="false" aria-controls="chapters"><span class="sr">Chapters. Now: </span><span class="where-name"></span><i></i></button>
+    <div class="where-list" id="chapters">
+      <div data-of="auditorium"><p>Auditorium</p><ul><li><a href="#auditorium">Building the hall</a></li><li><a href="#hall">The finished hall</a></li><li><a href="#speakers">Speakers</a></li><li><a href="#hall-ceiling">Acoustic ceiling</a></li><li><a href="#hall-walls">Acoustic panels</a></li><li><a href="#hall-seats">Seating and floor</a></li></ul></div>
+      <div data-of="auditorium"><p>What the finish does</p><ul><li><a href="#untreated">Without treatment</a></li><li><a href="#compare">Before and after</a></li></ul></div>
+      <div data-of="auditorium"><p>Mini Theatre</p><ul><li><a href="#passage">The way there</a></li><li><a href="#home-theatre">Mini Theatre</a></li><li><a href="#theatre-parts">Part by part</a></li></ul></div>
+      <div data-of="office"><p>Office</p><ul><li><a href="#office">The bare room</a></li><li><a href="#office-ceiling">The ceiling comes in</a></li><li><a href="#office-parts">Part by part</a></li><li><a href="#partition">The movable wall</a></li></ul></div>
+      <div data-of="classroom"><p>Classroom</p><ul><li><a href="#classroom">The bare room</a></li><li><a href="#class-ceiling">The ceiling comes in</a></li><li><a href="#class-parts">Part by part</a></li><li><a href="#last-row">The last row</a></li></ul></div>
+      <div class="where-other"><p>Go straight to</p><ul><li data-not="auditorium"><a href="#auditorium">Auditorium &amp; Mini Theatre</a></li><li data-not="office"><a href="#office">Office</a></li><li data-not="classroom"><a href="#classroom">Classroom</a></li></ul></div>
+    </div>
+  </nav>
+  <p class="sr" id="said" aria-live="polite"></p>
+
+  <main id="start">
+    <div class="reel" id="opening" data-tone="dark" tabindex="-1">
+      <div class="view">
+
+        <section class="chapter hero" id="home">
+          <img class="still" src="@/assets/images/stills/hall.webp" alt="" width="1600" height="900" decoding="async" loading="lazy">
+          <div class="copy">
+            <div class="hero-head">
+              <p class="mark">Acoustic &amp; Interior Solutions</p>
+              <h1>Great&nbsp;spaces deserve&nbsp;great acoustics.</h1>
+            </div>
+            <div class="hero-base">
+              <p class="lead">Thoughtfully designed acoustic and interior solutions that make every space more comfortable, functional and beautiful.</p>
+              <p class="actions"><a class="button prime" href="@/contact/"><span>Start a New Project</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a class="link" href="@/services/">See our services</a></p>
+              <p class="hint" aria-hidden="true"><i></i><span>Scroll to build the hall</span></p>
+            </div>
+          </div>
+          <button class="tune" type="button" hidden aria-expanded="false" aria-controls="blueprint-panel"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M2 6h9M15 6h3M2 14h3M9 14h9"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></svg><span class="sr">Blueprint settings</span></button>
+        </section>
+
+        <ol class="steps" aria-label="How the hall is built">
+          <li>Foundation</li><li>Walls</li><li>Seating</li><li>Ceiling</li><li>Light</li>
+        </ol>
+
+        <section class="chapter low" id="hall" aria-label="The finished hall"><i id="auditorium"></i>
+          <img class="still" src="@/assets/images/stills/beyond.webp" alt="The finished auditorium with its curved oak ceiling and lit timber walls" width="1600" height="900" decoding="async" loading="lazy">
+          <div class="copy">
+            <h2 class="say"><span class="see">Beautiful to look&nbsp;at.</span> <span class="feel">Better to&nbsp;experience.</span></h2>
+          </div>
+        </section>
+
+        <section class="story" aria-label="Speakers, auditorium">
+          <img class="still" src="@/assets/images/stills/hall-speakers.webp" alt="A hanging column of black loudspeakers beside the stage, its sound runs out over the rows" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="hall-speakers"><i class="rule"></i><h3>Speakers</h3>
+              <div class="fold gist"><p>Two columns of loudspeakers hang left and right of the stage. Every sound you follow through this hall starts&nbsp;here.</p></div>
+              <div class="fold inside" id="in-hall-speakers"><div><ol class="inside-list">
+                <li><button type="button"><span>Grille and cabinet</span></button><div class="fold"><p>Each cabinet sends its sound forward through a steel grille. Stacked and slightly curved, they work as one tall&nbsp;source.</p></div></li>
+                <li><button type="button"><span>Direct sound</span></button><div class="fold"><p>It runs out over the rows, spreads on the way and reaches the front, the middle and the back one after the&nbsp;other.</p></div></li>
+                <li><button type="button"><span>First reflections</span></button><div class="fold"><p>Some of it meets the ceiling and the walls and arrives a moment later. Weak and early, it makes voices&nbsp;fuller.</p></div></li>
+              </ol></div></div>
+              <button class="inside-open" type="button" hidden aria-expanded="false" aria-controls="in-hall-speakers" data-ask="See how they work"><i></i><span>See how they work</span></button>
+            </li>
+          </ol>
+        </section>
+
+        <section class="story" aria-label="Acoustic ceiling, auditorium">
+          <img class="still" src="@/assets/images/stills/hall-ceiling.webp" alt="Long curved oak slats with lines of light above the rows" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="hall-ceiling"><i class="rule"></i><h3>Acoustic&nbsp;ceiling</h3>
+              <div class="fold gist"><p>The largest surface of the hall. Its curves carry the sound from the stage to every row, evenly up to the last&nbsp;one.</p></div>
+              <div class="fold inside" id="in-hall-ceiling"><div><ol class="inside-list">
+                <li><button type="button"><span>Made to spread sound</span></button><div class="fold"><p>A flat ceiling throws sound back in one piece. Slats at changing heights break it up and pass it on in many&nbsp;directions.</p></div></li>
+                <li><button type="button"><span>Oak slats</span></button><div class="fold"><p>Every slat is set on its own, so the curve can follow the&nbsp;room.</p></div></li>
+                <li><button type="button"><span>Dark ceiling, lines of light</span></button><div class="fold"><p>Light runs along the edge of each wave, and the ceiling above it&nbsp;disappears.</p></div></li>
+              </ol></div></div>
+              <button class="inside-open" type="button" hidden aria-expanded="false" aria-controls="in-hall-ceiling" data-ask="See the construction"><i></i><span>See the construction</span></button>
+            </li>
+          </ol>
+        </section>
+
+        <section class="story" aria-label="Acoustic panels, auditorium">
+          <img class="still" src="@/assets/images/stills/hall-walls.webp" alt="A perforated oak board pulled away from the wall, with the soft core and the backing behind it" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="hall-walls"><i class="rule"></i><h3>Acoustic&nbsp;panels</h3>
+              <div class="fold gist"><p>Perforated oak along the walls. It looks like wood and works like a sponge: sound goes in and does not come back&nbsp;out.</p></div>
+              <div class="fold inside" id="in-hall-walls"><div><ol class="inside-list">
+                <li><button type="button"><span>Perforated oak board</span></button><div class="fold"><p>Sound enters through thousands of small openings instead of bouncing&nbsp;off.</p></div></li>
+                <li><button type="button"><span>Soft core</span></button><div class="fold"><p>Here the moving air slows down, and the sound loses its&nbsp;strength.</p></div></li>
+                <li><button type="button"><span>Air space and backing</span></button><div class="fold"><p>The little that is left ends here. Nothing travels on into the next&nbsp;room.</p></div></li>
+              </ol><label class="inside-pull"><span>Pull the layers apart</span><input type="range" min="0" max="100" value="100" data-num="bay"></label></div></div>
+              <button class="inside-open" type="button" hidden aria-expanded="false" aria-controls="in-hall-walls" data-ask="See the layers"><i></i><span>See the layers</span></button>
+            </li>
+          </ol>
+        </section>
+
+        <section class="story" aria-label="Seating, auditorium">
+          <img class="still" src="@/assets/images/stills/hall-seats.webp" alt="Upholstered auditorium seats from close by" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="hall-seats"><i class="rule"></i><h3>Seating</h3>
+              <div class="fold gist"><p>Upholstered seats in curved rows. They take in sound just as the audience does, so the hall sounds alike on a quiet rehearsal and a full&nbsp;evening.</p></div>
+              <div class="fold inside" id="in-hall-seats"><div><ol class="inside-list">
+                <li><button type="button"><span>Woven fabric</span></button><div class="fold"><p>The open weave lets sound pass into the&nbsp;seat.</p></div></li>
+                <li><button type="button"><span>Soft padding</span></button><div class="fold"><p>An upholstered seat takes in almost as much sound as the person who sits in&nbsp;it.</p></div></li>
+                <li><button type="button"><span>Rising rows</span></button><div class="fold"><p>No seat hides behind the one in front. Everyone gets a clear view and the direct&nbsp;sound.</p></div></li>
+              </ol></div></div>
+              <button class="inside-open" type="button" hidden aria-expanded="false" aria-controls="in-hall-seats" data-ask="See the details"><i></i><span>See the details</span></button>
+            </li>
+          </ol>
+        </section>
+
+        <section class="story" aria-label="Flooring, auditorium">
+          <img class="still" src="@/assets/images/stills/hall-floor.webp" alt="Short pile carpet on the steps between the rows" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="hall-floor"><i class="rule"></i><h3>Flooring</h3>
+              <div class="fold gist"><p>Carpet between the rows quiets every step and keeps sound from coming back up off the&nbsp;floor.</p></div>
+              <div class="fold inside" id="in-hall-floor"><div><ol class="inside-list">
+                <li><button type="button"><span>Short pile carpet</span></button><div class="fold"><p>Hard wearing, and soft enough to take in&nbsp;footsteps.</p></div></li>
+                <li><button type="button"><span>Underlay</span></button><div class="fold"><p>Adds comfort and holds back the knock of&nbsp;heels.</p></div></li>
+                <li><button type="button"><span>Screed</span></button><div class="fold"><p>A level base for everything above&nbsp;it.</p></div></li>
+              </ol></div></div>
+              <button class="inside-open" type="button" hidden aria-expanded="false" aria-controls="in-hall-floor" data-ask="See the layers"><i></i><span>See the layers</span></button>
+            </li>
+          </ol>
+        </section>
+
+        <section class="chapter low" id="untreated">
+          <img class="still" src="@/assets/images/stills/echo.webp" alt="The same hall in bare concrete, sound comes back from every wall and does not settle" width="1600" height="900" decoding="async" loading="lazy">
+          <div class="copy">
+            <h2>When a space doesn&rsquo;t feel&nbsp;right</h2>
+            <p>Every word comes back, and the next one gets&nbsp;lost.</p>
+          </div>
+        </section>
+
+        <section class="chapter halves" id="compare" aria-label="The same hall, before and after treatment">
+          <img class="still" src="@/assets/images/stills/compare.webp" alt="The same hall twice: bare concrete full of reflections, and finished in timber with a calm sound" width="1600" height="900" decoding="async" loading="lazy">
+          <div class="copy">
+            <div class="half"><h3>Before</h3><p>Bare walls send every word&nbsp;back.</p></div>
+            <div class="half"><h3>After</h3><p>Panels and slats let it&nbsp;settle.</p></div>
+          </div>
+        </section>
+        <div class="divider" role="slider" tabindex="-1" aria-label="Line between the hall before and after treatment" aria-orientation="horizontal" aria-valuemin="15" aria-valuemax="85" aria-valuenow="50"><i><svg viewBox="0 0 24 12" width="24" height="12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M7 1 2 6l5 5M17 1l5 5-5 5"/></svg></i></div>
+
+        <section class="chapter low" id="calm">
+          <img class="still" src="@/assets/images/stills/calm.webp" alt="The hall with its timber walls and slatted ceiling, the sound is low and even" width="1600" height="900" decoding="async" loading="lazy">
+          <div class="copy">
+            <h2>The same&nbsp;hall, after&nbsp;treatment</h2>
+            <p>Every surface does its part, and the room becomes&nbsp;calm.</p>
+            <p class="actions pair"><a class="button prime" href="@/vr-visualisation/?room=auditorium"><span>Explore VR Visualisation</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a class="button line" href="@/contact/"><span>Contact Us</span></a></p>
+          </div>
+        </section>
+
+        <section class="chapter low place" id="home-theatre" aria-label="Mini Theatre">
+          <img class="still" src="@/assets/images/stills/home-theatre.webp" alt="A mini theatre with eight leather recliners, fabric wall panels with light between them and a slatted timber ceiling" width="1600" height="900" decoding="async" loading="lazy">
+          <div class="copy"><h3>Mini Theatre</h3><p>The film fills the room and stays in&nbsp;it.</p></div>
+        </section>
+
+        <section class="story" aria-label="Acoustic wall, mini theatre">
+          <img class="still" src="@/assets/images/stills/theatre-walls.webp" alt="A fabric wall panel taken apart: cloth in front, wool behind it, a timber frame on the wall" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="theatre-walls"><i class="rule"></i><h3>Acoustic wall</h3>
+              <div class="fold gist"><p>Fabric panels line both side walls, with slim lines of light between them. In a small room the walls are close, so they matter&nbsp;most.</p></div>
+              <div class="fold inside" id="in-theatre-walls"><div><ol class="inside-list">
+                <li><button type="button"><span>Fabric</span></button><div class="fold"><p>The weave is open, so sound passes through instead of bouncing&nbsp;off.</p></div></li>
+                <li><button type="button"><span>Insulation wool</span></button><div class="fold"><p>The wool slows the moving air until the sound&nbsp;fades.</p></div></li>
+                <li><button type="button"><span>Timber frame</span></button><div class="fold"><p>It holds the panel off the wall. The space behind it helps with the lower&nbsp;tones.</p></div></li>
+              </ol><label class="inside-pull"><span>Pull the layers apart</span><input type="range" min="0" max="100" value="100" data-num="layers"></label></div></div>
+              <button class="inside-open" type="button" hidden aria-expanded="false" aria-controls="in-theatre-walls" data-ask="See the layers"><i></i><span>See the layers</span></button>
+            </li>
+          </ol>
+        </section>
+
+        <section class="story" aria-label="Acoustic ceiling, mini theatre">
+          <img class="still" src="@/assets/images/stills/theatre-ceiling.webp" alt="The ceiling of the mini theatre in three layers: walnut slats, a dark board and wool above it" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="theatre-ceiling"><i class="rule"></i><h3>Acoustic&nbsp;ceiling</h3>
+              <div class="fold gist"><p>Walnut slats hang below a dark ceiling, so the picture stays the brightest thing in the&nbsp;room.</p></div>
+              <div class="fold inside" id="in-theatre-ceiling"><div><ol class="inside-list">
+                <li><button type="button"><span>Walnut slats</span></button><div class="fold"><p>Sound slips through the gaps, and the edges scatter what comes&nbsp;back.</p></div></li>
+                <li><button type="button"><span>Dark ceiling board</span></button><div class="fold"><p>It closes the room and adds no&nbsp;glare.</p></div></li>
+                <li><button type="button"><span>Insulation wool</span></button><div class="fold"><p>It calms the low tones and helps to keep the film out of the rooms&nbsp;above.</p></div></li>
+              </ol></div></div>
+              <button class="inside-open" type="button" hidden aria-expanded="false" aria-controls="in-theatre-ceiling" data-ask="See the layers"><i></i><span>See the layers</span></button>
+            </li>
+          </ol>
+        </section>
+
+        <section class="story" aria-label="Seating, mini theatre">
+          <img class="still" src="@/assets/images/stills/theatre-seats.webp" alt="Leather recliners on thick carpet" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="theatre-seats"><i class="rule"></i><h3>Seating</h3>
+              <div class="fold gist"><p>Eight leather recliners in two rows. Every seat has a clear view of the screen and a clear line to the&nbsp;sound.</p></div>
+              <div class="fold inside" id="in-theatre-seats"><div><ol class="inside-list">
+                <li><button type="button"><span>Leather</span></button><div class="fold"><p>Smooth, warm and easy to care&nbsp;for.</p></div></li>
+                <li><button type="button"><span>Deep padding</span></button><div class="fold"><p>Soft under the leather, so the seat takes in part of the sound around&nbsp;you.</p></div></li>
+                <li><button type="button"><span>A step for the second row</span></button><div class="fold"><p>The back row looks over the front one, not at&nbsp;it.</p></div></li>
+              </ol></div></div>
+              <button class="inside-open" type="button" hidden aria-expanded="false" aria-controls="in-theatre-seats" data-ask="See the details"><i></i><span>See the details</span></button>
+            </li>
+          </ol>
+        </section>
+
+        <section class="story" aria-label="Flooring, mini theatre">
+          <img class="still" src="@/assets/images/stills/theatre-floor.webp" alt="Deep pile carpet in front of the recliners" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="theatre-floor"><i class="rule"></i><h3>Flooring</h3>
+              <div class="fold gist"><p>Thick carpet takes in the reflection from the floor, and the sound of every&nbsp;step.</p></div>
+              <div class="fold inside" id="in-theatre-floor"><div><ol class="inside-list">
+                <li><button type="button"><span>Deep pile carpet</span></button><div class="fold"><p>Dark, dense and soft. It keeps the floor quiet and free of&nbsp;reflections.</p></div></li>
+                <li><button type="button"><span>Underlay</span></button><div class="fold"><p>Gives the carpet its&nbsp;spring.</p></div></li>
+                <li><button type="button"><span>Screed</span></button><div class="fold"><p>A level base for everything above&nbsp;it.</p></div></li>
+              </ol></div></div>
+              <button class="inside-open" type="button" hidden aria-expanded="false" aria-controls="in-theatre-floor" data-ask="See the layers"><i></i><span>See the layers</span></button>
+            </li>
+          </ol>
+        </section>
+
+        <section class="chapter low place last" id="listening">
+          <img class="still" src="@/assets/images/stills/listening.webp" alt="The mini theatre from the last row, eight leather recliners before the screen" width="1600" height="900" decoding="async" loading="lazy">
+          <div class="copy"><h3>A space is more than what you see. It is also how you experience&nbsp;it.</h3><p class="actions pair"><a class="button prime" href="@/vr-visualisation/?room=theatre"><span>Explore VR Visualisation</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a class="button line" href="@/contact/"><span>Contact Us</span></a></p></div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- between two rooms: all rooms from outside. It stays in its place on the screen, and its three parts are links, straight into the rooms. Where they are on the screen comes from the picture (js/model.js, js/gates.js) -->
+    <nav class="gates" id="spaces" aria-labelledby="gates-title">
+      <h2 id="gates-title"><span>The hall was only the&nbsp;beginning.</span><span hidden>Every room asks for its own&nbsp;answer.</span><span hidden>Different solutions. One&nbsp;complete environment.</span></h2>
+      <p class="gates-cue" aria-hidden="true"><i></i><span>Scroll on to the&nbsp;office</span><span hidden>Scroll on to the&nbsp;classroom</span><span hidden>Scroll on, or go back into a&nbsp;room</span></p>
+      <img class="gates-still" src="@/assets/images/stills/model.webp" alt="Auditorium, mini theatre, office and classroom, side by side as cut models" width="1600" height="900" decoding="async" loading="lazy">
+      <svg aria-hidden="true"><polyline/><polyline/><polyline/></svg>
+      <a class="gate" href="#auditorium" data-gate="auditorium"><i class="gate-area"></i><span class="gate-tag"><b class="gate-name">Auditorium &amp; Mini&nbsp;Theatre</b><b class="dial"><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 14 14 4M6 4h8v8"/><path d="M4 14 14 4M6 4h8v8"/></svg></b><i class="gate-rule"></i><span class="gate-text">Watch a hall being built, then follow one sound to the last&nbsp;seat.</span></span></a>
+      <a class="gate" href="#office" data-gate="office"><i class="gate-area"></i><span class="gate-tag"><b class="gate-name">Office</b><b class="dial"><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 14 14 4M6 4h8v8"/><path d="M4 14 14 4M6 4h8v8"/></svg></b><i class="gate-rule"></i><span class="gate-text">See what keeps ten conversations&nbsp;apart.</span></span></a>
+      <a class="gate" href="#classroom" data-gate="classroom"><i class="gate-area"></i><span class="gate-tag"><b class="gate-name">Classroom</b><b class="dial"><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 14 14 4M6 4h8v8"/><path d="M4 14 14 4M6 4h8v8"/></svg></b><i class="gate-rule"></i><span class="gate-text">Sit in the last row and hear every&nbsp;word.</span></span></a>
+    </nav>
+
+    <div class="reel" id="office" data-tone="dark" role="region" aria-label="Office" tabindex="-1">
+      <div class="view">
+
+        <section class="chapter low place" id="office-bare">
+          <img class="still" src="@/assets/images/stills/office-bare.webp" alt="An office in daylight with a bare ceiling, a slatted oak wall and a glass meeting room" width="1600" height="900" decoding="async" loading="lazy">
+          <div class="copy"><h3>Office</h3><p>Hard surfaces all around. Every call reaches every&nbsp;desk.</p></div>
+        </section>
+
+        <section class="chapter foot" id="office-ceiling">
+          <img class="still" src="@/assets/images/stills/office-ceiling.webp" alt="Felt baffles with lines of light between them" width="1600" height="900" decoding="async" loading="lazy">
+          <div class="copy">
+            <div>
+              <p class="mark"><a href="@/services/#ceilings">Ceiling</a></p>
+              <h2><a href="@/services/#ceilings">Look up. Experience the&nbsp;difference.</a></h2>
+            </div>
+            <div class="aside">
+              <p>Felt baffles come down between the lights. From here on, voices rise and do not come back&nbsp;down.</p>
+              <a class="link" href="@/services/#ceilings">Explore ceilings</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="story" aria-label="Suspended ceiling, office">
+          <img class="still" src="@/assets/images/stills/office-ceiling.webp" alt="Felt baffles with lines of light between them" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="office-ceiling"><i class="rule"></i><h3>Suspended&nbsp;ceiling</h3>
+              <div class="fold gist"><p>Felt baffles hang side by side over the whole floor. Voices rise, get caught between them, and do not come down at the next&nbsp;desk.</p></div>
+              <div class="fold inside" id="in-office-ceiling"><div><ol class="inside-list">
+                <li><button type="button"><span>Felt baffle</span></button><div class="fold"><p>Soft all the way through. It hangs free, so it works on both&nbsp;sides.</p></div></li>
+                <li><button type="button"><span>Line of light</span></button><div class="fold"><p>Slim lamps run below the baffles and light the desks without&nbsp;glare.</p></div></li>
+                <li><button type="button"><span>Open space above</span></button><div class="fold"><p>Leaves room for air and cables, and for sound to get in from&nbsp;above.</p></div></li>
+              </ol></div></div>
+              <button class="inside-open" type="button" hidden aria-expanded="false" aria-controls="in-office-ceiling" data-ask="See the construction"><i></i><span>See the construction</span></button>
+            </li>
+          </ol>
+        </section>
+
+        <section class="story" aria-label="Glass partition, office">
+          <img class="still" src="@/assets/images/stills/office-glass.webp" alt="A glass meeting room inside an open office" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="office-glass"><i class="rule"></i><h3>Glass&nbsp;partition</h3>
+              <div class="fold gist"><p>A room for talks in the middle of the office. Everyone sees that it is taken, and nobody has to listen&nbsp;in.</p></div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="story" aria-label="Soft wall panels, office">
+          <img class="still" src="@/assets/images/stills/office-panels.webp" alt="Felt panels in grey and green on the end wall of an office" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="office-panels"><i class="rule"></i><h3>Soft wall&nbsp;panels</h3>
+              <div class="fold gist"><p>Large panels in calm colors. They make a hard wall softer to look at and warmer to sit next&nbsp;to.</p></div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="story" aria-label="Slatted wall with insulation, office">
+          <img class="still" src="@/assets/images/stills/office-slats.webp" alt="Oak slats step forward and show the insulation behind them" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="office-slats"><i class="rule"></i><h3>Slatted wall with&nbsp;insulation</h3>
+              <div class="fold gist"><p>From the front it is an oak wall. The quiet comes from what you do not&nbsp;see.</p></div>
+              <div class="fold inside" id="in-office-slats"><div><ol class="inside-list">
+                <li><button type="button"><span>Oak slats</span></button><div class="fold"><p>Evenly spaced, so sound slips in between&nbsp;them.</p></div></li>
+                <li><button type="button"><span>Insulation</span></button><div class="fold"><p>A thick dark felt behind the slats takes in the sound and keeps it&nbsp;there.</p></div></li>
+              </ol></div></div>
+              <button class="inside-open" type="button" hidden aria-expanded="false" aria-controls="in-office-slats" data-ask="See behind the slats"><i></i><span>See behind the slats</span></button>
+            </li>
+          </ol>
+        </section>
+
+        <section class="story" aria-label="Oak finish, office">
+          <img class="still" src="@/assets/images/stills/office-oak.webp" alt="The grain of the oak slats from close by" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="office-oak"><i class="rule"></i><h3>Oak finish</h3>
+              <div class="fold gist"><p>Real oak veneer with a matte, open grain. Next to felt and glass it gives the room its&nbsp;warmth.</p></div>
+              <p class="inside-way"><a class="link" href="@/vr-visualisation/?room=office">Try other finishes in VR</a></p>
+            </li>
+          </ol>
+        </section>
+
+        <section class="chapter" id="partition">
+          <img class="still" src="@/assets/images/stills/partition.webp" alt="An open office, divided by a wall of sliding panels that comes out of its pocket" width="1600" height="900" decoding="async" loading="lazy">
+          <div class="copy">
+            <p class="mark"><a href="@/services/#partitions">Partitions</a></p>
+            <h2><a href="@/services/#partitions">Make room for better&nbsp;possibilities.</a></h2>
+            <p>One large room becomes two, and one again, whenever you need&nbsp;it.</p>
+            <p class="actions"><a class="link" href="@/services/#partitions">Explore partitions</a></p>
+          </div>
+        </section>
+
+        <section class="story" aria-label="Sliding partition, office">
+          <ol>
+            <li class="beat" data-beat="office-divider"><i class="rule"></i><h3>Sliding&nbsp;partition</h3>
+              <div class="fold gist"><p>Felt on both sides and a seal at every joint make one wall out of single panels. They hang from a track in the ceiling, so nothing is left to step&nbsp;over.</p></div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="chapter low place last" id="office-calm">
+          <img class="still" src="@/assets/images/stills/office-calm.webp" alt="The same office with felt baffles and lines of light below the ceiling" width="1600" height="900" decoding="async" loading="lazy">
+          <div class="copy"><h3>Ten people talk, and you still hear your own&nbsp;thoughts.</h3><p class="actions pair"><a class="button prime" href="@/vr-visualisation/?room=office"><span>Explore VR Visualisation</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a class="button line" href="@/contact/"><span>Contact Us</span></a></p></div>
+        </section>
+
+      </div>
+    </div>
+
+    <div class="reel" id="classroom" data-tone="dark" role="region" aria-label="Classroom" tabindex="-1">
+      <div class="view">
+
+        <section class="chapter low place" id="class-bare">
+          <img class="still" src="@/assets/images/stills/class-bare.webp" alt="A classroom in the morning sun with a plain ceiling" width="1600" height="900" decoding="async" loading="lazy">
+          <div class="copy"><h3>Classroom</h3><p>Bare walls, a hard floor, and one voice in front of it&nbsp;all.</p></div>
+        </section>
+
+        <section class="chapter low place" id="class-ceiling">
+          <img class="still" src="@/assets/images/stills/class-ceiling-in.webp" alt="Round acoustic panels hang below the ceiling of the classroom" width="1600" height="900" decoding="async" loading="lazy">
+          <div class="copy"><h3>Quiet comes down from&nbsp;above.</h3><p>Round panels take in the voices where they all&nbsp;meet.</p><p class="actions"><a class="link" href="@/services/#ceilings">Explore ceilings</a></p></div>
+        </section>
+
+        <section class="story" aria-label="Acoustic ceiling, classroom">
+          <img class="still" src="@/assets/images/stills/class-ceiling.webp" alt="Round felt and wood wool panels below the ceiling of a classroom" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="class-ceiling"><i class="rule"></i><h3>Acoustic&nbsp;ceiling</h3>
+              <div class="fold gist"><p>Round panels hang where all the voices meet. They keep the room from getting louder and&nbsp;louder.</p></div>
+              <div class="fold inside" id="in-class-ceiling"><div><ol class="inside-list">
+                <li><button type="button"><span>Felt face</span></button><div class="fold"><p>It takes in the voices from&nbsp;below.</p></div></li>
+                <li><button type="button"><span>Wood wool core</span></button><div class="fold"><p>Light, stiff and full of small openings, so the panel also works from&nbsp;above.</p></div></li>
+                <li><button type="button"><span>Ceiling above</span></button><div class="fold"><p>The gap in between lets sound reach the back of every&nbsp;panel.</p></div></li>
+              </ol></div></div>
+              <button class="inside-open" type="button" hidden aria-expanded="false" aria-controls="in-class-ceiling" data-ask="See the layers"><i></i><span>See the layers</span></button>
+            </li>
+          </ol>
+        </section>
+
+        <section class="story" aria-label="Wall panels, classroom">
+          <img class="still" src="@/assets/images/stills/class-walls.webp" alt="Felt panels in white, blue and ochre on the wall of a classroom" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="class-walls"><i class="rule"></i><h3>Wall panels</h3>
+              <div class="fold gist"><p>Felt covers the long wall at the height of the ears. It quiets the class, and it holds drawings, maps and&nbsp;timetables.</p></div>
+              <div class="fold inside" id="in-class-walls"><div><ol class="inside-list">
+                <li><button type="button"><span>Felt panel</span></button><div class="fold"><p>Soft to the touch, in three colors, and good for&nbsp;pinning.</p></div></li>
+                <li><button type="button"><span>Soft core</span></button><div class="fold"><p>The thicker it is, the deeper the voices it can take&nbsp;in.</p></div></li>
+                <li><button type="button"><span>Wall</span></button><div class="fold"><p>The panels fix flat, so nothing stands out into the&nbsp;room.</p></div></li>
+              </ol><label class="inside-pull"><span>Pull the layers apart</span><input type="range" min="0" max="100" value="100" data-num="pull"></label></div></div>
+              <button class="inside-open" type="button" hidden aria-expanded="false" aria-controls="in-class-walls" data-ask="See the layers"><i></i><span>See the layers</span></button>
+            </li>
+          </ol>
+        </section>
+
+        <section class="story" aria-label="Flooring, classroom">
+          <img class="still" src="@/assets/images/stills/class-floor.webp" alt="Oak boards in the morning sun" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="class-floor"><i class="rule"></i><h3>Flooring</h3>
+              <div class="fold gist"><p>Chairs, shoes and bags make much of the noise in a classroom. The floor is planned together with the&nbsp;rest.</p></div>
+              <div class="fold inside" id="in-class-floor"><div><ol class="inside-list">
+                <li><button type="button"><span>Oak boards</span></button><div class="fold"><p>Warm, lasting and easy to&nbsp;clean.</p></div></li>
+                <li><button type="button"><span>Underlay</span></button><div class="fold"><p>Takes the knock out of steps and moving&nbsp;chairs.</p></div></li>
+                <li><button type="button"><span>Screed</span></button><div class="fold"><p>A level base for everything above&nbsp;it.</p></div></li>
+              </ol></div></div>
+              <button class="inside-open" type="button" hidden aria-expanded="false" aria-controls="in-class-floor" data-ask="See the layers"><i></i><span>See the layers</span></button>
+            </li>
+          </ol>
+        </section>
+
+        <section class="story" aria-label="Slatted wall, classroom">
+          <img class="still" src="@/assets/images/stills/class-slats.webp" alt="Oak slats beside the board, dark felt between them" width="1600" height="900" decoding="async" loading="lazy">
+          <ol>
+            <li class="beat" data-beat="class-slats"><i class="rule"></i><h3>Slatted wall</h3>
+              <div class="fold gist"><p>Beside the board the wall is more than wood. It catches what comes back from the rear of the&nbsp;room.</p></div>
+              <div class="fold inside" id="in-class-slats"><div><ol class="inside-list">
+                <li><button type="button"><span>Oak slats</span></button><div class="fold"><p>They give the front of the room its&nbsp;warmth.</p></div></li>
+                <li><button type="button"><span>Dark felt</span></button><div class="fold"><p>It takes in late reflections, so the voice of the teacher stays&nbsp;clear.</p></div></li>
+              </ol></div></div>
+              <button class="inside-open" type="button" hidden aria-expanded="false" aria-controls="in-class-slats" data-ask="See behind the slats"><i></i><span>See behind the slats</span></button>
+            </li>
+          </ol>
+        </section>
+
+        <section class="chapter low place last" id="last-row">
+          <img class="still" src="@/assets/images/stills/last-row.webp" alt="The classroom from the last row of desks" width="1600" height="900" decoding="async" loading="lazy">
+          <div class="copy"><h3>The last row hears what the first row&nbsp;hears.</h3><p class="actions pair"><a class="button prime" href="@/vr-visualisation/?room=classroom"><span>Explore VR Visualisation</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a class="button line" href="@/contact/"><span>Contact Us</span></a></p></div>
+        </section>
+
+      </div>
+    </div>
+
+    <section class="services paper" id="services" data-tone="light">
+      <div class="wrap">
+        <h2 data-lines>Five things we do, for a single wall or for a whole&nbsp;building.</h2>
+        <ul class="offer">
+          <li><a href="@/services/#acoustics"><span>Acoustics</span><i><img src="@/assets/images/services/acoustics.webp" alt="" width="960" height="320" loading="lazy" decoding="async"></i></a></li>
+          <li><a href="@/services/#panelling"><span>Panelling</span><i><img src="@/assets/images/services/panels.webp" alt="" width="960" height="320" loading="lazy" decoding="async"></i></a></li>
+          <li><a href="@/services/#ceilings"><span>Ceiling</span><i><img src="@/assets/images/services/ceiling.webp" alt="" width="960" height="320" loading="lazy" decoding="async"></i></a></li>
+          <li><a href="@/services/#partitions"><span>Partitions</span><i><img src="@/assets/images/services/partitions.webp" alt="" width="960" height="320" loading="lazy" decoding="async"></i></a></li>
+          <li><a href="@/services/#flooring"><span>Carpet</span><i><img src="@/assets/images/services/carpet.webp" alt="" width="960" height="320" loading="lazy" decoding="async"></i></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="cut slate" id="vr" data-tone="dark">
+      <div class="cut-room">
+[[slices]]
+      </div>
+      <div class="wrap cut-words">
+        <h2 data-lines>Stand in your room before it&nbsp;exists.</h2>
+        <div class="cut-side">
+          <p>Look around in 3D and change the carpet, the panels, the ceiling and the walls while you stand in the&nbsp;middle.</p>
+          <div class="actions"><a class="button prime" href="@/vr-visualisation/"><span>Explore VR Visualisation</span>[[arrow]]</a><a class="link" href="@/contact/">Contact Us</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="carpet slate" id="carpet" data-tone="dark">
+      <div class="carpet-stay">
+        <div class="carpet-floor"><img src="@/assets/images/carpets/arcs-petrol.webp" srcset="@/assets/images/carpets/arcs-petrol-m.webp 1100w, @/assets/images/carpets/arcs-petrol.webp 2240w" sizes="100vw" alt="Petrol blue carpet with a pattern of overlapping arcs" width="2240" height="1260" loading="lazy" decoding="async"><canvas aria-hidden="true"></canvas></div>
+        <div class="carpet-roll" aria-hidden="true"></div>
+        <div class="wrap carpet-words"><h2 data-lines>Quiet starts at your&nbsp;feet.</h2><p class="carpet-hint">Stroke the pile, or roll out another&nbsp;design.</p></div>
+        <div class="wrap carpet-bar">
+          <div class="carpet-names" role="group" aria-label="Carpet designs">
+            <button type="button" aria-pressed="false" data-src="@/assets/images/carpets/arcs-petrol.webp" data-srcset="@/assets/images/carpets/arcs-petrol-m.webp 1100w, @/assets/images/carpets/arcs-petrol.webp 2240w" data-alt="Petrol blue carpet with a pattern of overlapping arcs"><i style="background-image: url(@/assets/images/carpets/arcs-petrol-s.webp)"></i><span>Arcs</span></button>
+            <button type="button" aria-pressed="false" data-src="@/assets/images/carpets/velour-wine.webp" data-srcset="@/assets/images/carpets/velour-wine-m.webp 1100w, @/assets/images/carpets/velour-wine.webp 2240w" data-alt="Plain wine red velour carpet"><i style="background-image: url(@/assets/images/carpets/velour-wine-s.webp)"></i><span>Velour</span></button>
+            <button type="button" aria-pressed="false" data-src="@/assets/images/carpets/linen-sand.webp" data-srcset="@/assets/images/carpets/linen-sand-m.webp 1100w, @/assets/images/carpets/linen-sand.webp 2240w" data-alt="Sand colored carpet with a fine linen weave"><i style="background-image: url(@/assets/images/carpets/linen-sand-s.webp)"></i><span>Linen</span></button>
+            <button type="button" aria-pressed="false" data-src="@/assets/images/carpets/strata-rust.webp" data-srcset="@/assets/images/carpets/strata-rust-m.webp 1100w, @/assets/images/carpets/strata-rust.webp 2240w" data-alt="Carpet with uneven stripes in rust"><i style="background-image: url(@/assets/images/carpets/strata-rust-s.webp)"></i><span>Strata</span></button>
+            <button type="button" aria-pressed="false" data-src="@/assets/images/carpets/herring-graphite.webp" data-srcset="@/assets/images/carpets/herring-graphite-m.webp 1100w, @/assets/images/carpets/herring-graphite.webp 2240w" data-alt="Graphite carpet with a herringbone pattern"><i style="background-image: url(@/assets/images/carpets/herring-graphite-s.webp)"></i><span>Herringbone</span></button>
+            <button type="button" aria-pressed="false" data-src="@/assets/images/carpets/facet-navy.webp" data-srcset="@/assets/images/carpets/facet-navy-m.webp 1100w, @/assets/images/carpets/facet-navy.webp 2240w" data-alt="Navy carpet with folded triangles"><i style="background-image: url(@/assets/images/carpets/facet-navy-s.webp)"></i><span>Facets</span></button>
+            <button type="button" aria-pressed="false" data-src="@/assets/images/carpets/drift-stone.webp" data-srcset="@/assets/images/carpets/drift-stone-m.webp 1100w, @/assets/images/carpets/drift-stone.webp 2240w" data-alt="Stone colored carpet with soft flowing shapes"><i style="background-image: url(@/assets/images/carpets/drift-stone-s.webp)"></i><span>Drift</span></button>
+            <button type="button" aria-pressed="false" data-src="@/assets/images/carpets/grid-graphite.webp" data-srcset="@/assets/images/carpets/grid-graphite-m.webp 1100w, @/assets/images/carpets/grid-graphite.webp 2240w" data-alt="Graphite carpet with a fine grid"><i style="background-image: url(@/assets/images/carpets/grid-graphite-s.webp)"></i><span>Fine grid</span></button>
+          </div>
+          <a class="button" href="@/products/#carpets"><span>See all carpets</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="materials paper" id="materials" data-tone="light">
+      <div class="wrap materials-head">
+        <h2 data-lines>The surfaces behind the&nbsp;sound.</h2>
+        <div class="strip-way"><span class="strip-count" aria-hidden="true">1 / 8</span><button type="button" aria-label="Previous material"><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M16 9H3M8 4 3 9l5 5"/></svg></button><button type="button" aria-label="Next material"><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></button></div>
+      </div>
+      <div class="strip-frame">
+        <div class="strip" tabindex="0" role="group" aria-label="Materials. Use the arrow keys to move along.">
+          <ul>
+            <li><a href="@/products/#grooved-timber"><div class="strip-pic"><img src="@/assets/images/materials/timber.webp" alt="Grooved timber boards, close up" width="1000" height="1300" loading="lazy" decoding="async" draggable="false"></div><h3>Grooved timber</h3><p>Fine grooves. From a few steps away it is simply a beautiful wooden&nbsp;wall.</p></a></li>
+            <li><a href="@/products/#felt-panel"><div class="strip-pic"><img src="@/assets/images/materials/felt.webp" alt="Grooved felt panels, close up" width="1000" height="1300" loading="lazy" decoding="async" draggable="false"></div><h3>Felt</h3><p>Made from recycled PET bottles. Cut, grooved and pinned like a drawing&nbsp;board.</p></a></li>
+            <li><a href="@/products/#perforated-timber"><div class="strip-pic"><img src="@/assets/images/materials/perforated.webp" alt="Walnut board with a pattern of round holes, close up" width="1000" height="1300" loading="lazy" decoding="async" draggable="false"></div><h3>Perforated timber</h3><p>Round holes in even rows, across walls and&nbsp;ceilings.</p></a></li>
+            <li><a href="@/products/#fabric-panel"><div class="strip-pic"><img src="@/assets/images/materials/fabric.webp" alt="Fabric covered panels in blue-green and pale grey, close up" width="1000" height="1300" loading="lazy" decoding="async" draggable="false"></div><h3>Fabric</h3><p>A soft core wrapped in cloth, in the size and color of the&nbsp;room.</p></a></li>
+            <li><a href="@/products/#felt-baffle"><div class="strip-pic"><img src="@/assets/images/materials/baffles.webp" alt="Upright felt baffles in sage and white, close up" width="1000" height="1300" loading="lazy" decoding="async" draggable="false"></div><h3>Baffles</h3><p>Felt that hangs upright and leaves the height of the room&nbsp;open.</p></a></li>
+            <li><a href="@/products/#woodwool-board"><div class="strip-pic"><img src="@/assets/images/materials/woodwool.webp" alt="Wood wool strands bound with cement, close up" width="1000" height="1300" loading="lazy" decoding="async" draggable="false"></div><h3>Woodwool</h3><p>Long strands of wood bound with cement. Rough to look at, quiet to be&nbsp;with.</p></a></li>
+            <li><a href="@/products/#perforated-gypsum"><div class="strip-pic"><img src="@/assets/images/materials/gypsum.webp" alt="Perforated gypsum ceiling boards, close up" width="1000" height="1300" loading="lazy" decoding="async" draggable="false"></div><h3>Perforated gypsum</h3><p>A calm white ceiling with a fine pattern of small&nbsp;holes.</p></a></li>
+            <li><a href="@/products/#metal-tile"><div class="strip-pic"><img src="@/assets/images/materials/metal.webp" alt="Perforated metal ceiling tiles, close up" width="1000" height="1300" loading="lazy" decoding="async" draggable="false"></div><h3>Metal</h3><p>Crisp edges, thousands of fine holes, and a ceiling that&nbsp;opens.</p></a></li>
+          </ul>
+        </div>
+        <div class="wrap strip-foot"><p class="strip-line" aria-hidden="true"><i></i></p><a class="link" href="@/products/">All products</a></div>
+      </div>
+    </section>
+
+    <section class="projects slate" id="projects" data-tone="dark">
+      <div class="wrap projects-head">
+        <h2 data-lines>Our work speaks for&nbsp;itself</h2>
+        <a class="link" href="@/projects/">See all projects</a>
+      </div>
+      <div class="works">
+[[works]]
+      </div>
+      <div class="wrap">[[sample text="Sample images. Photographs of our own rooms will take their place."]]</div>
+    </section>
+
+    <section class="about paper" id="about" data-tone="light">
+      <div class="wrap about-grid">
+        <h2 class="statement" data-lines>Khushnuma doesn&rsquo;t just install acoustic products. It transforms the way spaces look, feel and&nbsp;sound.</h2>
+        <div class="about-text">
+          <p>Khushnuma Enterprise was established in 1999 and is a unit of Preksha Interiors Pvt. Ltd. in Ahmedabad. We design, supply and build ceilings, wall panelling, partitions and acoustic treatment, with our own production&nbsp;unit.</p>
+          <p>One team takes care of the work from the first drawing to the finished&nbsp;room. <br><a class="link" href="@/about/">About Khushnuma</a></p>
+        </div>
+        <h2 class="built-for" data-lines>Rooms built&nbsp;for</h2>
+        <ul class="clients">
+[[clients]]        </ul>
+      </div>
+    </section>
+
+    <section class="contact closing mist" id="contact" data-tone="mist">
+      <div class="wrap closing-grid">
+        <h2 data-lines>Have&nbsp;a&nbsp;space in&nbsp;mind?</h2>
+        <div class="closing-side">
+          <p>Tell us about the room and what it is for, at home or at&nbsp;work. What do you need?</p>
+          <ul class="needs">
+            <li><a href="@/contact/?for=acoustics">Acoustics</a></li>
+            <li><a href="@/contact/?for=panelling">Panelling</a></li>
+            <li><a href="@/contact/?for=ceilings">Ceiling</a></li>
+            <li><a href="@/contact/?for=partitions">Partitions</a></li>
+            <li><a href="@/contact/?for=turnkey">Everything, turnkey</a></li>
+          </ul>
+          <ul class="direct">
+            <li><a href="tel:{{phoneLink}}">{{phone}}</a></li>
+            <li><a class="whole" href="mailto:{{mail}}">{{mail}}</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>

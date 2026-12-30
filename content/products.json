@@ -1,0 +1,2071 @@
+{
+ "_about": "Every product on the Products page and on the VR page. finishes: what one can choose, with the picture assets/images/products/PICTURE-FINISH.webp. options: other choices, the first number is a thickness in mm where depth says so. specs and layers go into the product document. sampleSpecs: true shows the note that figures are typical values still to be confirmed; set it to false when they are right.",
+ "sampleSpecs": true,
+ "categories": [
+  {
+   "id": "panels",
+   "name": "Acoustic Panels",
+   "one": "panel",
+   "line": "They take the echo out of a room and give it a face."
+  },
+  {
+   "id": "carpets",
+   "name": "Carpets",
+   "one": "carpet",
+   "line": "Tufted, looped or cut, from flat and hard-wearing to deep and soft."
+  },
+  {
+   "id": "ceilings",
+   "name": "Ceiling Materials",
+   "one": "ceiling",
+   "line": "The largest free surface of a room, and the quietest place to treat sound."
+  },
+  {
+   "id": "more",
+   "name": "More for the Room",
+   "one": "product",
+   "line": "What stands behind, below and between the visible surfaces."
+  }
+ ],
+ "products": [
+  {
+   "id": "grooved-timber",
+   "cat": "panels",
+   "name": "Grooved Timber Panel",
+   "line": "Fine grooves in front, sound holes behind.",
+   "text": "A veneered board with narrow grooves. Sound passes through them into the wool behind the board and is held there.",
+   "picture": "timber",
+   "finishes": [
+    {
+     "id": "oak",
+     "name": "Oak",
+     "colour": "#C99A62"
+    },
+    {
+     "id": "walnut",
+     "name": "Walnut",
+     "colour": "#5B3A28"
+    },
+    {
+     "id": "ash",
+     "name": "Ash",
+     "colour": "#D6C3A3"
+    },
+    {
+     "id": "graphite",
+     "name": "Graphite",
+     "colour": "#3A3E40"
+    }
+   ],
+   "options": [
+    {
+     "label": "Thickness",
+     "unit": "mm",
+     "values": [
+      16,
+      18
+     ]
+    },
+    {
+     "label": "Groove pattern",
+     "unit": "mm",
+     "values": [
+      "13 / 3",
+      "29 / 3"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Board",
+     "128 or 195 x 2440 mm"
+    ],
+    [
+     "Core",
+     "MDF, veneered or laminated"
+    ],
+    [
+     "Back",
+     "Black acoustic fleece"
+    ],
+    [
+     "Fixing",
+     "Hidden clips on battens"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Grooved face",
+     "mm": 16,
+     "note": "Veneer with 3 mm grooves"
+    },
+    {
+     "name": "Acoustic fleece",
+     "mm": 1,
+     "note": "Lets the sound through, hides the wool"
+    },
+    {
+     "name": "Insulation wool",
+     "mm": 50,
+     "note": "Turns the sound into a trace of warmth"
+    },
+    {
+     "name": "Batten and wall",
+     "mm": 40,
+     "note": "Carries the clips"
+    }
+   ],
+   "service": "panelling",
+   "depth": "thickness",
+   "texture": "Grooved"
+  },
+  {
+   "id": "perforated-timber",
+   "cat": "panels",
+   "name": "Perforated Timber Panel",
+   "line": "A regular field of holes over a soft core.",
+   "text": "Round holes at an even pitch give a calm, technical surface. The open area decides how much sound is taken in.",
+   "picture": "perforated",
+   "finishes": [
+    {
+     "id": "oak",
+     "name": "Oak",
+     "colour": "#C99A62"
+    },
+    {
+     "id": "walnut",
+     "name": "Walnut",
+     "colour": "#5B3A28"
+    },
+    {
+     "id": "graphite",
+     "name": "Graphite",
+     "colour": "#3A3E40"
+    }
+   ],
+   "options": [
+    {
+     "label": "Thickness",
+     "unit": "mm",
+     "values": [
+      12,
+      16,
+      18
+     ]
+    },
+    {
+     "label": "Hole pattern",
+     "unit": "mm",
+     "values": [
+      "16 / 16 / 6",
+      "32 / 32 / 8"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Board",
+     "595 x 595, 595 x 1195 or 1200 x 2400 mm"
+    ],
+    [
+     "Core",
+     "MDF, veneered or laminated"
+    ],
+    [
+     "Back",
+     "Black acoustic fleece"
+    ],
+    [
+     "Fixing",
+     "Clips or T-grid"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Perforated face",
+     "mm": 16,
+     "note": "Round holes, 6 mm wide"
+    },
+    {
+     "name": "Acoustic fleece",
+     "mm": 1,
+     "note": "Dark, so the holes read as points"
+    },
+    {
+     "name": "Insulation wool",
+     "mm": 50,
+     "note": "Takes the sound in"
+    },
+    {
+     "name": "Batten and wall",
+     "mm": 40,
+     "note": "Carries the panel"
+    }
+   ],
+   "service": "panelling",
+   "depth": "thickness",
+   "texture": "Perforated",
+   "first": "walnut"
+  },
+  {
+   "id": "slatted-timber",
+   "cat": "panels",
+   "name": "Slatted Timber Wall",
+   "line": "Solid lines of timber with felt between them.",
+   "text": "Slats on dark felt. The timber spreads the sound, the felt and the wool between the slats absorb it.",
+   "picture": "slats",
+   "finishes": [
+    {
+     "id": "oak",
+     "name": "Oak",
+     "colour": "#C99A62"
+    },
+    {
+     "id": "walnut",
+     "name": "Walnut",
+     "colour": "#5B3A28"
+    },
+    {
+     "id": "ash",
+     "name": "Ash",
+     "colour": "#D6C3A3"
+    },
+    {
+     "id": "graphite",
+     "name": "Graphite",
+     "colour": "#3A3E40"
+    }
+   ],
+   "options": [
+    {
+     "label": "Slat depth",
+     "unit": "mm",
+     "values": [
+      22,
+      30,
+      40
+     ]
+    },
+    {
+     "label": "Slat width",
+     "unit": "mm",
+     "values": [
+      30,
+      45
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Length",
+     "Up to 3000 mm, cut to height"
+    ],
+    [
+     "Slat",
+     "Timber or veneered MDF"
+    ],
+    [
+     "Ground",
+     "Black or grey felt"
+    ],
+    [
+     "Behind",
+     "25 or 50 mm insulation wool"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Timber slat",
+     "mm": 30,
+     "note": "Spreads the sound"
+    },
+    {
+     "name": "Dark felt",
+     "mm": 9,
+     "note": "Holds the slats and absorbs"
+    },
+    {
+     "name": "Insulation wool",
+     "mm": 50,
+     "note": "Works through the gaps"
+    },
+    {
+     "name": "Batten and wall",
+     "mm": 40,
+     "note": "Carries the felt boards"
+    }
+   ],
+   "service": "panelling",
+   "depth": "slat",
+   "texture": "Slatted"
+  },
+  {
+   "id": "fabric-panel",
+   "cat": "panels",
+   "name": "Fabric Panel",
+   "line": "Cloth over wool, with a clean hidden edge.",
+   "text": "A framed panel of dense wool with acoustically open cloth. Colour and weave are yours to choose.",
+   "picture": "fabric",
+   "finishes": [
+    {
+     "id": "mist",
+     "name": "Mist",
+     "colour": "#8FA9A8"
+    },
+    {
+     "id": "sand",
+     "name": "Sand",
+     "colour": "#CFC0A2"
+    },
+    {
+     "id": "moss",
+     "name": "Moss",
+     "colour": "#5F7058"
+    },
+    {
+     "id": "graphite",
+     "name": "Graphite",
+     "colour": "#3A4248"
+    }
+   ],
+   "options": [
+    {
+     "label": "Thickness",
+     "unit": "mm",
+     "values": [
+      25,
+      40,
+      50
+     ]
+    },
+    {
+     "label": "Edge",
+     "unit": "",
+     "values": [
+      "Square",
+      "Bevelled"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Size",
+     "Made to measure, up to 1200 x 2700 mm"
+    ],
+    [
+     "Core",
+     "Dense glass wool or rockwool"
+    ],
+    [
+     "Frame",
+     "Timber or aluminium"
+    ],
+    [
+     "Fixing",
+     "Hidden clips, removable"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Acoustic cloth",
+     "mm": 1,
+     "note": "Open weave, any colour"
+    },
+    {
+     "name": "Dense wool",
+     "mm": 48,
+     "note": "Absorbs speech and music"
+    },
+    {
+     "name": "Frame",
+     "mm": 48,
+     "note": "Keeps the edge straight"
+    },
+    {
+     "name": "Clip and wall",
+     "mm": 12,
+     "note": "Panel can be taken off"
+    }
+   ],
+   "service": "acoustics",
+   "depth": "thickness",
+   "texture": "Woven"
+  },
+  {
+   "id": "felt-panel",
+   "cat": "panels",
+   "name": "Felt Panel",
+   "line": "Soft, light and easy to cut into any shape.",
+   "text": "Pressed polyester felt in calm colours. It can be cut, folded and grooved, and pins hold in it.",
+   "picture": "felt",
+   "finishes": [
+    {
+     "id": "mist",
+     "name": "Mist",
+     "colour": "#7E9298"
+    },
+    {
+     "id": "moss",
+     "name": "Moss",
+     "colour": "#6F7F68"
+    },
+    {
+     "id": "ochre",
+     "name": "Ochre",
+     "colour": "#B98435"
+    },
+    {
+     "id": "graphite",
+     "name": "Graphite",
+     "colour": "#3B4348"
+    }
+   ],
+   "options": [
+    {
+     "label": "Thickness",
+     "unit": "mm",
+     "values": [
+      9,
+      12,
+      24
+     ]
+    },
+    {
+     "label": "Pattern",
+     "unit": "",
+     "values": [
+      "Plain",
+      "Facets",
+      "Lines"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Sheet",
+     "1220 x 2440 mm"
+    ],
+    [
+     "Material",
+     "Polyester felt"
+    ],
+    [
+     "Fixing",
+     "Glue, screws or magnets"
+    ],
+    [
+     "Edges",
+     "Clean cut, no frame needed"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Pressed felt",
+     "mm": 12,
+     "note": "One material right through"
+    },
+    {
+     "name": "Air gap",
+     "mm": 25,
+     "note": "Helps with lower tones"
+    },
+    {
+     "name": "Wall",
+     "mm": 40,
+     "note": "Any flat ground"
+    }
+   ],
+   "service": "panelling",
+   "depth": "thickness",
+   "texture": "Soft",
+   "first": "moss"
+  },
+  {
+   "id": "woodwool-board",
+   "cat": "panels",
+   "name": "Woodwool Board",
+   "line": "Long fibres of wood, pressed and left visible.",
+   "text": "Strands of wood bound with cement. Rough to look at, robust in use, for walls and ceilings.",
+   "picture": "woodwool",
+   "finishes": [
+    {
+     "id": "natural",
+     "name": "Natural",
+     "colour": "#CDB98F"
+    },
+    {
+     "id": "white",
+     "name": "White",
+     "colour": "#E6E3DA"
+    },
+    {
+     "id": "grey",
+     "name": "Grey",
+     "colour": "#9A9D9B"
+    },
+    {
+     "id": "moss",
+     "name": "Moss",
+     "colour": "#7D8A6A"
+    }
+   ],
+   "options": [
+    {
+     "label": "Thickness",
+     "unit": "mm",
+     "values": [
+      15,
+      25,
+      35,
+      50
+     ]
+    },
+    {
+     "label": "Size",
+     "unit": "mm",
+     "values": [
+      "600 x 600",
+      "600 x 1200"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Board",
+     "600 x 600 or 600 x 1200 mm"
+    ],
+    [
+     "Material",
+     "Wood fibre with cement or magnesite"
+    ],
+    [
+     "Edge",
+     "Straight or bevelled"
+    ],
+    [
+     "Fixing",
+     "Screws, clips or T-grid"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Woodwool",
+     "mm": 25,
+     "note": "Open structure of long fibres"
+    },
+    {
+     "name": "Insulation wool",
+     "mm": 50,
+     "note": "Adds absorption for low tones"
+    },
+    {
+     "name": "Batten and wall",
+     "mm": 40,
+     "note": "Carries the board"
+    }
+   ],
+   "service": "panelling",
+   "depth": "thickness",
+   "texture": "Rough"
+  },
+  {
+   "id": "linen",
+   "cat": "carpets",
+   "name": "Linen",
+   "line": "A calm mix of four yarns.",
+   "text": "Low loops in four close tones, mixed at random like natural linen. Seams disappear in it.",
+   "picture": "linen",
+   "finishes": [
+    {
+     "id": "sand",
+     "name": "Sand",
+     "colour": "#B9A88A"
+    },
+    {
+     "id": "petrol",
+     "name": "Petrol",
+     "colour": "#1F4A54"
+    },
+    {
+     "id": "graphite",
+     "name": "Graphite",
+     "colour": "#2B3036"
+    }
+   ],
+   "options": [
+    {
+     "label": "Pile height",
+     "unit": "mm",
+     "values": [
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "label": "Format",
+     "unit": "",
+     "values": [
+      "Broadloom roll",
+      "Carpet tile"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Pile",
+     "Polypropylene, loop"
+    ],
+    [
+     "Make",
+     "Tufted"
+    ],
+    [
+     "Roll",
+     "3.66 x 30 m"
+    ],
+    [
+     "Tile",
+     "500 x 500 mm"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Pile",
+     "mm": 5,
+     "note": "Polypropylene, loop"
+    },
+    {
+     "name": "Backing",
+     "mm": 3,
+     "note": "Holds the tufts"
+    },
+    {
+     "name": "Underlay",
+     "mm": 6,
+     "note": "Takes the sound of steps"
+    },
+    {
+     "name": "Screed",
+     "mm": 45,
+     "note": "Level and dry"
+    }
+   ],
+   "service": "flooring",
+   "depth": "pile",
+   "texture": "Loop pile",
+   "pattern": "Plain"
+  },
+  {
+   "id": "strata",
+   "cat": "carpets",
+   "name": "Strata",
+   "line": "Broken lines that run through the room.",
+   "text": "Fine bands of changing length, like layers in stone. They make a long room look longer.",
+   "picture": "strata",
+   "finishes": [
+    {
+     "id": "graphite",
+     "name": "Graphite",
+     "colour": "#2B3036"
+    },
+    {
+     "id": "petrol",
+     "name": "Petrol",
+     "colour": "#1F4A54"
+    },
+    {
+     "id": "rust",
+     "name": "Rust",
+     "colour": "#7C3324"
+    }
+   ],
+   "options": [
+    {
+     "label": "Pile height",
+     "unit": "mm",
+     "values": [
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "label": "Format",
+     "unit": "",
+     "values": [
+      "Broadloom roll",
+      "Carpet tile"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Pile",
+     "Polypropylene, loop"
+    ],
+    [
+     "Make",
+     "Tufted"
+    ],
+    [
+     "Roll",
+     "3.66 x 30 m"
+    ],
+    [
+     "Tile",
+     "500 x 500 mm"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Pile",
+     "mm": 5,
+     "note": "Polypropylene, loop"
+    },
+    {
+     "name": "Backing",
+     "mm": 3,
+     "note": "Holds the tufts"
+    },
+    {
+     "name": "Underlay",
+     "mm": 6,
+     "note": "Takes the sound of steps"
+    },
+    {
+     "name": "Screed",
+     "mm": 45,
+     "note": "Level and dry"
+    }
+   ],
+   "service": "flooring",
+   "depth": "pile",
+   "texture": "Loop pile",
+   "pattern": "Lines",
+   "first": "petrol"
+  },
+  {
+   "id": "herring",
+   "cat": "carpets",
+   "name": "Herring",
+   "line": "Herringbone, woven into the pile.",
+   "text": "A classic weave with ribs of two heights, so the pattern can be seen and felt.",
+   "picture": "herring",
+   "finishes": [
+    {
+     "id": "graphite",
+     "name": "Graphite",
+     "colour": "#2B3036"
+    },
+    {
+     "id": "moss",
+     "name": "Moss",
+     "colour": "#4B5B45"
+    },
+    {
+     "id": "sand",
+     "name": "Sand",
+     "colour": "#B9A88A"
+    }
+   ],
+   "options": [
+    {
+     "label": "Pile height",
+     "unit": "mm",
+     "values": [
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "label": "Format",
+     "unit": "",
+     "values": [
+      "Broadloom roll",
+      "Carpet tile"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Pile",
+     "Polypropylene, loop"
+    ],
+    [
+     "Make",
+     "Tufted, two heights"
+    ],
+    [
+     "Roll",
+     "3.66 x 30 m"
+    ],
+    [
+     "Tile",
+     "500 x 500 mm"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Pile",
+     "mm": 5,
+     "note": "Polypropylene, loop"
+    },
+    {
+     "name": "Backing",
+     "mm": 3,
+     "note": "Holds the tufts"
+    },
+    {
+     "name": "Underlay",
+     "mm": 6,
+     "note": "Takes the sound of steps"
+    },
+    {
+     "name": "Screed",
+     "mm": 45,
+     "note": "Level and dry"
+    }
+   ],
+   "service": "flooring",
+   "depth": "pile",
+   "texture": "Loop pile",
+   "pattern": "Geometric"
+  },
+  {
+   "id": "arcs",
+   "cat": "carpets",
+   "name": "Arcs",
+   "line": "Fans that lie over each other like scales.",
+   "text": "Cut pile with fine arcs, made for halls and theatres. It looks rich in low light.",
+   "picture": "arcs",
+   "finishes": [
+    {
+     "id": "petrol",
+     "name": "Petrol",
+     "colour": "#1F4A54"
+    },
+    {
+     "id": "navy",
+     "name": "Navy",
+     "colour": "#1B2740"
+    },
+    {
+     "id": "wine",
+     "name": "Wine",
+     "colour": "#651C2E"
+    }
+   ],
+   "options": [
+    {
+     "label": "Pile height",
+     "unit": "mm",
+     "values": [
+      6,
+      7,
+      8
+     ]
+    },
+    {
+     "label": "Format",
+     "unit": "",
+     "values": [
+      "Broadloom roll",
+      "Carpet tile"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Pile",
+     "Polypropylene, cut"
+    ],
+    [
+     "Make",
+     "Tufted"
+    ],
+    [
+     "Roll",
+     "3.66 x 30 m"
+    ],
+    [
+     "Tile",
+     "500 x 500 mm"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Pile",
+     "mm": 7,
+     "note": "Polypropylene, cut"
+    },
+    {
+     "name": "Backing",
+     "mm": 3,
+     "note": "Holds the tufts"
+    },
+    {
+     "name": "Underlay",
+     "mm": 6,
+     "note": "Takes the sound of steps"
+    },
+    {
+     "name": "Screed",
+     "mm": 45,
+     "note": "Level and dry"
+    }
+   ],
+   "service": "flooring",
+   "depth": "pile",
+   "texture": "Cut pile",
+   "pattern": "Curves",
+   "first": "navy"
+  },
+  {
+   "id": "velour",
+   "cat": "carpets",
+   "name": "Velour",
+   "line": "Deep, even and quiet.",
+   "text": "A dense cut pile in one deep tone. The softest step in the range.",
+   "picture": "velour",
+   "finishes": [
+    {
+     "id": "wine",
+     "name": "Wine",
+     "colour": "#651C2E"
+    },
+    {
+     "id": "navy",
+     "name": "Navy",
+     "colour": "#1B2740"
+    },
+    {
+     "id": "moss",
+     "name": "Moss",
+     "colour": "#4B5B45"
+    }
+   ],
+   "options": [
+    {
+     "label": "Pile height",
+     "unit": "mm",
+     "values": [
+      6,
+      7,
+      8
+     ]
+    },
+    {
+     "label": "Format",
+     "unit": "",
+     "values": [
+      "Broadloom roll",
+      "Carpet tile"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Pile",
+     "Polypropylene, cut"
+    ],
+    [
+     "Make",
+     "Tufted, dense"
+    ],
+    [
+     "Roll",
+     "3.66 x 30 m"
+    ],
+    [
+     "Tile",
+     "500 x 500 mm"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Pile",
+     "mm": 7,
+     "note": "Polypropylene, cut"
+    },
+    {
+     "name": "Backing",
+     "mm": 3,
+     "note": "Holds the tufts"
+    },
+    {
+     "name": "Underlay",
+     "mm": 6,
+     "note": "Takes the sound of steps"
+    },
+    {
+     "name": "Screed",
+     "mm": 45,
+     "note": "Level and dry"
+    }
+   ],
+   "service": "flooring",
+   "depth": "pile",
+   "texture": "Cut pile",
+   "pattern": "Plain"
+  },
+  {
+   "id": "facet",
+   "cat": "carpets",
+   "name": "Facet",
+   "line": "Cut diamonds framed by low loops.",
+   "text": "High and low pile in one carpet. The light draws the pattern, and it changes as you walk past.",
+   "picture": "facet",
+   "finishes": [
+    {
+     "id": "navy",
+     "name": "Navy",
+     "colour": "#1B2740"
+    },
+    {
+     "id": "rust",
+     "name": "Rust",
+     "colour": "#7C3324"
+    },
+    {
+     "id": "stone",
+     "name": "Stone",
+     "colour": "#8E9190"
+    }
+   ],
+   "options": [
+    {
+     "label": "Pile height",
+     "unit": "mm",
+     "values": [
+      6,
+      7,
+      8
+     ]
+    },
+    {
+     "label": "Format",
+     "unit": "",
+     "values": [
+      "Broadloom roll",
+      "Carpet tile"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Pile",
+     "Polypropylene, cut and loop"
+    ],
+    [
+     "Make",
+     "Tufted, two heights"
+    ],
+    [
+     "Roll",
+     "3.66 x 30 m"
+    ],
+    [
+     "Tile",
+     "500 x 500 mm"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Pile",
+     "mm": 7,
+     "note": "Polypropylene, cut and loop"
+    },
+    {
+     "name": "Backing",
+     "mm": 3,
+     "note": "Holds the tufts"
+    },
+    {
+     "name": "Underlay",
+     "mm": 6,
+     "note": "Takes the sound of steps"
+    },
+    {
+     "name": "Screed",
+     "mm": 45,
+     "note": "Level and dry"
+    }
+   ],
+   "service": "flooring",
+   "depth": "pile",
+   "texture": "Cut and loop",
+   "pattern": "Geometric",
+   "first": "rust"
+  },
+  {
+   "id": "drift",
+   "cat": "carpets",
+   "name": "Drift",
+   "line": "Loops of many heights, like moving sand.",
+   "text": "An uneven field of loops with soft shadows. No repeat to be seen, even in a large room.",
+   "picture": "drift",
+   "finishes": [
+    {
+     "id": "sand",
+     "name": "Sand",
+     "colour": "#B9A88A"
+    },
+    {
+     "id": "stone",
+     "name": "Stone",
+     "colour": "#8E9190"
+    },
+    {
+     "id": "petrol",
+     "name": "Petrol",
+     "colour": "#1F4A54"
+    }
+   ],
+   "options": [
+    {
+     "label": "Pile height",
+     "unit": "mm",
+     "values": [
+      4,
+      6,
+      8
+     ]
+    },
+    {
+     "label": "Format",
+     "unit": "",
+     "values": [
+      "Broadloom roll",
+      "Carpet tile"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Pile",
+     "Polypropylene, loop"
+    ],
+    [
+     "Make",
+     "Tufted, many heights"
+    ],
+    [
+     "Roll",
+     "3.66 x 30 m"
+    ],
+    [
+     "Tile",
+     "500 x 500 mm"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Pile",
+     "mm": 6,
+     "note": "Polypropylene, loop"
+    },
+    {
+     "name": "Backing",
+     "mm": 3,
+     "note": "Holds the tufts"
+    },
+    {
+     "name": "Underlay",
+     "mm": 6,
+     "note": "Takes the sound of steps"
+    },
+    {
+     "name": "Screed",
+     "mm": 45,
+     "note": "Level and dry"
+    }
+   ],
+   "service": "flooring",
+   "depth": "pile",
+   "texture": "Loop pile",
+   "pattern": "Organic",
+   "first": "stone"
+  },
+  {
+   "id": "grid",
+   "cat": "carpets",
+   "name": "Grid",
+   "line": "Small squares with a dark line between.",
+   "text": "A quiet check for offices and corridors. It hides wear and joins well as tiles.",
+   "picture": "grid",
+   "finishes": [
+    {
+     "id": "graphite",
+     "name": "Graphite",
+     "colour": "#2B3036"
+    },
+    {
+     "id": "petrol",
+     "name": "Petrol",
+     "colour": "#1F4A54"
+    },
+    {
+     "id": "sand",
+     "name": "Sand",
+     "colour": "#B9A88A"
+    }
+   ],
+   "options": [
+    {
+     "label": "Pile height",
+     "unit": "mm",
+     "values": [
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "label": "Format",
+     "unit": "",
+     "values": [
+      "Broadloom roll",
+      "Carpet tile"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Pile",
+     "Polypropylene, loop"
+    ],
+    [
+     "Make",
+     "Tufted"
+    ],
+    [
+     "Roll",
+     "3.66 x 30 m"
+    ],
+    [
+     "Tile",
+     "500 x 500 mm"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Pile",
+     "mm": 5,
+     "note": "Polypropylene, loop"
+    },
+    {
+     "name": "Backing",
+     "mm": 3,
+     "note": "Holds the tufts"
+    },
+    {
+     "name": "Underlay",
+     "mm": 6,
+     "note": "Takes the sound of steps"
+    },
+    {
+     "name": "Screed",
+     "mm": 45,
+     "note": "Level and dry"
+    }
+   ],
+   "service": "flooring",
+   "depth": "pile",
+   "texture": "Loop pile",
+   "pattern": "Geometric",
+   "first": "petrol"
+  },
+  {
+   "id": "mineral-tile",
+   "cat": "ceilings",
+   "name": "Mineral Fibre Tile",
+   "line": "The quiet standard for offices and classrooms.",
+   "text": "Light tiles in a visible grid. Each one can be lifted out, so everything above the ceiling stays within reach.",
+   "picture": "mineral",
+   "finishes": [
+    {
+     "id": "white",
+     "name": "White",
+     "colour": "#ECEBE6"
+    }
+   ],
+   "options": [
+    {
+     "label": "Thickness",
+     "unit": "mm",
+     "values": [
+      12,
+      15,
+      18
+     ]
+    },
+    {
+     "label": "Edge",
+     "unit": "",
+     "values": [
+      "Lay-in",
+      "Tegular"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Tile",
+     "600 x 600 mm"
+    ],
+    [
+     "Grid",
+     "24 or 15 mm T-grid"
+    ],
+    [
+     "Material",
+     "Wet-felted mineral fibre"
+    ],
+    [
+     "Access",
+     "Every tile lifts out"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Slab",
+     "mm": 60,
+     "note": "The floor above"
+    },
+    {
+     "name": "Air space",
+     "mm": 80,
+     "note": "Room for cables and air"
+    },
+    {
+     "name": "Mineral tile",
+     "mm": 15,
+     "note": "Takes the sound in"
+    },
+    {
+     "name": "T-grid",
+     "mm": 24,
+     "note": "Visible frame, 600 mm apart"
+    }
+   ],
+   "service": "ceilings",
+   "depth": "thickness",
+   "texture": "Fine"
+  },
+  {
+   "id": "metal-tile",
+   "cat": "ceilings",
+   "name": "Metal Ceiling Tile",
+   "line": "Perforated metal with a fleece on its back.",
+   "text": "Crisp, washable and exact. Fine holes let the sound through to the fleece behind them.",
+   "picture": "metal",
+   "finishes": [
+    {
+     "id": "white",
+     "name": "White",
+     "colour": "#E4E5E3"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "colour": "#A9AFB2"
+    },
+    {
+     "id": "graphite",
+     "name": "Graphite",
+     "colour": "#3A4045"
+    }
+   ],
+   "options": [
+    {
+     "label": "Metal",
+     "unit": "mm",
+     "values": [
+      "0.5",
+      "0.7"
+     ]
+    },
+    {
+     "label": "Hole pattern",
+     "unit": "",
+     "values": [
+      "Fine",
+      "Medium",
+      "Plain"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Tile",
+     "600 x 600 mm"
+    ],
+    [
+     "Material",
+     "Coated aluminium or steel"
+    ],
+    [
+     "Back",
+     "Black acoustic fleece"
+    ],
+    [
+     "Fixing",
+     "Clip-in or lay-in"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Slab",
+     "mm": 60,
+     "note": "The floor above"
+    },
+    {
+     "name": "Air space",
+     "mm": 80,
+     "note": "Room for cables and air"
+    },
+    {
+     "name": "Fleece",
+     "mm": 2,
+     "note": "Absorbs behind the holes"
+    },
+    {
+     "name": "Metal tile",
+     "mm": 8,
+     "note": "Perforated and coated"
+    }
+   ],
+   "service": "ceilings",
+   "texture": "Perforated",
+   "first": "graphite"
+  },
+  {
+   "id": "felt-baffle",
+   "cat": "ceilings",
+   "name": "Felt Baffle",
+   "line": "Upright blades that take sound in on both sides.",
+   "text": "Baffles hang free below the slab. Light, air and sprinklers stay as they are.",
+   "picture": "baffles",
+   "finishes": [
+    {
+     "id": "sage",
+     "name": "Sage",
+     "colour": "#8FA39C"
+    },
+    {
+     "id": "graphite",
+     "name": "Graphite",
+     "colour": "#3E464B"
+    },
+    {
+     "id": "sand",
+     "name": "Sand",
+     "colour": "#CDBD9E"
+    }
+   ],
+   "options": [
+    {
+     "label": "Thickness",
+     "unit": "mm",
+     "values": [
+      24,
+      45
+     ]
+    },
+    {
+     "label": "Height",
+     "unit": "mm",
+     "values": [
+      200,
+      300,
+      400
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Length",
+     "Up to 2400 mm, joined in line"
+    ],
+    [
+     "Material",
+     "Polyester felt"
+    ],
+    [
+     "Hanging",
+     "Steel wire or rail"
+    ],
+    [
+     "Pitch",
+     "200 to 600 mm"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Slab",
+     "mm": 60,
+     "note": "The floor above"
+    },
+    {
+     "name": "Wire",
+     "mm": 80,
+     "note": "Adjustable in height"
+    },
+    {
+     "name": "Felt baffle",
+     "mm": 90,
+     "note": "Open to sound on both sides"
+    }
+   ],
+   "service": "ceilings",
+   "depth": "thickness",
+   "texture": "Soft"
+  },
+  {
+   "id": "perforated-gypsum",
+   "cat": "ceilings",
+   "name": "Perforated Gypsum Board",
+   "line": "A seamless white ceiling that listens.",
+   "text": "Boards with regular holes, filled and painted into one surface without joints.",
+   "picture": "gypsum",
+   "finishes": [
+    {
+     "id": "white",
+     "name": "White",
+     "colour": "#EFEDE7"
+    }
+   ],
+   "options": [
+    {
+     "label": "Thickness",
+     "unit": "mm",
+     "values": [
+      "12.5",
+      15
+     ]
+    },
+    {
+     "label": "Hole pattern",
+     "unit": "",
+     "values": [
+      "Round",
+      "Square",
+      "Scattered"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Board",
+     "1200 x 2400 mm"
+    ],
+    [
+     "Frame",
+     "Galvanised steel"
+    ],
+    [
+     "Back",
+     "Acoustic fleece"
+    ],
+    [
+     "Finish",
+     "Painted on site"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Slab",
+     "mm": 60,
+     "note": "The floor above"
+    },
+    {
+     "name": "Steel frame",
+     "mm": 60,
+     "note": "Level and hidden"
+    },
+    {
+     "name": "Fleece",
+     "mm": 1,
+     "note": "Absorbs behind the holes"
+    },
+    {
+     "name": "Gypsum board",
+     "mm": 12.5,
+     "note": "Filled and painted"
+    }
+   ],
+   "service": "ceilings",
+   "depth": "thickness",
+   "texture": "Perforated"
+  },
+  {
+   "id": "stretch-ceiling",
+   "cat": "ceilings",
+   "name": "Stretch Ceiling",
+   "line": "One tight skin with light along its edge.",
+   "text": "A thin membrane is warmed and pulled into a rail. It covers large rooms without a single joint.",
+   "picture": "stretch",
+   "finishes": [
+    {
+     "id": "white",
+     "name": "White",
+     "colour": "#F0F0EC"
+    }
+   ],
+   "options": [
+    {
+     "label": "Surface",
+     "unit": "",
+     "values": [
+      "Matt",
+      "Satin",
+      "Gloss"
+     ]
+    },
+    {
+     "label": "Edge",
+     "unit": "",
+     "values": [
+      "Shadow gap",
+      "Light line"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Width",
+     "Up to 5000 mm without a joint"
+    ],
+    [
+     "Skin",
+     "PVC or coated polyester"
+    ],
+    [
+     "Rail",
+     "Aluminium"
+    ],
+    [
+     "Light",
+     "LED line, warm white"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Slab",
+     "mm": 60,
+     "note": "The floor above"
+    },
+    {
+     "name": "Air space",
+     "mm": 60,
+     "note": "Lamps can stand here"
+    },
+    {
+     "name": "Skin",
+     "mm": 1,
+     "note": "Tight and even"
+    },
+    {
+     "name": "Rail",
+     "mm": 20,
+     "note": "With a light line"
+    }
+   ],
+   "service": "ceilings",
+   "texture": "Smooth"
+  },
+  {
+   "id": "insulation-wool",
+   "cat": "more",
+   "name": "Insulation Wool",
+   "line": "The part that does the work and is never seen.",
+   "text": "Glass wool and rockwool slabs for walls, ceilings and partitions. They hold sound and warmth.",
+   "picture": "glasswool",
+   "finishes": [
+    {
+     "id": "white",
+     "name": "Glass wool",
+     "colour": "#E9E4D2"
+    },
+    {
+     "id": "mineral",
+     "name": "Rockwool",
+     "colour": "#A79F7E"
+    }
+   ],
+   "options": [
+    {
+     "label": "Thickness",
+     "unit": "mm",
+     "values": [
+      25,
+      50,
+      75
+     ]
+    },
+    {
+     "label": "Density",
+     "unit": "kg/m3",
+     "values": [
+      32,
+      48,
+      64
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Slab",
+     "600 x 1200 mm"
+    ],
+    [
+     "Material",
+     "Glass wool or rockwool"
+    ],
+    [
+     "Facing",
+     "Plain or black tissue"
+    ],
+    [
+     "Use",
+     "Behind panels, in partitions"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Facing",
+     "mm": 1,
+     "note": "Keeps the fibres in place"
+    },
+    {
+     "name": "Wool",
+     "mm": 50,
+     "note": "Thousands of fine fibres"
+    }
+   ],
+   "service": "insulation",
+   "depth": "thickness",
+   "texture": "Fibrous"
+  },
+  {
+   "id": "sound-barrier",
+   "cat": "more",
+   "name": "Sound Barrier Membrane",
+   "line": "Thin, heavy and flexible.",
+   "text": "A dense mat that keeps sound from passing through walls, floors and ceilings.",
+   "picture": "membrane",
+   "finishes": [
+    {
+     "id": "black",
+     "name": "Black",
+     "colour": "#24282C"
+    }
+   ],
+   "options": [
+    {
+     "label": "Thickness",
+     "unit": "mm",
+     "values": [
+      3,
+      6,
+      12
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Roll",
+     "1000 mm wide"
+    ],
+    [
+     "Material",
+     "Rubber or mass-loaded vinyl"
+    ],
+    [
+     "Use",
+     "Under floors, inside walls"
+    ],
+    [
+     "Fixing",
+     "Glued or loose laid"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Floor or board",
+     "mm": 12,
+     "note": "What one sees"
+    },
+    {
+     "name": "Membrane",
+     "mm": 6,
+     "note": "Its weight stops the sound"
+    },
+    {
+     "name": "Screed or wall",
+     "mm": 45,
+     "note": "The ground"
+    }
+   ],
+   "service": "insulation",
+   "depth": "thickness",
+   "texture": "Smooth"
+  },
+  {
+   "id": "laminate-floor",
+   "cat": "more",
+   "name": "Laminate Floor",
+   "line": "The look of timber, ready for daily traffic.",
+   "text": "Boards that click together over an underlay. Warm to look at, easy to keep clean.",
+   "picture": "laminate",
+   "finishes": [
+    {
+     "id": "oak",
+     "name": "Oak",
+     "colour": "#C99A62"
+    },
+    {
+     "id": "walnut",
+     "name": "Walnut",
+     "colour": "#5B3A28"
+    },
+    {
+     "id": "ash",
+     "name": "Ash",
+     "colour": "#D6C3A3"
+    }
+   ],
+   "options": [
+    {
+     "label": "Thickness",
+     "unit": "mm",
+     "values": [
+      8,
+      12
+     ]
+    },
+    {
+     "label": "Edge",
+     "unit": "",
+     "values": [
+      "Straight",
+      "Bevelled"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Board",
+     "195 x 1200 mm"
+    ],
+    [
+     "Core",
+     "High-density fibreboard"
+    ],
+    [
+     "Joint",
+     "Click, no glue"
+    ],
+    [
+     "Underlay",
+     "2 to 3 mm foam"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Wear layer",
+     "mm": 1,
+     "note": "Clear and hard"
+    },
+    {
+     "name": "Core",
+     "mm": 8,
+     "note": "High-density fibreboard"
+    },
+    {
+     "name": "Underlay",
+     "mm": 3,
+     "note": "Softens steps"
+    },
+    {
+     "name": "Screed",
+     "mm": 45,
+     "note": "Level and dry"
+    }
+   ],
+   "service": "flooring",
+   "depth": "thickness",
+   "texture": "Smooth"
+  },
+  {
+   "id": "acoustic-door",
+   "cat": "more",
+   "name": "Acoustic Door",
+   "line": "Closes with a soft push and a full seal.",
+   "text": "A heavy leaf with several layers and seals on all sides, for studios, halls and meeting rooms.",
+   "picture": "door",
+   "finishes": [
+    {
+     "id": "oak",
+     "name": "Oak",
+     "colour": "#C99A62"
+    },
+    {
+     "id": "walnut",
+     "name": "Walnut",
+     "colour": "#5B3A28"
+    }
+   ],
+   "options": [
+    {
+     "label": "Frame depth",
+     "unit": "mm",
+     "values": [
+      90,
+      125
+     ]
+    },
+    {
+     "label": "Leaves",
+     "unit": "",
+     "values": [
+      "Single",
+      "Double"
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Leaf",
+     "Made to measure"
+    ],
+    [
+     "Core",
+     "Board, wool and membrane in layers"
+    ],
+    [
+     "Seals",
+     "Double at the frame, drop seal below"
+    ],
+    [
+     "Hardware",
+     "Heavy-duty hinges"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Veneer",
+     "mm": 1,
+     "note": "Any timber"
+    },
+    {
+     "name": "Board",
+     "mm": 12,
+     "note": "Stiff outer skin"
+    },
+    {
+     "name": "Membrane",
+     "mm": 6,
+     "note": "Weight against sound"
+    },
+    {
+     "name": "Wool",
+     "mm": 40,
+     "note": "Soft core"
+    },
+    {
+     "name": "Board",
+     "mm": 12,
+     "note": "Second skin"
+    }
+   ],
+   "service": "doors",
+   "texture": "Smooth",
+   "bench": "portal"
+  },
+  {
+   "id": "sliding-partition",
+   "cat": "more",
+   "name": "Sliding Partition",
+   "line": "One large room, or two quiet ones.",
+   "text": "Panels run on a ceiling track and press against floor and ceiling when they stand in place.",
+   "picture": "partition",
+   "finishes": [
+    {
+     "id": "oak",
+     "name": "Oak",
+     "colour": "#C99A62"
+    },
+    {
+     "id": "graphite",
+     "name": "Graphite",
+     "colour": "#3A3E40"
+    }
+   ],
+   "options": [
+    {
+     "label": "Panel",
+     "unit": "mm",
+     "values": [
+      100
+     ]
+    },
+    {
+     "label": "Height",
+     "unit": "m",
+     "values": [
+      3,
+      4,
+      5,
+      6
+     ]
+    }
+   ],
+   "specs": [
+    [
+     "Height",
+     "Up to 6 m"
+    ],
+    [
+     "Panel",
+     "100 mm thick, about 1200 mm wide"
+    ],
+    [
+     "Track",
+     "Ceiling only, the floor stays free"
+    ],
+    [
+     "Seals",
+     "Pressed out by a crank"
+    ]
+   ],
+   "layers": [
+    {
+     "name": "Facing",
+     "mm": 16,
+     "note": "Timber, fabric or laminate"
+    },
+    {
+     "name": "Steel frame",
+     "mm": 68,
+     "note": "Stiff and straight"
+    },
+    {
+     "name": "Wool",
+     "mm": 60,
+     "note": "Fills the frame"
+    },
+    {
+     "name": "Facing",
+     "mm": 16,
+     "note": "Same or different"
+    }
+   ],
+   "service": "partitions",
+   "texture": "Smooth",
+   "bench": "partition"
+  }
+ ]
+}

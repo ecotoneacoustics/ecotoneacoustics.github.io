@@ -6,8 +6,8 @@
   const { clamp, lerp, smooth, smoother, stagger } = ECO, K = 1024, TREES = { picture: 'trees', view: [-39.08, 37.4, 40, 1], height: [-3.3, 13.4] }
   // box: the room in metres (x, y, z). shine: where its reflections were taken. view: the picture outside the windows. second: the same room in another state, and its light then
   const ROOMS = {
-    passage: { kb: [361, 160], box: [[28.36, -.02, -10.55], [45.96, 3.85, -6.61]], shine: [37.16, 1.75, -8.58], picture: 'exit', clear: false, polished: true, led: 'assets/passage.json' },
-    theatre: { kb: [376, 160], box: [[41.36, -.30, -19.68], [47.96, 2.70, -11.48]], shine: [44.66, 1.45, -15.58], second: 'theatre-open', picture: 'film' },
+    passage: { kb: [361, 160], box: [[28.36, -.02, -10.55], [45.96, 3.85, -6.61]], shine: [37.16, 1.75, -8.58], run: [1, 0, -28.36], picture: 'exit', clear: false, polished: true, led: 'assets/passage.json' },
+    theatre: { kb: [376, 160], box: [[41.36, -.30, -19.68], [47.96, 2.70, -11.48]], shine: [44.66, 1.45, -15.58], run: [0, 1, 19.68], second: 'theatre-open', picture: 'film' },
     ways: { kb: [123, 140], box: [[62.9, -.30, -25.18], [67.6, 2.55, -19.4]], shine: [65.58, 1.3, -23.68], ...TREES },
     office: { kb: [342, 200], box: [[53.38, -.30, -28.08], [62.88, 3.35, -17.08]], shine: [58.13, 1.45, -22.58], second: 'office-divided', ...TREES },
     classroom: { kb: [352, 200], box: [[64.975, -.30, -19.30], [75.375, 3.40, -8.70]], shine: [70.175, 1.45, -14.0], picture: 'trees', view: [53.975, -35.3, 42, 0], height: [-3.3, 13.8] }
@@ -19,9 +19,15 @@
     // the ceilings: felt baffles and their lamps in the office, round panels in the classroom. They come down when the visitor has arrived, and hover above the room in the model
     office: [{ name: 'Baffle', from: 'Room', surface: /^Felt_(Grey|Pale|Sage)$/, a: [53.7, 2.6, -27.8], b: [60.55, 3.02, -17.4], axis: 2, first: -27.61, pitch: .3852, n: 27 }, { name: 'Lamp', from: 'Room', surface: /^(LED_White|Paint_White)$/, a: [55.6, 2.5, -27.7], b: [58.5, 2.7, -17.4], axis: 0, first: 55.78, pitch: 2.6, n: 2 },
       { name: 'Wall_Slat', from: 'Room', surface: /^Oak_Warm$/, a: [60.8, -.31, -22.9], b: [60.862, 2.66, -17.1], axis: 2, first: -17.19, pitch: -.07, n: 82 }],
-    classroom: [...DISCS.map(([x, z, r], i) => ({ name: `Disc_${i}`, from: 'Room', surface: /^(Felt_(Cream|Mist|Ochre)|Wood_Wool|Black_Matt)$/, a: [x - r, 2.9, z - r], b: [x + r, 3.42, z + r] })), { name: 'Lamp', from: 'Room', surface: /^LED_White$/, a: [68, 3.3, -16.4], b: [72, 3.41, -11.2] }]
+    classroom: [...DISCS.map(([x, z, r], i) => ({ name: `Disc_${i}`, from: 'Room', surface: /^(Felt_(Cream|Mist|Ochre)|Wood_Wool|Black_Matt)$/, a: [x - r, 2.9, z - r], b: [x + r, 3.42, z + r] })), { name: 'Lamp', from: 'Room', surface: /^LED_White$/, a: [68, 3.3, -16.4], b: [72, 3.41, -11.2] },
+      { name: 'Panel_Front', from: 'Room', surface: /^Felt_Mist$/, a: [75.32, 1.465, -15.145], b: [75.38, 2.265, -13.945] }, { name: 'Wall_Slat', from: 'Room', surface: /^Oak_Light$/, a: [72.3, -.31, -8.76], b: [75.04, 3.06, -8.69], axis: 0, first: 72.4525, pitch: .075, n: 35 }]
   }
-  const SLABS = { office: ['Wall_Felt', 'office', 'room', 'Wool_Dark', [60.850, -.3, -20.235], [60.8595, 2.64, -19.465]], theatre: ['Lid_Wool', 'theatre', 'room', 'Wool_Light', [42.46, 2.585, -18.2], [46.86, 2.675, -12.28]] }
+  const SLABS = {
+    office: [['Wall_Felt', 'office', 'room', 'Wool_Dark', [60.850, -.3, -20.235], [60.8595, 2.64, -19.465]]], theatre: [['Lid_Wool', 'theatre', 'room', 'Wool_Light', [42.46, 2.585, -18.2], [46.86, 2.675, -12.28]]],
+    classroom: [['Slat_Felt', 'classroom', 'room', 'Wool_Dark', [73.24, -.3, -8.712], [74.22, 3.04, -8.706]], ['Panel_Core', 'classroom', 'room', 'Wool', [75.333, 1.49, -15.11], [75.366, 2.24, -13.98]], ['Panel_Wall', 'classroom', 'room', 'Wall_Raw', [75.367, 1.475, -15.135], [75.3735, 2.255, -13.955]]]
+  }
+  // the floors that open: which object and surface, what the layers are made of, and the two corners of the piece (x, z)
+  const FLOORS = { theatre: ['Room', 'Carpet_Dark', [44.72, -17.62], [45.86, -16.62], .016, .014], classroom: ['Room', 'Oak_Floor', [69.18, -11.2], [70.42, -10.2], .016, .008] }
   // where sound is drawn, see js/acoustics.js: apart from the hall only in the home theatre, from the three loudspeakers around the screen. There are none at the sides or at the back
   const T = (x, y, z) => [44.66 + x, z - .3, -11.48 - y]
   const THEATRE = {
@@ -31,6 +37,18 @@
     echoes: [[0, 'left'], [2, 'right'], [1, 'ceiling'], [0, 'ceiling'], [2, 'ceiling'], [1, 'back']],
     paths: [[0, T(-.62, 4.3, 1.1)], [1, T(.62, 4.3, 1.1)], [2, T(.62, 4.3, 1.1)], [0, T(.62, 2.0, 1.4)], [2, T(-.62, 2.0, 1.4)], [0, 'left', T(-1.75, 2.0, 1.4)], [2, 'right', T(1.75, 2.0, 1.4)], [1, 'ceiling', T(-.62, 2.0, 1.4)]]
   }
+  /** the dark metal inside the panels of the movable wall, seen in its joints */
+  const cores = (n) => {
+    const P = [], side = (i, z) => { const a = 53.447 + i * 1.232, b = a + 1.218; for (const [x, y] of [[a, -.28], [b, -.28], [b, 2.91], [a, -.28], [b, 2.91], [a, 2.91]]) P.push(x, y, z, i) }
+    for (let i = 0; i < n; i++) { side(i, -22.829); side(i, -22.771) }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 4))
+    const mesh = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { uX: { value: new Float32Array(n) } },
+      vertexShader: `precision highp float; uniform mat4 projectionMatrix, viewMatrix; uniform float uX[${n}]; in vec4 position; void main () { gl_Position = projectionMatrix * viewMatrix * vec4(position.x + uX[int(position.w + .5)], position.yz, 1.); }`,
+      fragmentShader: 'precision mediump float; out vec4 color; void main () { color = vec4(.20, .185, .165, 1.); }' })); mesh.frustumCulled = false; return mesh
+  }
+  /** where panel i of n stands: v from 0, in its pocket, to 1, closed */
+  const along = (v, i, n) => -((i + 1) * 1.232 + .16) * (1 - smoother(stagger(v, n - 1 - i, n, 4.5)))
+  ECO.ROOMS = { ROOMS, CUTS, cores, along }                                                // the VR page takes one room on its own (js/vr.js)
   class Rooms {
     /** first the three rooms that stand in the model, and with `more` the passage and the gallery between them */
     async load (texture, table, more) {
@@ -43,56 +61,60 @@
       const { uLook, pictures } = this, names = more ? ['passage', 'ways'] : ['theatre', 'office', 'classroom'], ask = (name) => {
         const r = ROOMS[name], vec = (a) => new THREE.Vector3(...a)
         const own = { uLook: r.polished ? U.uLook : uLook, uExit: { value: pictures[r.picture] }, uLamps: { value: new THREE.Vector4() }, uGloss: { value: 1 }, uRoom: { value: 1 }, uSoft: { value: null }, uFocus: { value: new THREE.Vector4(0, 0, 0, 999) }, uOutside: { value: 1 }, uSpotColor: { value: new THREE.Vector3() }, uEnv: { value: null }, uEnvAt: { value: vec(r.shine) }, uBoxA: { value: vec(r.box[0]) }, uBoxB: { value: vec(r.box[1]) }, uView: { value: new THREE.Vector4(...(r.view || [0, 0, 1, 0])) }, uViewY: { value: new THREE.Vector2(...(r.height || [0, 1])) }, uAir: { value: name === 'theatre' ? .2 : 1 },
-          uFlip: { value: 1 }, uRaw: { value: 0 }, uMirror: { value: new THREE.Vector3(0, 1, 1) }, uMirrorMap: { value: white } }
+          uRun: { value: new THREE.Vector4(99, 99, 1, 0) }, uRunAt: { value: vec(r.run || [1, 0, 0]) }, uFlip: { value: 1 }, uRaw: { value: 0 }, uMirror: { value: new THREE.Vector3(0, 1, 1) }, uMirrorMap: { value: white } }
         const hall = new ECO.Hall({ [name]: r.kb[0] }, r.clear === false ? ['room'] : ['room', 'clear'], own), files = [hall.load(), A.bitmap(`assets/light/${name}${lite}.webp`, r.kb[1] * K), A.bitmap(`assets/light/${name}-around.webp`, 24 * K), A.bitmap(`assets/light/${name}-soft.webp`, 6 * K), r.second ? A.bitmap(`assets/light/${r.second}${lite}.webp`, r.kb[1] * K) : null, r.led ? A.json(r.led, 13 * K) : null]
         const all = Promise.all(files); all.catch(() => {}); return { own, hall, files: all }
       }
       let coming = ask(names[0]); for (const name of names) {
         const r = ROOMS[name], { own, hall, files } = coming, [, light, env, soft, second, led] = await files, all = texture(light), after = names[names.indexOf(name) + 1]; if (after) coming = ask(after)      // the next room is on its way while this one is built
-         if (SLABS[name]) hall.slab(...SLABS[name]); for (const c of CUTS[name] || []) hall.cut(c); if (name === 'classroom') hall.twin(/^(Felt_(Cream|Mist|Ochre)|Wood_Wool)$/, 2.94, 2.978, 3.0); own.uEnv.value = texture(env, { mips: true, repeat: true }); own.uSoft.value = texture(soft, { repeat: true })
+         for (const s of SLABS[name] || []) hall.slab(...s); if (name === 'classroom') hall.disc('Disc_Core', 'classroom', 'room', 'Wool_Light', DISCS[7][0], DISCS[7][1], DISCS[7][2] - .09, 3.0, 3.045);
+         if (FLOORS[name]) { const [from, was, [x0, z0], [x1, z1], up, low] = FLOORS[name]; hall.sheet('Leaf_1', from, was, was, [x0, -up, z0], [x1, 0, z1], -.3); hall.sheet('Leaf_2', from, was, 'Underlay', [x0, -low, z0], [x1, 0, z1], -.3); hall.sheet('Leaf_3', from, was, 'Screed', [x0, -.004, z0], [x1, 0, z1], -.3) }
+         for (const c of CUTS[name] || []) hall.cut(c); if (name === 'classroom') hall.twin(/^(Felt_(Cream|Mist|Ochre)|Wood_Wool)$/, 2.94, 2.978, 3.0); own.uEnv.value = texture(env, { mips: true, repeat: true }); own.uSoft.value = texture(soft, { repeat: true })
         await hall.build({ room: second ? { all: texture(second), which: white, bare: all } : { all, which: white }, clear: { all: white, which: white } })
         for (const p of hall.parts) { hall.put(p, 0, 0, 0, 1); hall.seated(p, second ? 0 : 1) }
         const group = new THREE.Group(); group.visible = false; group.add(hall.group); let glow = null
-        if (name === 'theatre') { this.wave = new ECO.Acoustics(THEATRE); group.add(this.wave.mesh) } if (led) { glow = new ECO.Glow(led.led, own, 0); glow.u.uGain.value = 1.15; group.add(glow.mesh) }
+        if (name === 'theatre') { this.wave = new ECO.Acoustics(THEATRE); this.soak = new ECO.Soak('theatre'); group.add(this.wave.mesh, this.soak.mesh) } if (led) { glow = new ECO.Glow(led.led, own, 0); glow.u.uGain.value = 1.15; group.add(glow.mesh) }
         if (name === 'ways') Object.assign(hall.batches.room.mesh.material, { polygonOffset: true, polygonOffsetFactor: -.12, polygonOffsetUnits: -24 })      // in a doorway its lining lies on that of the room
         this.group.add(group); this.list[name] = { group, hall, own, glow, key: '', mesh: hall.batches.room.mesh }
         await A.breathe()
       }
       if (more) return
-      const mid = (p) => p.box.getCenter(new THREE.Vector3()); this.baffles = this.list.office.hall.match(/^Baffle_/); this.discs = this.list.classroom.hall.match(/^Disc_/).sort((a, b) => mid(a).z - mid(b).z); this.lamps = [this.list.office.hall.match(/^Lamp/), this.list.classroom.hall.match(/^Lamp/)]
-      this.slats = this.list.theatre.hall.match(/^Lid_Slat/); this.wallSlats = this.list.office.hall.match(/^Wall_Slat/)
+      const mid = (p) => p.box.getCenter(new THREE.Vector3()); this.baffles = this.list.office.hall.match(/^Baffle_/); this.discs = this.list.classroom.hall.match(/^Disc_\d/).sort((a, b) => mid(a).z - mid(b).z); this.lamps = [this.list.office.hall.match(/^Lamp/), this.list.classroom.hall.match(/^Lamp/)]
+      this.slats = this.list.theatre.hall.match(/^Lid_Slat/); this.wallSlats = this.list.office.hall.match(/^Wall_Slat/); this.boardSlats = this.list.classroom.hall.match(/^Wall_Slat/)
       this.panels = this.list.office.hall.match(/^Panel_/).sort((a, b) => a.name < b.name ? -1 : 1)
       // what one sees in the joints of the movable wall: the dark metal inside each panel
-      const P = [], n = this.panels.length, side = (i, z) => { const a = 53.447 + i * 1.232, b = a + 1.218; for (const [x, y] of [[a, -.28], [b, -.28], [b, 2.91], [a, -.28], [b, 2.91], [a, 2.91]]) P.push(x, y, z, i) }
-      for (let i = 0; i < n; i++) { side(i, -22.829); side(i, -22.771) }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 4))
-      this.cores = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { uX: { value: new Float32Array(n) } },
-        vertexShader: `precision highp float; uniform mat4 projectionMatrix, viewMatrix; uniform float uX[${n}]; in vec4 position; void main () { gl_Position = projectionMatrix * viewMatrix * vec4(position.x + uX[int(position.w + .5)], position.yz, 1.); }`,
-        fragmentShader: 'precision mediump float; out vec4 color; void main () { color = vec4(.20, .185, .165, 1.); }' })); this.cores.frustumCulled = false; this.list.office.group.add(this.cores)
+      this.cores = cores(this.panels.length); this.list.office.group.add(this.cores)
     }
     set (s) {
       const { passage, theatre, ways, office, classroom } = this.list; this.group.visible = s.passage + s.theatre + s.ways + s.office + s.classroom > 0; this.wave.set({ ...s, sound: s.place ? s.sound : 0 }); if (!this.group.visible) return
-      if (passage) { this.one(passage, s.passage, s.passLamps, '', null); passage.glow.mesh.visible = s.passLamps > .02 }
+      if (passage) { this.one(passage, s.passage, s.passLamps, '', null); passage.glow.mesh.visible = s.passLamps > .02; passage.own.uLamps.value.y = s.passLamps; this.run(passage, 1, s.run, s.low, s.dots, 18.6) }
       // the theatre: a fabric panel is taken apart, then its ceiling
-      this.one(theatre, s.theatre, s.theatreLamps, `${s.layers.toFixed(4)} ${s.lid.toFixed(4)} ${s.roof1.toFixed(4)} ${s.up1.toFixed(3)} ${s.cutaway.toFixed(3)}`, (h) => {
-        const a = smoother(s.layers * 1.35), b = smoother(s.layers * 1.35 - .35), lit = smooth(s.layers)
-        h.put(h.part('Reveal_Fabric'), -.42 * smooth(a * 1.6), 0, .62 * smooth(a * 1.6 - .5), 1); h.put(h.part('Reveal_Wool'), -.20 * smooth(b * 1.6), 0, .30 * smooth(b * 1.6 - .5), 1); for (const q of h.parts) h.seated(q, lit)
+      this.one(theatre, s.theatre, s.theatreLamps, `${s.layers.toFixed(4)} ${s.lid.toFixed(4)} ${s.roof1.toFixed(4)} ${s.up1.toFixed(3)} ${s.cutaway.toFixed(3)} ${s.reel === 1 ? s.peel.toFixed(4) : 0}`, (h) => { h.leaves(s.reel === 1 ? s.peel : 0)
+        const a = smoother(s.layers), b = smoother(clamp(s.layers * 1.25 - .25)), lit = smooth(s.layers)
+        h.put(h.part('Reveal_Fabric'), -.66 * a, 0, .16 * a, 1); h.put(h.part('Reveal_Wool'), -.33 * b, 0, .08 * b, 1); this.soak.at = [47.9 - .66 * a, 47.91 - .33 * b, 47.96]; for (const q of h.parts) h.seated(q, lit)
         // the ceiling is cut open from the back of the room: first the slats one after the other, then the dark board, so the wool above it can be seen
         const n = this.slats.length, on = s.lid > .0005, whole = s.cutaway < .002 ? 1 : 0; this.slats.forEach((q, i) => { const t = smoother(stagger(clamp(s.lid * 1.3), i, n, 12)), r = stagger(s.roof1, i, n, 9); h.put(q, 0, -.12 * t + s.up1 + 1.2 * (1 - ECO.out(r)), 0, r > .01 ? lerp(1, .444, t) : 0) }); h.put(h.part('Lid_Board'), 0, -.03 * smoother(s.lid), 0, whole * lerp(1, .6, smoother(s.lid * 1.4 - .4))); h.put(h.part('Lid_Wool'), 0, 0, 0, on ? whole : 0)
       })
+      theatre.own.uLamps.value.w = s.screen * s.theatreLamps; this.run(theatre, 2, s.row, s.row, 1, 9.4); this.soak.set(s.reel === 1 && s.nearOf && s.layers > .01 ? s.soak * smooth(s.layers * 2 - .8) : 0, ...(this.soak.at || [47.9, 47.91, 47.96]))
       if (ways) this.one(ways, s.ways, 1, '', null)
       // the office: its ceiling, and the movable wall, which comes out of its pocket panel after panel
       // the lamps follow the last piece of the ceiling: they come through the board above, and are the last to leave when the ceiling lifts off
       const lamps = (s, roof, up, high) => { const k = s.model ? clamp(roof / .3) : clamp((roof - .6) / .4); return [up + (s.model ? 1.6 : high) * (1 - smooth(k)), k > .002 ? 1 : 0] }
-      this.one(office, s.office, s.officeLamps, `${s.divide.toFixed(4)} ${s.slits.toFixed(4)} ${s.roof2.toFixed(4)} ${s.up2.toFixed(3)} ${s.model}`, (h) => {
-        const m = this.baffles.length; this.baffles.forEach((q, i) => { const r = stagger(s.roof2, i, m, 9); h.put(q, 0, s.up2 + (s.model ? 1.5 : .74) * (1 - ECO.out(r)), 0, r > .01 ? 1 : 0) }); const [ly, l] = lamps(s, s.roof2, s.up2, .62); for (const q of this.lamps[0]) h.put(q, 0, ly, 0, l)
+      this.one(office, s.office, s.officeLamps, `${s.divide.toFixed(4)} ${s.slits.toFixed(4)} ${s.roof2.toFixed(4)} ${s.up2.toFixed(3)} ${s.model} ${s.hang.toFixed(4)}`, (h) => {
+        const m = this.baffles.length; this.baffles.forEach((q, i) => { const r = stagger(s.roof2, i, m, 9), down = s.hang > 0 ? .30 * smoother(clamp(s.hang * 1.5 - .12 * Math.abs(i - 12))) * Math.exp(-((i - 12) ** 2) / 7) : 0; h.put(q, 0, s.up2 - down + (s.model ? 1.5 : .74) * (1 - ECO.out(r)), 0, r > .01 ? 1 : 0) }); const [ly, l] = lamps(s, s.roof2, s.up2, .62); for (const q of this.lamps[0]) h.put(q, 0, ly, 0, l)
         const n = this.panels.length, shut = smooth(s.divide), C = this.cores; C.visible = s.divide > .0005;
         this.panels.forEach((q, i) => { const t = smoother(stagger(s.divide, n - 1 - i, n, 4.5)), x = -((i + 1) * 1.232 + .16) * (1 - t); h.put(q, x, 0, 0, s.divide > .0005 ? 1 : 0); C.material.uniforms.uX.value[i] = x }); for (const q of h.parts) h.seated(q, q.name.startsWith('Panel_') ? 1 : shut)
         // eleven slats of the oak wall are cut off, each at another height, and show the felt behind them
         h.put(h.part('Wall_Felt'), 0, 0, 0, s.slits > .0005 ? 1 : 0); for (let i = 33; i < 44; i++) h.put(this.wallSlats[i], 0, 0, 0, lerp(1, .34 + .22 * Math.abs(Math.sin(i * 1.9)) + .02 * (i - 33), smoother(stagger(s.slits, i - 33, 11, 6))))
       })
-      this.one(classroom, s.classroom, s.classLamps, `${s.roof3.toFixed(4)} ${s.up3.toFixed(3)} ${s.model}`, (h) => { const m = this.discs.length; this.discs.forEach((q, i) => { const r = stagger(s.roof3, i, m, 3.4); h.put(q, 0, s.up3 + (s.model ? 1.7 : .5) * (1 - ECO.out(r)), 0, r > .01 ? 1 : 0) }); const [ly, l] = lamps(s, s.roof3, s.up3, .2); for (const q of this.lamps[1]) h.put(q, 0, ly, 0, l) })
+      this.one(classroom, s.classroom, s.classLamps, `${s.roof3.toFixed(4)} ${s.up3.toFixed(3)} ${s.model} ${s.disc.toFixed(4)} ${s.pull.toFixed(4)} ${s.slits.toFixed(4)} ${s.reel === 3 ? s.peel.toFixed(4) : 0}`, (h) => {
+        // a round panel comes down with the soft core above it, a wall panel comes out of the wall, slats are cut off, the floor opens
+        const d = smoother(s.disc), e = smoother(s.pull), f = smoother(clamp(s.pull * 1.3 - .3)); h.put(h.part('Disc_Core'), 0, -.20 * smoother(clamp(s.disc * 1.2 - .2)), 0, s.disc > .0005 ? 1 : 0); h.put(h.part('Panel_Front'), -.52 * e, 0, 0, 1); h.put(h.part('Panel_Core'), -.24 * f, 0, 0, s.pull > .0005 ? 1 : 0); h.put(h.part('Panel_Wall'), 0, 0, 0, s.pull > .0005 ? 1 : 0)
+        h.put(h.part('Slat_Felt'), 0, 0, 0, s.reel === 3 && s.slits > .0005 ? 1 : 0); for (let i = 11; i < 24; i++) h.put(this.boardSlats[i], 0, 0, 0, lerp(1, .32 + .20 * Math.abs(Math.sin(i * 1.9)) + .02 * (i - 11), s.reel === 3 ? smoother(stagger(s.slits, i - 11, 13, 6)) : 0)); h.leaves(s.reel === 3 ? s.peel : 0)
+        const m = this.discs.length; this.discs.forEach((q, i) => { const r = stagger(s.roof3, i, m, 3.4); h.put(q, 0, s.up3 - (q.name === 'Disc_7' ? .42 * d : 0) + (s.model ? 1.7 : .5) * (1 - ECO.out(r)), 0, r > .01 ? 1 : 0) }); const [ly, l] = lamps(s, s.roof3, s.up3, .2); for (const q of this.lamps[1]) h.put(q, 0, ly, 0, l) })
     }
+    /** the lamps of a room that come on one after the other. a, b: how far the light has come along the room and along its low lines (0 to 1), points: the points of light in the walls, long: metres */
+    run (r, mode, a, b, points, long) { const on = a < 1 || b < 1 || points < 1; r.own.uRun.value.set(a * (long + 5), b * (long + 5), points, on ? mode : 0) }
     one (r, on, lamps, key, put) {
       r.group.visible = on > 0; r.own.uLamps.value.x = lamps; r.own.uGloss.value = lamps
       if (put && key !== r.key) { r.key = key; put(r.hall); r.hall.flush() }

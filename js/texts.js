@@ -42,12 +42,11 @@
       $$('.steps li').forEach((li, i) => { const [a, b] = STEPS[i]; tl.fromTo(li, { '--p': 0 }, { '--p': 1, duration: b - a, immediateRender: true }, a); tl.fromTo(li, { color: 'rgba(181, 197, 194, .5)' }, { color: '#F4F3EF', duration: .15, immediateRender: true }, a) })
       // one sentence in two halves over the finished hall
       line('hall', '.see', 7.75, 0, '.shade-corner', .9); line('hall', '.feel', 8.1, 0); tl.to('#hall .see, #hall .feel', { y: -22, autoAlpha: 0, duration: .16, ease: 'power1.in' }, 8.62); tl.to('.veil-opening .shade-corner', { opacity: 0, duration: .3 }, 8.62)
-      chapter('wood', W(8.95), W(9.62), '.shade-left', 1)
       // the same hall without treatment, side by side, and finished again
-      line('untreated', '.copy > *', W(11.3), W(12.2), '.shade-corner', 1); line('compare', '.half', W(12.5), W(13.55), '.shade-halves', .85); line('calm', '.copy > *', W(13.95), W(14.75), '.shade-corner', 1)
-      // the passage and the home theatre: a name and one sentence. The components are told by the annotations (js/stories.js, js/annotation.js)
-      line('passage', '.copy > *', W(16.9), W(17.4), '.shade-corner', .85); line('home-theatre', '.copy > *', W(20.0), W(20.8), '.shade-corner', .7)
-      line('listening', '.copy > *', W(21.6), W(22.25), '.shade-corner', 1)
+      line('untreated', '.copy > *', W(9.9), W(10.8), '.shade-corner', 1); line('compare', '.half', W(11.1), W(12.15), '.shade-halves', .85); line('calm', '.copy > *', W(12.55), W(13.55), '.shade-corner', 1)
+      // the passage needs no words. The mini theatre: a name and one sentence. The components are told by the annotations (js/stories.js, js/annotation.js)
+      line('home-theatre', '.copy > *', W(19.35), W(20.2), '.shade-corner', .7)
+      line('listening', '.copy > *', W(20.95), W(21.75), '.shade-corner', 1)
     },
     office (tl) {
       const W = (t) => ECO.film(t, 2), { chapter, line } = words(tl, 'office')

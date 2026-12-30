@@ -1,4 +1,4 @@
-/* Ecotone Acoustics: shared settings and small helpers. Every file adds to the one global object ECO. */
+/* Khushnuma Enterprise: shared settings and small helpers. Every file adds to the one global object ECO. */
 (function () {
   'use strict'
   // the page looks at the device; the background thread gets the answers from the page
@@ -24,7 +24,7 @@
     /** progress of item i of n inside a staggered group; spread = how many items move at the same time */
     stagger: (p, i, n, spread) => ECO.clamp((p * (n - 1 + spread) - i) / spread),
     /** what decides whether there is something new to draw */
-    sign: (s) => [s.t, s.reel, s.split, s.draw, s.planGrid + s.planWalls + s.planCeiling + s.planSeats + s.planFine + s.planLight, s.dive, s.model, s.house, s.lit0, s.lit1, s.lit2, s.up0, s.up1, s.up2, s.up3, s.roof1, s.roof2, s.roof3, s.cutaway, s.table].join(),
+    sign: (s) => [s.t, s.reel, s.split, s.draw, s.planGrid + s.planWalls + s.planCeiling + s.planSeats + s.planFine + s.planLight, s.dive, s.model, s.house, s.lit0, s.lit1, s.lit2, s.up0, s.up1, s.up2, s.up3, s.roof1, s.roof2, s.roof3, s.cutaway, s.table, s.near, s.part, s.peel + s.bay + s.layers + s.lid + s.slits + s.hang + s.disc + s.pull].join(),
     // the Blender file is z up with the stage towards +y; the web is y up
     v: (x, y, z) => new THREE.Vector3(x, z, -y)
   }

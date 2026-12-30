@@ -31,7 +31,36 @@
       }
       const g = new THREE.BufferGeometry(), put = (n, a, s) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), s)); put('position', P, 3); put('normal', N, 3); put('uv', T, 2); g.setIndex(I); this.add(name, group, atlas, g, surface, new THREE.Matrix4())
     }
-    /** gives pieces of a large object a name of their own, so they can move. from: the object, a, b: the box they lie in, surface: what they are made of; axis, first, pitch, n: for a row of equal pieces */
+    /** a flat piece cut out of a floor, with the light and the pattern of the floor at this place, so nobody sees it until it is lifted. from: the object, was: the surface of the floor there, surface: what the piece is made of, a, b: its corners, floor: about how high the floor lies */
+    sheet (name, from, was, surface, a, b, floor = 0) {
+      const v = new THREE.Vector3(), id = ECO.surfaces[was].id, x = (a[0] + b[0]) / 2, z = (a[2] + b[2]) / 2; let hit = null, atlas = null
+      for (const k in this.bins) for (const q of this.bins[k]) if (q.part.name === from && q.surface === id && !hit) {
+        const { position, normal, uv, uv1 } = q.geo.attributes, I = q.geo.index, at = (i) => v.fromBufferAttribute(position, i).applyMatrix4(q.matrix).toArray()
+        for (let i = 0; i < I.count && !hit; i += 3) {
+          const t = [0, 1, 2].map(j => I.getX(i + j)), [p, o, r] = t.map(at); if (Math.abs(p[1] - o[1]) + Math.abs(p[1] - r[1]) > .01 || Math.abs(p[1] - floor) > .12) continue
+          const d = (o[0] - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (o[2] - p[2]); if (Math.abs(d) < 1e-6) continue
+          const s = (X, Z) => { const m = ((X - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (Z - p[2])) / d, n = ((o[0] - p[0]) * (Z - p[2]) - (X - p[0]) * (o[2] - p[2])) / d; return [m, n] }, [m, n] = s(x, z); if (m < -.001 || n < -.001 || m + n > 1.001) continue
+          const map = (q) => (X, Z) => { const [m, n] = s(X, Z); return ['getX', 'getY'].map(f => q[f](t[0]) + (q[f](t[1]) - q[f](t[0])) * m + (q[f](t[2]) - q[f](t[0])) * n) }; hit = { uv: map(uv), uv1: map(uv1), y: p[1] }; atlas = k
+        }
+      }
+      if (!hit) { console.warn('no floor for', name); return } const y = hit.y; this.slab(name, 'Sheets', atlas, surface, [a[0], y + a[1], a[2]], [b[0], y + b[1], b[2]]); this.part(name).grow = [2, b[2], a[2]]                  // cut back from its near edge
+      const g = this.bins[atlas][this.bins[atlas].length - 1].geo, P = g.attributes.position, n = P.count, T = g.attributes.uv, L = new Float32Array(n * 2)
+      for (let i = 0; i < n; i++) { const X = P.getX(i), Z = P.getZ(i), side = g.attributes.normal.getY(i) === 0 ? P.getY(i) - y : 0, t = surface === was ? hit.uv(X, Z) : [X, Z]; T.setXY(i, t[0] + side, t[1] + side); L.set(hit.uv1(X, Z), i * 2) } g.setAttribute('uv1', new THREE.BufferAttribute(L, 2))
+    }
+    /** a round block, lying flat: middle, half width, lower and upper side */
+    disc (name, group, atlas, surface, x, z, r, y0, y1, n = 72) {
+      const P = [], N = [], T = [], I = [], put = (p, q) => { P.push(...p); N.push(...q); T.push(p[0] + (q[1] ? 0 : p[2]), q[1] ? p[2] : p[1] * 1.7) }
+      for (const [y, s] of [[y0, -1], [y1, 1]]) { const k = P.length / 3; put([x, y, z], [0, s, 0]); for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI; put([x + Math.cos(a) * r, y, z + Math.sin(a) * r], [0, s, 0]) } for (let i = 1; i <= n; i++) I.push(k, s > 0 ? k + i + 1 : k + i, s > 0 ? k + i : k + i + 1) }
+      const k = P.length / 3; for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a); put([x + c * r, y0, z + s * r], [c, 0, s]); put([x + c * r, y1, z + s * r], [c, 0, s]); if (i < n) { const q = k + i * 2; I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2) } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setIndex(I); this.add(name, group, atlas, g, surface, new THREE.Matrix4())
+    }
+    /** a floor opens: the upper layer is cut back and lifts off, the one below it a little less, so all three can be seen. on: 0 to 1 */
+    leaves (on) {
+      const q = this.leaf || (this.leaf = new THREE.Quaternion()), X = this.leafAxis || (this.leafAxis = new THREE.Vector3(1, 0, 0)), at = this.leafAt || (this.leafAt = new THREE.Vector3()); for (let i = 0; i < 3; i++) {
+        const p = this.part('Leaf_' + (i + 1)); if (!p) return; const t = ECO.smoother(ECO.clamp(on * 1.35 - .17 * i)); this.put(p, 0, [.15, .05, .0015][i] * (i < 2 ? t : 1) + (i < 2 ? .003 - .001 * i : 0), 0, on > .0005 ? ECO.lerp(1, [.54, .78, 1][i], ECO.smooth(t * 1.3)) : 0); this.turn(p, q.setFromAxisAngle(X, [.30, .11, 0][i] * t), at.set(0, p.box.min.y, p.grow[1]))
+      }
+    }
+    /** gives pieces of a large object a name of their own, so they can move. from: the object, a, b: the box they lie in, surface: what they are made of; axis, first, pitch, n: for a row of equal pieces; as: { surface: surface }, another material for them */
     cut (c) { this.cuts.push(c); const p = this.byName.get(c.from); c.id = Object.values(ECO.surfaces).filter((m, i) => c.surface.test(Object.keys(ECO.surfaces)[i])).map(m => m.id); c.index = Array.from({ length: c.n || 1 }, (_, i) => this.piece(c.n ? `${c.name}_${i}` : c.name, p.group).index) }
     /** flat pieces that were only made to be seen from below get an upper side: the same faces again, turned over. surface: what they are made of; from, to: heights where the lower side is; up: height of the upper one */
     twin (surface, from, to, up) { this.twins = { id: Object.keys(ECO.surfaces).filter(n => surface.test(n)).map(n => ECO.surfaces[n].id), from, to, up } }
@@ -56,14 +85,14 @@
         for (const b of bin) { nv += b.geo.attributes.position.count; ni += b.geo.index.count }
         const P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), T = new Float32Array(nv * 2), L = new Float32Array(nv * 2), A = new Float32Array(nv * 3), I = new Uint32Array(ni); let k = 0, j = 0
         for (const b of bin) {
-          const { position, normal, uv, uv1 } = b.geo.attributes, ix = b.geo.index, c = position.count, cuts = this.cuts.filter(q => q.from === b.part.name && q.id.includes(b.surface)), steps = /^Stair_.*_Step/.test(b.part.name) && b.surface === ECO.surfaces.Carpet.id; nm.extractRotation(b.matrix)
+          const { position, normal, uv, uv1 } = b.geo.attributes, ix = b.geo.index, c = position.count, cuts = this.cuts.filter(q => q.from === b.part.name && q.id.includes(b.surface)), steps = /^Stair_.*_Step/.test(b.part.name) && b.surface === ECO.surfaces.Carpet.id; const made = Object.keys(ECO.surfaces)[b.surface]; nm.extractRotation(b.matrix)
           for (let i = 0; i < c; i++) {
             v.fromBufferAttribute(position, i).applyMatrix4(b.matrix); n.fromBufferAttribute(normal, i).transformDirection(nm); const q = k + i
             P[q * 3] = v.x; P[q * 3 + 1] = v.y; P[q * 3 + 2] = v.z; N[q * 4] = n.x * 127; N[q * 4 + 1] = n.y * 127; N[q * 4 + 2] = n.z * 127
             T[q * 2] = uv ? uv.getX(i) : 0; T[q * 2 + 1] = uv ? uv.getY(i) : 0; L[q * 2] = uv1 ? uv1.getX(i) : -1; L[q * 2 + 1] = uv1 ? uv1.getY(i) : -1
             if (steps) { T[q * 2] = (v.z - v.y) * .62; T[q * 2 + 1] = v.x * .62 }   // short pile runs up the stairs
-            let part = b.part; for (const o of cuts) if (v.x > o.a[0] && v.x < o.b[0] && v.y > o.a[1] && v.y < o.b[1] && v.z > o.a[2] && v.z < o.b[2]) { part = this.parts[o.index[o.n ? ECO.clamp(Math.round((v.getComponent(o.axis) - o.first) / o.pitch), 0, o.n - 1) : 0]]; break }
-            A[q * 3] = part.index; A[q * 3 + 1] = b.surface; A[q * 3 + 2] = growth(part.group, part.name, v.x, v.y, v.z); part.box.expandByPoint(v)
+            let part = b.part, own = b.surface; for (const o of cuts) if (v.x > o.a[0] && v.x < o.b[0] && v.y > o.a[1] && v.y < o.b[1] && v.z > o.a[2] && v.z < o.b[2]) { part = this.parts[o.index[o.n ? ECO.clamp(Math.round((v.getComponent(o.axis) - o.first) / o.pitch), 0, o.n - 1) : 0]]; if (o.as && o.as[made]) own = ECO.surfaces[o.as[made]].id; break }
+            A[q * 3] = part.index; A[q * 3 + 1] = own; A[q * 3 + 2] = part.grow ? ECO.clamp((v.getComponent(part.grow[0]) - part.grow[1]) / (part.grow[2] - part.grow[1])) : growth(part.group, part.name, v.x, v.y, v.z); part.box.expandByPoint(v)
           }
           for (let i = 0; i < ix.count; i++) I[j++] = ix.getX(i) + k
           k += c; b.geo.dispose()

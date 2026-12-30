@@ -14,30 +14,29 @@
     { at: 5.3, eye: [.7, 4.7, -.4], to: [14.0, 4.4, -9.4], fov: 57 },
     { at: 6.3, eye: [2.7, 2.9, -1.9], to: [14.4, 5.9, -11.4], fov: 54 },
     { at: 7.5, eye: [0, 3.3, 0], to: [15.5, 3.3, -12.64], fov: 49.6, sy: .127, hold: 1 },
-    // here the walk stops, and the hall is told: loudspeakers, ceiling, walls (js/stories.js). Then the wall in other kinds of wood, and the seats
+    // here the walk stops, and the hall is told: loudspeakers, ceiling, walls, seats, floor (js/stories.js)
     { at: 8.6, eye: [0, 3.3, 0], to: [15.5, 3.3, -12.64], fov: 49.6, sy: .127, hold: 1 },
-    { at: 9.1, eye: [23.7, 3.7, -7.3], to: [27.1, 3.15, -4.2], fov: 42, sx: -.14, hold: 1 },
-    { at: 10.0, eye: [23.5, 3.72, -7.42], to: [27.0, 3.16, -4.25], fov: 42, sx: -.14, hold: 1 },
     // from above the rows: the same hall without any treatment
-    { at: 10.45, eye: [2.9, 4.5, -.6], to: [15.4, 2.4, -8.4], fov: 58 },
-    { at: 10.95, eye: [6.6, 5.4, 6.4], to: [16.4, 3.2, -8.2], fov: 66, hold: 1 },
-    { at: 14.9, eye: [6.6, 5.4, 6.4], to: [16.4, 3.2, -8.2], fov: 66, hold: 1 },
-    { at: 15.5, eye: [6.2, 3.9, -1.0], to: [23.0, 2.5, -8.2], fov: 58 },
-    { at: 15.95, eye: [10.4, 2.7, -6.5], to: [27.0, 2.4, -7.7], fov: 53 },
-    { at: 16.3, eye: [17.4, 2.7, -8.2], to: [28.4, 2.2, -8.5], fov: 54 },
+    { at: 9.05, eye: [2.9, 4.5, -.6], to: [15.4, 2.4, -8.4], fov: 58 },
+    { at: 9.55, eye: [6.6, 5.4, 6.4], to: [16.4, 3.2, -8.2], fov: 66, hold: 1 },
+    { at: 13.5, eye: [6.6, 5.4, 6.4], to: [16.4, 3.2, -8.2], fov: 66, hold: 1 },
+    { at: 14.1, eye: [6.2, 3.9, -1.0], to: [23.0, 2.5, -8.2], fov: 58 },
+    { at: 14.55, eye: [10.4, 2.7, -6.5], to: [27.0, 2.4, -7.7], fov: 53 },
+    { at: 14.9, eye: [17.4, 2.7, -8.2], to: [28.4, 2.2, -8.5], fov: 54 },
     // through the double door and down the passage. At its end the exit, on the left the way into the home theatre
-    { at: 16.75, eye: [25.6, 1.74, -8.58], to: passage(9.0, 0, 1.72), fov: 55 },
-    { at: 17.3, eye: passage(1.5, 0, 1.68), to: passage(17.6, .05, 1.78), fov: 57 },
-    { at: 18.25, eye: passage(8.0, -.32, 1.66), to: passage(17.6, .15, 1.66), fov: 56 },
-    { at: 18.85, eye: passage(11.3, -.55, 1.64), to: passage(17.6, .7, 1.56), fov: 56 },
-    { at: 19.35, eye: passage(13.55, -.2, 1.64), to: theatre(-1.1, 2.6, 1.85), fov: 56 },
-    { at: 19.7, eye: passage(14.2, 1.3, 1.66), to: theatre(-.9, 5.4, 1.75), fov: 56 },
-    { at: 20.1, eye: theatre(-2.42, .42, 1.96), to: theatre(1.0, 7.0, 1.62), fov: 56, hold: 1 },
-    { at: 20.85, eye: theatre(-2.52, 1.0, 1.94), to: theatre(1.2, 7.0, 1.56), fov: 56, hold: 1 },
+    { at: 15.45, eye: [21.9, 2.1, -8.5], to: [30.6, 1.95, -8.58], fov: 54 },
+    { at: 15.95, eye: [25.6, 1.74, -8.58], to: passage(9.0, 0, 1.72), fov: 55 },
+    { at: 16.5, eye: passage(1.5, 0, 1.68), to: passage(17.6, .05, 1.78), fov: 57 },
+    { at: 17.45, eye: passage(8.0, -.32, 1.66), to: passage(17.6, .15, 1.66), fov: 56 },
+    { at: 18.05, eye: passage(11.3, -.55, 1.64), to: passage(17.6, .7, 1.56), fov: 56 },
+    { at: 18.55, eye: passage(13.55, -.2, 1.64), to: theatre(-1.1, 2.6, 1.85), fov: 56 },
+    { at: 18.9, eye: passage(14.2, 1.3, 1.66), to: theatre(-.9, 5.4, 1.75), fov: 56 },
+    { at: 19.4, eye: theatre(-2.42, .42, 1.96), to: theatre(1.0, 7.0, 1.62), fov: 56, hold: 1 },
+    { at: 20.25, eye: theatre(-2.52, 1.0, 1.94), to: theatre(1.2, 7.0, 1.56), fov: 56, hold: 1 },
     // back to the last row, and out through the open ceiling
-    { at: 21.6, eye: theatre(-1.2, 3.1, 1.85), to: theatre(1.2, 7.4, 1.35), fov: 56 },
-    { at: 22.35, eye: theatre(-2.42, .45, 1.96), to: theatre(1.0, 7.0, 1.5), fov: 57, hold: 1 },
-    { at: 24.1, eye: theatre(-2.42, .45, 1.96), to: theatre(1.0, 7.0, 1.5), fov: 57, hold: 1 }
+    { at: 21, eye: theatre(-1.2, 3.1, 1.85), to: theatre(1.2, 7.4, 1.35), fov: 56 },
+    { at: 21.75, eye: theatre(-2.42, .45, 1.96), to: theatre(1.0, 7.0, 1.5), fov: 57, hold: 1 },
+    { at: 23.5, eye: theatre(-2.42, .45, 1.96), to: theatre(1.0, 7.0, 1.5), fov: 57, hold: 1 }
   ]
   const OFFICE = [
     { at: 0, eye: office(9.42, .5, 1.55), to: office(3.6, 7.4, 1.72), fov: 56, hold: 1 },
@@ -71,11 +70,11 @@
   const TALL_HALL = {
     0: { eye: [-1.7, 11.2, 8.6], to: [12.5, -1.5, -5.5], fov: 62, sx: 0, sy: -.10 }, 1.5: { eye: [-1.6, 10.6, 7.6], to: [13.4, -.6, -7.4], fov: 64, sx: 0 }, 3: { eye: [-1.6, 9.2, 4.6], to: [16, 1.4, -6.6], fov: 68 }, 4.4: { eye: [-1.7, 9.0, 2.6], to: [13.6, 0.6, -3.0], fov: 72 },
     5.3: { fov: 72 }, 6.3: { fov: 70 }, 7.5: { eye: [-.6, 3.5, .6], to: [17.4, 4.1, -9.6], fov: 68, sy: .02 }, 8.6: { eye: [-.6, 3.5, .6], to: [17.4, 4.1, -9.6], fov: 68, sy: .02 },
-    9.1: { eye: [22.8, 3.8, -7.9], to: [27.4, 3.15, -4.62], fov: 55, sx: 0, sy: -.12 }, 10: { eye: [22.6, 3.82, -8.0], to: [27.3, 3.16, -4.66], fov: 55, sx: 0, sy: -.12 }, 10.45: { fov: 64, sy: -.04 },
-    10.95: { eye: [6.6, 5.4, 6.4], to: [17.2, 3.4, -8.2], fov: 60 }, 14.9: { eye: [6.6, 5.4, 6.4], to: [17.2, 3.4, -8.2], fov: 60 }, 15.5: { fov: 66, sy: -.03 }, 15.95: { fov: 68, sy: -.05 }, 16.3: { fov: 70, sy: -.05 }, 16.75: { fov: 70, sy: -.05 },
-    17.3: { fov: 72, sy: -.03 }, 18.25: { fov: 72, sy: -.03 }, 18.85: { fov: 72, sy: -.03 }, 19.35: { fov: 72, sy: -.04 }, 19.7: { fov: 73, sy: -.05 },
-    20.1: { eye: theatre(-2.3, .5, 1.98), to: theatre(.1, 7.6, 1.42), fov: 74, sy: -.05 }, 20.85: { eye: theatre(-2.4, 1.0, 1.96), to: theatre(.5, 7.5, 1.38), fov: 74, sy: -.05 }, 21.6: { fov: 72, sy: -.05 },
-    22.35: { eye: theatre(-2.3, .5, 1.98), to: theatre(.1, 7.6, 1.42), fov: 74, sy: -.05 }, 24.1: { eye: theatre(-2.3, .5, 1.98), to: theatre(.1, 7.6, 1.42), fov: 74, sy: -.05 }
+    9.05: { fov: 64, sy: -.04 },
+    9.55: { eye: [6.6, 5.4, 6.4], to: [17.2, 3.4, -8.2], fov: 60 }, 13.5: { eye: [6.6, 5.4, 6.4], to: [17.2, 3.4, -8.2], fov: 60 }, 14.1: { fov: 66, sy: -.03 }, 14.55: { fov: 68, sy: -.05 }, 14.9: { fov: 70, sy: -.05 }, 15.95: { fov: 70, sy: -.05 },
+    15.45: { fov: 70, sy: -.05 }, 16.5: { fov: 72, sy: -.03 }, 17.45: { fov: 72, sy: -.03 }, 18.05: { fov: 72, sy: -.03 }, 18.55: { fov: 72, sy: -.04 }, 18.9: { fov: 73, sy: -.05 },
+    19.4: { eye: theatre(-2.3, .5, 1.98), to: theatre(.1, 7.6, 1.42), fov: 74, sy: -.05 }, 20.25: { eye: theatre(-2.4, 1.0, 1.96), to: theatre(.5, 7.5, 1.38), fov: 74, sy: -.05 }, 21: { fov: 72, sy: -.05 },
+    21.75: { eye: theatre(-2.3, .5, 1.98), to: theatre(.1, 7.6, 1.42), fov: 74, sy: -.05 }, 23.5: { eye: theatre(-2.3, .5, 1.98), to: theatre(.1, 7.6, 1.42), fov: 74, sy: -.05 }
   }
   const TALL_OFFICE = {
     0: { eye: office(9.45, .5, 1.6), to: office(5.4, 7.4, 1.42), fov: 74, sy: -.05 }, .85: { eye: office(9.3, .7, 1.6), to: office(5.3, 7.5, 1.42), fov: 74, sy: -.05 }, 1.55: { to: office(5.2, 5.8, 2.7), fov: 76, sy: -.05 }, 2.2: { to: office(5.2, 5.8, 2.7), fov: 76, sy: -.05 },
@@ -133,7 +132,7 @@
         this.raise = [[], [], []]; this.planning = true; const v = new THREE.Vector3(), px = 1 / this.h
         for (const b of ECO.BEATS) {
           const top = this.tops[b.i], K = this.raise[b.reel - 1], told = !!b.eye; if (!top) continue; let low = 0, high = 1
-          for (const k of told ? [.15, .95] : [.1, .3, .5, .7, .9]) { this.apply(b.first + (b.last - b.first) * k, b.reel - 1); for (const p of [b.tall.point || b.point, ...(b.tall.marks || b.marks)]) { v.set(...p).project(this.camera); if (v.z < 1 && Math.abs(v.x) < 1) { low = Math.max(low, (1 - v.y) / 2); high = Math.min(high, (1 - v.y) / 2) } } }
+          for (const k of told ? [.15, .95] : [.1, .3, .5, .7, .9]) { this.apply(b.first + (b.last - b.first) * k, b.reel - 1); for (const p of [b.tall.point || b.point]) { v.set(...p).project(this.camera); if (v.z < 1 && Math.abs(v.x) < 1) { low = Math.max(low, (1 - v.y) / 2); high = Math.min(high, (1 - v.y) / 2) } } }
           const much = ECO.clamp(low - top + 30 * px, 0, ECO.clamp(high - 84 * px, 0, .22)), last = K[K.length - 1], from = Math.max(last ? last[0] + .01 : 0, told ? b.start : b.first - .5)
           if (last && last[0] > b.start - .3 && last[1] === 0 && K.length > 1) K.pop(); else K.push([from, 0])
           K.push([b.first, much], [b.last, much]); K.push([b.last + .5, 0])
@@ -143,12 +142,24 @@
       const K = this.raise[path]; if (!K || !K.length || t <= K[0][0]) return 0; let i = 1; while (i < K.length && t > K[i][0]) i++; if (i === K.length) return 0
       return ECO.lerp(K[i - 1][1], K[i][1], ECO.smooth((t - K[i - 1][0]) / Math.max(.001, K[i][0] - K[i - 1][0])))
     }
+    /** the camera of an open annotation (js/legend.js), in the shape of a path: eye, to, fov, lens shift. It follows its goal like a camera on a rail, from wherever it is, so one can change one's mind on the way */
+    inside (s, dt) {
+      const b = ECO.BEATS[s.nearOf], k = b.inside.parts[s.part].view, m = this.mix, goal = k.wide.map((v, i) => v + (k.tall[i] - v) * m), a = aim(goal), want = [goal[0], goal[1], goal[2], a[0], a[1], a[2], goal[6], goal[7], goal[8]], I = this.in
+      if (!I || I.of !== s.nearOf || s.near < .02) { this.in = { of: s.nearOf, x: want, v: want.map(() => 0) }; return true }
+      want[3] += 360 * Math.round((I.x[3] - want[3]) / 360); const far = Math.hypot(want[0] - I.x[0], want[1] - I.x[1], want[2] - I.x[2]), w = 3.4 / (1 + far / 16); let moves = false, left = Math.min(dt, .1)
+      while (left > 1e-4) { const h = Math.min(left, 1 / 60); left -= h; for (let i = 0; i < 9; i++) { const d = I.x[i] - want[i], c = I.v[i] + (-w * w * d - 2 * w * I.v[i]) * h; I.v[i] = c; I.x[i] += c * h; if (Math.abs(d) > 1e-4) moves = true } }
+      return moves
+    }
     /** follow the pointer a little, like leaning in a chair */
     lean (dt) { const p = this.pointer, k = 1 - Math.exp(-dt * 3.2), a = p.x, b = p.y; p.x += (p.tx - p.x) * k; p.y += (p.ty - p.y) * k; return Math.abs(p.x - a) + Math.abs(p.y - b) > 1e-5 }
     /** the camera of a reel. path: 0 auditorium, 1 office, 2 classroom. pane: shape of the part of the window this picture gets, if it is not all of it */
     apply (t, path = 0, pane = 0) {
       const [wide, tall] = this.paths[path], a = wide.at(t), b = this.mix > 0 ? tall.at(t) : a, m = this.mix, c = this.camera, v = this.v || (this.v = new Float64Array(9)), g = (i) => v[i]
       for (let i = 0; i < 9; i++) v[i] = a[i] + (b[i] - a[i]) * m
+      if (this.near > 0 && this.in) {                                                               // between the walk and the open annotation: the place moves in a straight line, the view turns evenly
+        const n = this.near, x = this.in.x, p = aim(v); let yaw = x[3] - p[0]; yaw -= 360 * Math.round(yaw / 360); const Y = (p[0] + yaw * n) / DEG, H = (p[1] + (x[4] - p[1]) * n) / DEG, D = p[2] + (x[5] - p[2]) * n, c = Math.cos(H) * D
+        for (const i of [0, 1, 2, 6, 7, 8]) v[i] += (x[i] - v[i]) * n; v[3] = v[0] + Math.sin(Y) * c; v[4] = v[1] + Math.sin(H) * D; v[5] = v[2] - Math.cos(Y) * c
+      }
       const o = path === 0 ? this.opening : null, h = o ? o.camera(v, t, m) : 0                      // the blueprint has its own place to stand and hands over before the building starts
       const inside = path === 0 ? ECO.smooth((v[0] - 24) / 5) : 1                                  // rooms are small: lean less
       c.position.set(g(0), g(1), g(2)); this.target.set(g(3), g(4), g(5))
@@ -158,7 +169,7 @@
       let fov = g(6); if (this.aspect > 1.9) fov = 2 * Math.atan(Math.tan(fov * Math.PI / 360) * Math.pow(1.9 / this.aspect, .55)) * 180 / Math.PI       // very wide windows: keep the ceiling in the picture
       else if (this.aspect < 1.62 && m < 1) fov = 2 * Math.atan(Math.tan(fov * Math.PI / 360) * ECO.lerp(Math.pow(1.62 / this.aspect, .7), 1, m)) * 180 / Math.PI
       c.fov = fov; c.aspect = pane || this.aspect; c.updateProjectionMatrix(); const e = c.projectionMatrix.elements
-      e[8] = g(7) * 2 * (1 - m); e[9] = (g(8) - (pane ? 0 : this.lift(path, t))) * 2; if (m > 0) e[8] = 0
+      e[8] = g(7) * 2 * (1 - m); e[9] = (g(8) - (pane ? 0 : this.lift(path, t) * (1 - (this.near || 0)))) * 2; if (m > 0) e[8] = 0
       if (h > 0) o.place(e, h, m)
       c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); ECO.uniforms.uEye.value.copy(c.position)
     }

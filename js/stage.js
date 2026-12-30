@@ -12,7 +12,7 @@
   }
   class Stage {
     constructor (canvas) {
-      const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false })
+      const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false }); r.debug.checkShaderErrors = /[?&]debug/.test(self.location.search)
       r.setClearColor(new THREE.Color().setRGB(11 / 255, 13 / 255, 16 / 255, THREE.LinearSRGBColorSpace), 1); r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.autoClear = true; r.sortObjects = true
       this.texture = texture; this.canvas = canvas; this.scene = new THREE.Scene(); this.rig = new ECO.Rig(); this.ready = false; this.need = true; this.last = ''; this.clock = 0
       canvas.addEventListener('webglcontextrestored', () => { this.need = true })
@@ -38,10 +38,10 @@
       const tiles = new THREE.DataArrayTexture(layers, n, n, T.length); tiles.colorSpace = THREE.SRGBColorSpace; tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping; tiles.generateMipmaps = true; tiles.minFilter = THREE.LinearMipmapLinearFilter; tiles.magFilter = THREE.LinearFilter; tiles.anisotropy = Math.min(ECO.small ? 4 : 8, this.renderer.capabilities.getMaxAnisotropy()); tiles.needsUpdate = true; U.uTiles.value = tiles
       U.uEnv.value = texture(env, { mips: true, repeat: true }); U.uExit.value = texture(exit, { mips: true })
       const L = {}; ['floor', 'stage', 'wall', 'ceiling', 'audio'].forEach((a, i) => { L[a] = { all: texture(rest[T.length + i * 2]), which: texture(rest[T.length + i * 2 + 1]) } }); L.floor.bare = texture(rest[T.length + 10])
-      hall.slab('Bay_2_Core', '07_Acoustic_Wall', 'wall', 'Wool', [27.86, 0, -4.52], [27.93, 11.2, -3.55]); hall.slab('Bay_2_Hollow', '07_Acoustic_Wall', 'wall', 'Hollow', [27.945, 0, -4.53], [27.955, 11.2, -3.5]); await hall.build(L); seats.build(this.data.seats, { SeatHigh: texture(shadeHigh), SeatLow: texture(shadeLow) })
+      hall.slab('Bay_2_Core', '07_Acoustic_Wall', 'wall', 'Wool', [27.86, 0, -4.52], [27.93, 11.2, -3.55]); hall.slab('Bay_2_Hollow', '07_Acoustic_Wall', 'wall', 'Hollow', [27.945, 0, -4.53], [27.955, 11.2, -3.5]); hall.sheet('Leaf_1', 'Floor_Carpet', 'Carpet', 'Carpet', [2.3, -.018, -5.95], [3.5, 0, -4.9]); hall.sheet('Leaf_2', 'Floor_Carpet', 'Carpet', 'Underlay', [2.3, -.014, -5.95], [3.5, 0, -4.9]); hall.sheet('Leaf_3', 'Floor_Carpet', 'Carpet', 'Screed', [2.3, -.004, -5.95], [3.5, 0, -4.9]); await hall.build(L); seats.build(this.data.seats, { SeatHigh: texture(shadeHigh), SeatLow: texture(shadeLow) })
       this.scene.add(hall.group, seats.group); this.glow = new ECO.Glow(this.data.led); this.scene.add(this.glow.mesh)
       this.build = new ECO.Construction(hall, seats, this.drawing)
-      this.waves = new ECO.Acoustics(); this.scene.add(this.waves.mesh)
+      this.waves = new ECO.Acoustics(); this.soak = new ECO.Soak('hall'); this.scene.add(this.waves.mesh, this.soak.mesh); this.seam = new ECO.Seam(); this.scene.add(this.seam.mesh)
       await A.breathe()
       this.numbers(S()); if (this.renderer.compileAsync) await this.renderer.compileAsync(this.scene, this.rig.camera)
       this.warm('hall'); this.ready = true; this.need = true
@@ -70,28 +70,17 @@
     }
     /** draws everything once in a corner of a few pixels, so the graphics chip has it all before the visitor scrolls */
     warm (fresh) {
-      const was = S(), r = this.renderer, inside = ECO.film(20.5, 1), all = { t: 7.6, reel: 1, floor: 1, stage: 1, walls: 1, panels: 1, tiers: 1, seats: 1, shellCeiling: 1, fins: 1, house: 1, wallLamps: 1, ceilLamps: 1, stageLamps: 1, ceilFront: 1, lines: 1, hallOn: 1, model: 0 }
+      const was = S(), r = this.renderer, inside = ECO.film(19.9, 1), all = { t: 7.6, reel: 1, floor: 1, stage: 1, walls: 1, panels: 1, tiers: 1, seats: 1, shellCeiling: 1, fins: 1, house: 1, wallLamps: 1, ceilLamps: 1, stageLamps: 1, ceilFront: 1, lines: 1, hallOn: 1, model: 0 }
       const draw = (more, t, path = 0) => { ECO.state = { ...was, ...all, ...more }; this.use(0); this.numbers(ECO.state); this.rig.apply(t, path); if (this.rooms) this.rooms.mirror(r, this.rig.camera, 16, 16, 1); r.setViewport(0, 0, 8, 8); r.render(this.scene, this.rig.camera) }
-      if (fresh === 'hall') { draw({ sound: 1, reach: 50, paths: 1 }, 7.6); this.measure() }
+      if (fresh === 'hall') { draw({ sound: 1, reach: 50, paths: 1, soak: 1, bay: 1, near: 1, seam: 1 }, 7.6); this.measure() }
       if (fresh === 'shell') draw({ shell: 1, strip: 1 }, 7.6)
-      if (fresh === 'rooms' || fresh === 'ways') draw({ passage: 1, passLamps: 1, theatre: 1, ways: 1, office: 1, classroom: 1, theatreLamps: 1, officeLamps: 1, classLamps: 1, sound: 1, reach: 9, paths: 1, place: 1, divide: .5, layers: .5 }, inside)
+      if (fresh === 'rooms' || fresh === 'ways') draw({ passage: 1, passLamps: 1, theatre: 1, ways: 1, office: 1, classroom: 1, theatreLamps: 1, officeLamps: 1, classLamps: 1, sound: 1, reach: 9, paths: 1, place: 1, divide: .5, layers: .5, soak: 1, near: 1 }, inside)
       ECO.state = was; r.setViewport(0, 0, this.w, this.h); this.need = true; this.frame(0)
     }
     /** what the opening does not need arrives later, while the visitor is still in the first chapters: the bare hall, the three rooms, and the passage and the gallery between them */
     async loadShell () { if (this.shell) return; this.busy = true; const shell = new ECO.Shell(); await shell.load(this.texture, pixels); this.scene.add(shell.group); this.shell = shell; await ECO.assets.breathe(); this.warm('shell'); this.busy = false }
     async loadRooms () { if (this.rooms) return; this.busy = true; const rooms = new ECO.Rooms(); await rooms.load(this.texture, table); this.scene.add(rooms.group); this.rooms = rooms; await ECO.assets.breathe(); this.warm('rooms'); this.busy = false }
     async loadWays () { if (this.ways) return; this.busy = true; await this.rooms.load(this.texture, table, true); this.ways = true; await ECO.assets.breathe(); this.warm('ways'); this.busy = false }
-    /** another veneer for the perforated boards */
-    finish (name) {
-      const f = { oak: [1, 1, 1.15, 1.35], ash: [0, 1.4, 2.8, 5.6], walnut: [2, .6, .9, 1.35], graphite: [1, .085, .24, 1.0] }[name], t = this.hall.surf, d = t.image.data, k = ECO.surfaces.Oak_Perforated.id * 16
-      if (this.veneer === name || !f || (!this.veneer && name === 'oak')) return
-      this.veneer = name; const o = { r: d[k], g: d[k + 1], b: d[k + 2] }; if (d[k + 3] !== f[0]) { const w = ECO.woods, a = w[d[k + 3]], b = w[f[0]]; o.r *= a[0] / b[0]; o.g *= a[1] / b[1]; o.b *= a[2] / b[2]; d[k + 3] = f[0] }
-      this.fade = { k, from: [o.r, o.g, o.b], to: f.slice(1), p: 0 }; this.need = true
-    }
-    fading (dt) {
-      const q = this.fade, t = this.hall.surf; q.p = Math.min(1, q.p + dt / .6); for (let i = 0; i < 3; i++) t.image.data[q.k + i] = ECO.lerp(q.from[i], q.to[i], ECO.smooth(q.p))
-      t.needsUpdate = true; this.need = true; if (q.p === 1) this.fade = null
-    }
     /** upright screens: how far down the picture the words of each annotation begin, so the component can stand above them (js/camera.js) */
     fit (tops) { this.rig.fit(tops); this.need = true }
     /** the pointer, -1 to 1: the camera leans with it */
@@ -111,10 +100,11 @@
       if (!this.hall || !this.build) return
       U.uLamps.value.set(s.house, s.wallLamps, s.ceilLamps, s.stageLamps); U.uGloss.value = (s.house + s.wallLamps + s.ceilLamps + s.stageLamps) / 4 * (1 - .6 * s.shell); U.uCeilFront.value = s.ceilFront
       U.uFocus.value.set(s.fx, s.fy, s.fz, s.fr); U.uOutside.value = s.outside; U.uSpot.value.set(s.sxx, s.syy, s.szz); U.uSpotColor.value.set(.95, .72, .5).multiplyScalar(s.spot); U.uSpotSize.value = s.spotSize
-      const told = ECO.focus(s.reel, s.t), much = told.much * (s.model > 0 ? ECO.smooth((s.dive - .6) / .4) : 1); U.uHold.value.w = much; if (told.box) { const [a, b] = told.box; U.uHold.value.set(a[0], a[1], a[2], much); U.uHoldSize.value.set(b[0], b[1], b[2], .4) }
+      const told = ECO.focus(s.reel, s.t), much = told.much * s.hold * (s.model > 0 ? ECO.smooth((s.dive - .6) / .4) : 1); U.uHold.value.w = much; if (told.box) { const [a, b] = told.box, own = s.near > 0 && ECO.BEATS[s.nearOf].inside.box, mix = (x, y) => own ? x + (y - x) * ECO.smooth(s.near) : x; const [c, d] = own || told.box; U.uHold.value.set(mix(a[0], c[0]), mix(a[1], c[1]), mix(a[2], c[2]), much); U.uHoldSize.value.set(mix(b[0], d[0]), mix(b[1], d[1]), mix(b[2], d[2]), .4) }
       this.build.update(s); this.hall.flush(); this.seats.relight(U.uLamps.value); this.seats.set(s.hallOn ? s.seats : 0); this.hall.solidOnly(!!s.hallOn && (s.floor > 0 || s.stage > 0)); this.glow.mesh.visible = !!s.hallOn && (s.wallLamps + s.ceilLamps + s.stageLamps > .01); this.glow.u.uRing.value = 1 - Math.max(s.strip, s.shell)
       this.drawing.mesh.visible = this.drawing.mesh.visible && !!s.hallOn
       U.uWave.value.x = 0; this.waves.set(s.place ? QUIET : s)
+      { const b = s.bay; this.soak.set(s.hallOn && b > .01 && s.reel === 1 ? s.soak * ECO.smooth(b * 2 - .8) : 0, 27.80 - .96 * ECO.smoother(b), 27.86 - .47 * ECO.smoother(ECO.clamp(b * 1.25 - .25)), 27.95) } this.seam.set(s)
       if (this.shell) this.shell.set(s, this.set)
       if (this.rooms) this.rooms.set(s)
     }
@@ -128,7 +118,7 @@
       const { s, box } = view, r = this.renderer, W = this.w, H = this.h, p = this.ratio, whole = box === WHOLE, snap = (v) => Math.round(v * p) / p
       const x0 = snap(box[0] * W), y0 = snap((1 - box[1] - box[3]) * H), x1 = snap((box[0] + box[2]) * W), y1 = snap((1 - box[1]) * H), w = x1 - x0, h = y1 - y0; if (w < 1 || h < 1) return
       this.use(view.set); this.numbers(s)
-      this.rig.apply(s.t, s.reel - 1, whole ? 0 : w / h)
+      this.rig.near = s.near; this.rig.apply(s.t, s.reel - 1, whole ? 0 : w / h); this.rig.near = 0
       if (this.rooms && whole) this.rooms.mirror(r, this.rig.camera, W, H, p)
       this.notes(s, view, x0, H - y1, w, h)
       r.setViewport(x0, y0, w, h); r.setScissorTest(!whole); if (!whole) r.setScissor(x0, y0, w, h)
@@ -138,7 +128,7 @@
       if (!this.drawing) return false
       this.clock += dt; const s = S(), drawn = ECO.sign(s); if (this.rig.lean(dt)) this.need = true
       const wave = s.sound > .002 && (s.place ? this.rooms && this.rooms.wave : this.waves); if (wave) { wave.tick(dt); this.need = true }
-      if (this.fade) this.fading(dt)
+      const soak = s.near > .002 && s.soak > .002 && (s.bay > .01 ? this.soak : s.layers > .01 ? this.rooms && this.rooms.soak : null); if (soak) { soak.tick(dt); this.need = true } if (s.near > 0 && this.rig.inside(s, dt)) this.need = true
       if (this.build && this.build.hoverTick && this.build.hoverTick(dt)) this.need = true
       if (drawn !== this.last) { this.last = drawn; this.need = true }
       if (s.reel === 1 && this.blueprint.alive(s.t)) this.need = true
@@ -149,8 +139,10 @@
     }
     /** where the thin line of the annotation on screen ends, and its small numbers, in pixels of the page: beat, then x, y and whether it lies in front of the camera, for each point (js/stories.js) */
     notes (s, view, x, y, w, h) {
-      const b = ECO.beatAt(s.reel, s.t), c = this.rig.camera, v = this.noteAt || (this.noteAt = new THREE.Vector3()); if (!b) return
-      const up = h > w && b.tall; this.spots.push(b.i); for (const p of [up.point || b.point, ...(up.marks || b.marks)]) { v.set(...p).project(c); this.spots.push(x + (v.x + 1) / 2 * w, y + (1 - v.y) / 2 * h, v.z < 1 ? 1 : 0) }
+      const b = s.near > 0 ? ECO.BEATS[s.nearOf] : ECO.beatAt(s.reel, s.t), c = this.rig.camera, v = this.noteAt || (this.noteAt = new THREE.Vector3()); if (!b || b.shot) return
+      // an open annotation: the numbers of those parts that are looked at from the same place
+      const tall = h > w, up = tall && b.tall, parts = s.near > 0 ? b.inside.parts : [], place = parts.length && parts[s.part].view, marks = parts.map(p => p.view === place ? tall && (p.tall || {}).mark || p.mark : null)
+      this.spots.push(b.i); for (const p of [up.point || b.point, ...marks]) { if (!p) { this.spots.push(0, 0, 0); continue } v.set(...p).project(c); this.spots.push(x + (v.x + 1) / 2 * w, y + (1 - v.y) / 2 * h, v.z < 1 ? 1 : 0) }
     }
   }
   ECO.Stage = Stage

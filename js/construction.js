@@ -30,7 +30,7 @@
       this.near = m(/^(Wall_Back|Wall_Left|Back_Wall_Panel|Left_|Flank|Column|Ceiling_Void|Ring_|Upper_Ceiling|Downlight|Speaker_Left)/)
     }
     update (S) {
-      const h = this.h, key = [S.strip, S.floor, S.stage, S.walls, S.panels, S.tiers, S.seats, S.shellCeiling, S.fins, S.doors, S.open, S.finLight, S.bay, S.up0, S.cutaway, this.hover ? this.hover.index : -1, this.hoverAmount].map(v => v.toFixed(4)).join()
+      const h = this.h, key = [S.strip, S.floor, S.stage, S.walls, S.panels, S.tiers, S.seats, S.shellCeiling, S.fins, S.doors, S.open, S.finLight, S.bay, S.peel, S.up0, S.cutaway, this.hover ? this.hover.index : -1, this.hoverAmount].map(v => v.toFixed(4)).join()
       if (key === this.keys[h.set]) return false
       this.keys[h.set] = key
       // the finish can be taken away again, from the stage to the last row: 1 = this part is still there
@@ -48,8 +48,8 @@
           const n = p.name, late = /Backing|Reveal/.test(n) ? 0 : /Fluted/.test(n) ? .14 : /Plain/.test(n) ? .26 : /Perforated/.test(n) ? .40 : .55, t = clamp((p0 - late) / .45), e = out(t)
           // the story of the wall: one board is cut off above eye level, then the soft core behind it, so all layers can be seen
           if (/Hollow/.test(n)) h.put(p, 0, 0, 0, S.bay > .002 ? 1 : 0)
-          else if (/Core/.test(n)) h.put(p, -.05 * smooth(S.bay), 0, 0, S.bay > .002 ? lerp(1, .308, smooth((S.bay - .25) / .75)) : 0)
-          else if (i === 1 && S.bay > 0 && /Perforated/.test(n)) h.put(p, -.12 * smooth(S.bay * 1.6), 0, 0, lerp(1, .252, smooth(S.bay * 1.2)))
+          else if (/Core/.test(n)) h.put(p, -.47 * smoother(clamp(S.bay * 1.25 - .25)), 0, 0, S.bay > .002 ? lerp(1, .308, smooth((S.bay - .1) / .6)) : 0)
+          else if (i === 1 && S.bay > 0 && /Perforated/.test(n)) h.put(p, -.96 * smoother(S.bay), 0, 0, lerp(1, .252, smooth(S.bay * 1.6)))
           else if (/LED|Spot|Backing|Reveal/.test(n)) h.put(p, 0, 0, 0, smooth(clamp((p0 - late) / .4))); else h.put(p, -1.5 * (1 - e), .35 * (1 - e), 0, t > 0 ? clamp(.12 + t * 1.4) : 0)
         }
       })
@@ -71,6 +71,7 @@
       // the double door to the passage: both leaves slide into the wall, the handles stay in the opening
       const a = smoother(S.doors) * .955; if (S.cutaway > .0005) { for (const p of this.near) h.put(p, 0, 0, 0, 1 - smooth(S.cutaway * 1.02)); h.put(h.part('Wall_Behind_Stage'), 0, 0, 0, Math.min(S.walls, lerp(1, .67, smooth(S.cutaway)))) }
       for (const p of this.doors) h.put(p, 0, 0, /Left/.test(p.name) ? -a : a, smooth(clamp(S.walls / .8)) * keep(p))
+      h.leaves(S.peel)
       return true
     }
     fin (p, S, y, reveal) {

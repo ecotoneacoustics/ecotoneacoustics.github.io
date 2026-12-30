@@ -16,6 +16,9 @@
     bay: 0, lid: 0, slits: 0,                                                               // components taken apart in their stories: a wall panel of the hall, the ceiling of the home theatre, the slatted wall of the office
     strip: 0, shell: 0,                                                                     // finish taken away, bare concrete
     sound: 0, reach: 0, calm: 0, echoes: 1, paths: 0, place: 0, g1: 1, g2: 1, g3: 1, gap: 1,        // sound: how visible, metres travelled, through a bare (0) or finished (1) room, how much comes back, thin lines, 0 the hall or 1 the home theatre, groups of loudspeakers, distance of the fronts (js/acoustics.js)
+    peel: 0, hang: 0, disc: 0, pull: 0, soak: 0,                                             // the same for the floors, a felt baffle of the office, a round panel and a wall panel of the classroom. soak: sound on its way through a wall panel (js/soak.js)
+    near: 0, nearOf: 0, part: 0, hold: 1,                                                    // an open annotation (js/legend.js): how far the camera is with it, which beat, which part of it, how dark everything else is
+    dots: 1, run: 1, low: 1, row: 1, screen: 1, seam: 0,                                     // lamps that come on one after the other: in the passage the points of light, the long lines and those near the floor, in the mini theatre the lines behind the panels and the picture. seam: light in the joint of the double door
     split: 1, B: null,                                                                      // the line between two halves (part of the width), and the numbers that are different in the second half
     model: 0, dive: 0, into: 1, table: 0, names: 0, cutaway: 0,                               // the model of all rooms between two reels (js/model.js): is it drawn, the way from it (0) into a room (1), which room, the ground, the names of the rooms, the near walls of the hall taken away
     lit0: 1, lit1: 1, lit2: 1,                                                               // the light on auditorium and home theatre, office, classroom
@@ -30,15 +33,15 @@
   const A = (t) => ECO.film(t, 1), O = (t) => ECO.film(t, 2), C = (t) => ECO.film(t, 3)
   ECO.marks = {
     home: [1, 0],
-    auditorium: [1, .8], hall: [1, 8.0], speakers: [1, A(8.6) + .5], 'hall-ceiling': [1, ECO.beat('hall-ceiling') + .9], 'hall-walls': [1, ECO.beat('hall-walls') + .5], wood: [1, A(9.4)], untreated: [1, A(11.95)], compare: [1, A(13.15)], passage: [1, A(17.8)], 'home-theatre': [1, A(20.4)], 'theatre-parts': [1, A(20.85) + .5],
+    auditorium: [1, .8], hall: [1, 8.0], speakers: [1, ECO.beat('hall-speakers') + .6], 'hall-ceiling': [1, ECO.beat('hall-ceiling') + .8], 'hall-walls': [1, ECO.beat('hall-walls') + .6], 'hall-seats': [1, ECO.beat('hall-seats') + .8], untreated: [1, A(10.55)], compare: [1, A(11.75)], passage: [1, A(17.0)], 'home-theatre': [1, A(19.8)], 'theatre-parts': [1, A(20.25) + .6],
     office: [2, .1], 'office-ceiling': [2, 1.95], 'office-parts': [2, ECO.beat('office-glass') + .5], partition: [2, O(4.5)],
     classroom: [3, .1], 'class-ceiling': [3, 1.95], 'class-parts': [3, ECO.beat('class-walls') + .5], 'last-row': [3, C(3.8)]
   }
   // the names these places had in earlier versions, for links from elsewhere
-  Object.entries({ beyond: 'hall', echo: 'untreated', calm: 'compare', acoustics: 'hall', paneling: 'wood', ceiling: 'hall-ceiling' }).forEach(([was, is]) => { ECO.marks[was] = ECO.marks[is] })
+  Object.entries({ beyond: 'hall', echo: 'untreated', calm: 'compare', acoustics: 'hall', paneling: 'hall-walls', wood: 'hall-walls', ceiling: 'hall-ceiling' }).forEach(([was, is]) => { ECO.marks[was] = ECO.marks[is] })
   /** the chapters for the list at the lower right: where each one begins */
   ECO.chapters = [
-    [1, .75, 'auditorium'], [1, 7.6, 'hall'], [1, A(8.6) + .02, 'speakers'], [1, ECO.beat('hall-ceiling'), 'hall-ceiling'], [1, ECO.beat('hall-walls'), 'hall-walls'], [1, A(8.7), 'wood'], [1, A(10.3), 'untreated'], [1, A(12.3), 'compare'], [1, A(16), 'passage'], [1, A(20), 'home-theatre'], [1, A(20.85) + .02, 'theatre-parts'],
+    [1, .75, 'auditorium'], [1, 7.6, 'hall'], [1, A(8.6) + .02, 'speakers'], [1, ECO.beat('hall-ceiling'), 'hall-ceiling'], [1, ECO.beat('hall-walls'), 'hall-walls'], [1, ECO.beat('hall-seats'), 'hall-seats'], [1, A(8.9), 'untreated'], [1, A(10.9), 'compare'], [1, A(14.6), 'passage'], [1, A(19.2), 'home-theatre'], [1, A(20.25) + .02, 'theatre-parts'],
     [2, 0, 'office'], [2, 1.05, 'office-ceiling'], [2, ECO.beat('office-glass'), 'office-parts'], [2, O(2.8), 'partition'],
     [3, 0, 'classroom'], [3, 1.0, 'class-ceiling'], [3, ECO.beat('class-walls'), 'class-parts'], [3, C(2.8), 'last-row']
   ]

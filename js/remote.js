@@ -26,7 +26,6 @@
     lean (x, y, on) { this.say('lean', { x, y, on }); this.awake = true }
     draft (settings) { if (this.begun) this.say('draft', { settings }); else this.plan = { ...this.plan, ...settings }; this.awake = true }
     point (x, y) { this.say('point', { x, y }); this.awake = true }
-    finish (name) { this.say('finish', { name }); this.awake = true }
     /** one picture at a time: a slow device skips pictures instead of falling behind */
     frame (dt) {
       const drawn = ECO.sign(ECO.state); this.dt += dt; if (!this.begun || this.waiting) return false

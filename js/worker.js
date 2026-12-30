@@ -2,7 +2,7 @@
    The page sends the numbers of the film; this side answers when the picture is drawn. */
 'use strict'
 self.window = self
-const V = self.location.search, SCRIPTS = ['vendor/three.min.js', 'js/config.js', 'js/assets.js', 'js/materials.js', 'js/hall.js', 'js/strokes.js', 'js/blueprint-settings.js', 'js/blueprint.js', 'js/construction.js', 'js/stories.js', 'js/camera.js', 'js/acoustics.js', 'js/shell.js', 'js/rooms.js', 'js/model.js', 'js/stage.js']
+const V = self.location.search, SCRIPTS = ['vendor/three.min.js', 'js/config.js', 'js/assets.js', 'js/materials.js', 'js/hall.js', 'js/strokes.js', 'js/blueprint-settings.js', 'js/blueprint.js', 'js/construction.js', 'js/stories.js', 'js/camera.js', 'js/acoustics.js', 'js/soak.js', 'js/shell.js', 'js/rooms.js', 'js/model.js', 'js/stage.js']
 const get = (path) => { const r = fetch('../' + path).then(r => { if (!r.ok) throw new Error(path + ' ' + r.status); return r }); r.catch(() => {}); return r }
 /* All files are asked for at once: with importScripts alone they would come one after the other, and every one costs a trip to the server and back. */
 const scripts = SCRIPTS.map(get).map(r => r.then(r => r.text())); for (const s of scripts) s.catch(() => {})
@@ -43,6 +43,6 @@ const does = {
   loadShell: async () => { await stage.loadShell(); say('shell') },
   loadRooms: async () => { await stage.loadRooms(); say('rooms') },
   loadWays: async () => { await stage.loadWays(); say('ways') },
-  fit: ({ tops }) => stage.fit(tops), lean: ({ x, y, on }) => stage.lean(x, y, on), draft: ({ settings }) => stage.draft(settings), point: ({ x, y }) => stage.point(x, y), finish: ({ name }) => stage.finish(name)
+  fit: ({ tops }) => stage.fit(tops), lean: ({ x, y, on }) => stage.lean(x, y, on), draft: ({ settings }) => stage.draft(settings), point: ({ x, y }) => stage.point(x, y)
 }
 onmessage = (e) => { try { const r = does[e.data.k](e.data); if (r) r.catch(fail) } catch (x) { fail(x) } }

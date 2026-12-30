@@ -13,7 +13,9 @@
     uHold: { value: new THREE.Vector4(0, 0, 0, 0) }, uHoldSize: { value: new THREE.Vector4(1, 1, 1, .4) },      // the component that is told right now: middle and half size of a box, how much darker the rest gets (w of the first), how soft its edge is (w of the second)
     uSpot: { value: V3(0, 5, 0) }, uSpotColor: { value: V3(0, 0, 0) }, uSpotSize: { value: 4 },
     uFade: { value: 1 }, uGloss: { value: 0 }, uSoft: { value: null }, uRoom: { value: 0 }, uEnvAt: { value: V3(14, 2.4, -10) }, uBoxA: { value: V3(-2.5, 0, -17.5) }, uBoxB: { value: V3(27.9, 9, 9) }, uEdge: { value: V3(.62, .25, .085) }, uEye: { value: V3(0, 0, 0) },
+    uCloth: { value: V3(1.15, 1.09, 1.12) },                        // colour of the hall's seats
     uFlip: { value: 1 }, uGarden: { value: 1 }, uRaw: { value: 0 }, uMirror: { value: V3(0, 1, 1) }, uMirrorMap: { value: null }, uOpen: { value: new THREE.Vector4(-1e4, 0, 0, 0) }, uPlot: { value: new THREE.Vector4(-1e4, 1e4, -1e4, 1e4) },           // for the model of all rooms (js/model.js). uOpen: two walls taken away down to a height, x of the one, z of the other, which side of z, height. uPlot: nothing outside of this piece of ground, x from and to, z from and to. uGarden: how bright the view outside the windows is
+    uRun: { value: new THREE.Vector4(99, 99, 1, 0) }, uRunAt: { value: V3(1, 0, 0) },      // lamps that come on one after the other along a room, see one() in js/rooms.js. uRun: how far the light has come (metres), the same for the low lines, the points of light in the walls (0 to 1), 0 = all lamps are on, 1 = passage, 2 = mini theatre. uRunAt: which way it runs (x, z) and where it begins
     uWave: { value: new THREE.Vector4(0, 0, 0, 1) }, uWaveMix: { value: new THREE.Vector4(1, 1, 0, 1) }, uMouths: { value: new THREE.Vector2() }, uMouth: { value: many(8) }, uMouthLook: { value: many(8) }, uMouthSide: { value: many(8) }, uMouthUp: { value: many(8) }       // sound that runs over the surfaces, see js/acoustics.js. uMirror and the three before it: the polished floor of the passage: the passage is drawn upside down first, as scene light, and the floor looks that picture up
   }
   const HEAD = /* glsl */`
@@ -21,6 +23,7 @@ precision highp float; precision highp int; precision highp sampler3D; precision
   const COMMON = /* glsl */`
 uniform sampler3D uLook; uniform sampler2DArray uTiles; uniform sampler2D uEnv; uniform vec4 uLamps, uFocus; uniform float uCeilFront, uTime, uOutside, uSpotSize, uFade; uniform vec3 uSpot, uSpotColor, uEdge, uEye;
 uniform vec4 uHold, uHoldSize; uniform vec3 uEnvAt, uBoxA, uBoxB; uniform float uGloss, uRoom; uniform vec4 uOpen, uPlot; uniform sampler2D uSoft;
+uniform vec4 uRun; uniform vec3 uRunAt; float come(float front, vec3 p, float soft) { return smoothstep(0., soft, front - dot(p.xz, uRunAt.xy) - uRunAt.z); }
 uniform float uGarden; float topOf(vec3 p, float m) { return p.x < uPlot.x - m || p.x > uPlot.y + m || p.z < uPlot.z - m || p.z > uPlot.w + m ? -1e5 : p.x < uOpen.x || (p.z - uOpen.y) * uOpen.z > 0. ? uOpen.w : 1e4; }
 float topOf(vec3 p) { return topOf(p, 0.); }
 float along(vec3 p) { return (13.6 + p.z) / 22.6; }                                   // 0 at the stage, 1 at the back wall
@@ -83,6 +86,8 @@ vec3 sound(vec3 p, vec3 n, float soak, float spread, float seed, float many) {  
     // the hall before any finish. Its tile 0 is cast concrete, from a set of its own
     Bare: { tile: 0, tint: [1, 1, 1], rough: .85, spec: .25, vary: .05 }, Site_Lamp: { glow: [14, 13, 11.6], lamp: 0 },
     LED_Room_Low: { glow: [2, 1, .44], lamp: 0 },
+    // pieces that get a material of their own on the VR page (js/vr.js): the slats and felts of the ceilings, and the other ceilings one can choose there
+    Top_Timber: { tile: 2, tint: [1, 1, 1], rough: .40, spec: .8 }, Top_A: { color: [.275, .366, .333], rough: .95, spec: .1, kind: 4, cloth: .4 }, Top_B: { color: [.584, .604, .571], rough: .95, spec: .1, kind: 4, cloth: .4 }, Top_C: { color: [.815, .807, .768], rough: .95, spec: .1, kind: 4, cloth: .4 }, Top_D: { color: [.694, .610, .445], rough: .98, spec: 0, kind: 4 }, Top_New: { color: [.6, .6, .58], rough: .9, spec: .1 }, Top_New_B: { color: [.6, .6, .58], rough: .9, spec: .1 }, Top_Void: { color: [.012, .012, .013], rough: .95, spec: 0 }, Chair_A: { color: [.863, .815, .716], rough: .95, spec: .1, kind: 4, cloth: .4 }, Chair_B: { color: [.565, .323, .091], rough: .95, spec: .1, kind: 4, cloth: .4 }, Chair_C: { color: [.397, .509, .497], rough: .95, spec: .1, kind: 4, cloth: .4 },
     // the three rooms of chapter 1. kind 4: felt, a colour with a little of the weave in it. 5: a picture that shines, 6: the view outside a window
     Oak_Light: { tile: 0, tint: [1.32, 1.98, 2.9], rough: .5, spec: .7, vary: .05 }, Oak_Warm: { tile: 0, tint: [1.12, 1.6, 2.25], rough: .5, spec: .7, vary: .05 }, Oak_Floor: { tile: 1, tint: [1.18, 1.66, 2.3], rough: .36, spec: 1 }, Walnut_Room: { tile: 2, tint: [1, 1, 1], rough: .40, spec: .8 },
     Carpet_Dark: { tile: 3, tint: [.55, .5, .48], rough: .97, spec: 0 }, Carpet_Office: { tile: 3, tint: [1.75, 1.75, 1.7], rough: .97, spec: 0 }, Fabric_Sand: { tile: 4, tint: [1.15, .95, .78], rough: .95, spec: .1, cloth: .3 }, Fabric_Brown: { tile: 4, tint: [.8, .68, .6], rough: .95, spec: .1, cloth: .3 },
@@ -91,14 +96,15 @@ vec3 sound(vec3 p, vec3 n, float soak, float spread, float seed, float many) {  
     Paint_White: { color: [.847, .831, .784], rough: .85, spec: .2 }, Paint_Dark: { color: [.0194, .0203, .0242], rough: .9, spec: .2 }, Black_Matt: { color: [.0075, .008, .0103], rough: .45, spec: .7 }, Metal_Dark: { color: [.012, .0125, .014], rough: .35, spec: 3 }, Steel_Light: { color: [.52, .51, .48], rough: .4, spec: 2 }, Brass: { color: [.17, .10, .035], rough: .3, spec: 6 },
     Whiteboard: { color: [.93, .93, .905], rough: .2, spec: .9 }, Clock_Face: { color: [.905, .896, .863], rough: .5, spec: .5 }, Paper: { color: [.863, .831, .745], rough: .9, spec: .1 }, Leaf: { color: [.050, .105, .045], rough: .42, spec: .8 }, Leaf_Light: { color: [.078, .156, .065], rough: .42, spec: .8 }, Leaf_Deep: { color: [.036, .080, .042], rough: .42, spec: .8 }, Stem: { color: [.105, .082, .037], rough: .8, spec: .2 }, Soil: { color: [.024, .017, .014], rough: .95, spec: 0 }, Pot_White: { color: [.694, .658, .578], rough: .7, spec: .4 }, Pot_Grey: { color: [.258, .275, .262], rough: .7, spec: .4 },
     Cover_Slate: { color: [.0144, .0203, .0262], rough: .7, spec: .4 }, Cover_Petrol: { color: [.0467, .1248, .147], rough: .7, spec: .4 }, Cover_Brown: { color: [.254, .102, .048], rough: .7, spec: .4 }, Cover_Mist: { color: [.462, .558, .540], rough: .7, spec: .4 }, Cover_Sand: { color: [.635, .542, .40], rough: .7, spec: .4 }, Cover_White: { color: [.839, .807, .731], rough: .7, spec: .4 }, Cover_Sage: { color: [.275, .366, .333], rough: .7, spec: .4 }, Cover_Ochre: { color: [.565, .323, .091], rough: .7, spec: .4 },
-    LED_Warm: { glow: [35.7, 20.8, 9.07], lamp: 0 }, LED_White: { glow: [11.9, 9.5, 6.9], lamp: 0 }, Picture: { glow: [4.33, 4.33, 4.33], lamp: 0, kind: 5 }, Window: { glow: [1.7, 1.7, 1.7], lamp: 0, kind: 6 }, Glass: { color: [.80, .87, .855], rough: .05, spec: 1.6, flat: 1 }, Glass_Edge: { color: [.112, .262, .216], rough: .12, spec: 3 }, Alu_Panel: { color: [.42, .425, .425], rough: .36, spec: 1.8 },
+    LED_Warm: { glow: [35.7, 20.8, 9.07], lamp: 0 }, LED_White: { glow: [11.9, 9.5, 6.9], lamp: 0 }, Picture: { glow: [4.33, 4.33, 4.33], lamp: 3, kind: 5 }, Window: { glow: [1.7, 1.7, 1.7], lamp: 0, kind: 6 }, Glass: { color: [.80, .87, .855], rough: .05, spec: 1.6, flat: 1 }, Glass_Edge: { color: [.112, .262, .216], rough: .12, spec: 3 }, Alu_Panel: { color: [.42, .425, .425], rough: .36, spec: 1.8 },
     // the inside of a wall or a ceiling. kind 10: loose fibers. It has no baked light: flat is how bright it stands in the room
     Wool: { color: [.60, .54, .43], rough: .98, spec: 0, kind: 10, flat: 3 }, Wool_Light: { color: [.60, .54, .43], rough: .98, spec: 0, kind: 10, flat: 5 }, Wool_Dark: { color: [.115, .125, .115], rough: .98, spec: 0, kind: 10, flat: 6 }, Hollow: { color: [.085, .08, .075], rough: .9, spec: 0, flat: 3 },
+    Underlay: { color: [.205, .200, .185], rough: .98, spec: 0, kind: 10 }, Screed: { color: [.30, .29, .27], rough: .9, spec: .1 }, Wall_Raw: { color: [.52, .50, .46], rough: .9, spec: .1, flat: 3 },
     // loudspeakers. kind 9: a metal sheet full of small holes
     Speaker_Body: { color: [.0135, .0140, .0155], rough: .55, spec: .9 }, Speaker_Grille: { color: [.019, .0195, .021], rough: .5, spec: 1, kind: 9 }, Speaker_Array: { color: [.019, .0195, .021], rough: .5, spec: 1, kind: 9 }, Speaker_Metal: { color: [.030, .030, .031], rough: .42, spec: 2.4 },
     // the passage behind the double door. kind 7: a dark lining with fine points of light in it, 8: the polished floor
     Pass_Wall: { color: [.0242, .0144, .0097], rough: .62, spec: .6, kind: 7 }, Pass_Vault: { color: [.0144, .0103, .008], rough: .38, spec: .8 }, Pass_Floor: { color: [.0086, .0075, .0103], rough: .16, spec: 1, kind: 8 }, Pass_Bronze: { color: [.0423, .0252, .016], rough: .34, spec: 2.6 }, Pass_Door: { color: [.011, .0086, .0075], rough: .42, spec: 1 },
-    Pass_LED: { glow: [22, 10.3, 3.1], lamp: 0 }, Pass_LED_Low: { glow: [9, 3.9, 1.05], lamp: 0 }
+    Pass_LED: { glow: [22, 10.3, 3.1], lamp: 0 }, Pass_LED_Low: { glow: [9, 3.9, 1.05], lamp: 1 }
   }
   // what a surface does with sound: how much it takes in, how much it breaks up and spreads. Everything else sends it on
   const SOUND = [[/Perforated/, .8, .15], [/Oak_Fin|Walnut_Room|Oak_Warm|Oak_Light/, .35, 1], [/Fabric|Felt|Wool|Curtain/, .85, .1], [/Carpet|Seat|Leather/, .6, 0], [/Oak_Wall/, .2, .45]]
@@ -145,15 +151,18 @@ void main() {
   vec3 n = normalize(vN), v = normalize(uEye - vP); if (!gl_FrontFacing) n = -n; vec4 L = lampsAt(vRest); vec3 c;
   if (vC.x > .5) {                                                                       // a lamp
     float k = vC.y < .5 ? L.x : vC.y < 1.5 ? L.y : vC.y < 2.5 ? L.z : L.w; vec3 g = vA.rgb; if (vB.w > 5.5) { g *= uGarden; vec3 w = vP - uEye; w = uEye + w * (uView.w > .5 ? (uView.x - uEye.z) / w.z : (uView.x - uEye.x) / w.x); float a = ((uView.w > .5 ? w.x : w.z) - uView.y) / uView.z; g *= pow(textureGrad(uExit, vec2(1. - abs(mod(a, 2.) - 1.), 1. - (w.y - uViewY.x) / uViewY.y), vec2(dFdx(a), 0.), vec2(0., dFdy(w.y) / uViewY.y)).rgb, vec3(2.2)); k = 1.; }
-    else if (vB.w > 4.5) g *= pow(texture(uExit, vUv).rgb, vec3(2.2)); else if (vB.w > 2.5) { g = texture(uExit, vUv).rgb; g = g * g * 1.15 + .01; } c = g * k + vec3(.01, .009, .008);
+    else if (vB.w > 4.5) g *= pow(texture(uExit, vUv).rgb, vec3(2.2)); else if (vB.w > 2.5) { g = texture(uExit, vUv).rgb; g = g * g * 1.15 + .01; }
+    else if (uRun.w > .5) { float f = vC.y < .5 ? uRun.x : uRun.y, d = f - dot(vP.xz, uRunAt.xy) - uRunAt.z, end = uRun.w < 1.5 ? smoothstep(15.2, 16.2, dot(vP.xz, uRunAt.xy) + uRunAt.z) * .8 : 0.; k *= max(end, smoothstep(0., .5, d) * (1. + 1.6 * exp(-d * .9))); }      // the light runs along the line, brightest at its tip
+    c = g * k + vec3(.01, .009, .008);
   } else {
-    vec3 albedo = vA.a < 0. ? vA.rgb : texture(uTiles, vec3(vUv, vA.a)).rgb * vA.rgb, m = n, shine = vec3(0.); albedo *= 1. + vB.z * (hash(vSeed) * 2. - 1.); float shade = 1.;
+    vec3 albedo = vA.a < 0. ? vA.rgb : texture(uTiles, vec3(vUv, vA.a)).rgb * vA.rgb, m = n, shine = vec3(0.); float lit = 1., dark = 0.; if (uRun.w > .5) { float a = come(uRun.x + 1.6, vP, 4.2), b = come(uRun.y + 1.6, vP, 4.2); lit = uRun.w < 1.5 ? max(.012 + .70 * a + .288 * b, .55 * smoothstep(12.6, 17.4, dot(vP.xz, uRunAt.xy) + uRunAt.z)) : max(a, .055 * (1. - smoothstep(1., 7.5, dot(vP.xz, uRunAt.xy) + uRunAt.z)) * uLamps.w); dark = 1. - lit; } albedo *= 1. + vB.z * (hash(vSeed) * 2. - 1.); float shade = 1.;
     if (uRaw > .5 && vB.w > 7.5 && vB.w < 8.5) discard;                                      // the floor is not in its own mirror
     float close = 1. - smoothstep(1.5, 6., distance(uEye, vP)); if (close > 0. && vA.a > -.5) m = bumped(n, texture(uTiles, vec3(vUv, vA.a)).g / max(.02, vA.a > 3.5 ? .075 : .2), close * (vB.x > .8 ? .0016 : .0005));
     if (vB.w > 9.5) { vec2 q = vUv * .9; float t = texture(uTiles, vec3(q, 3.)).g * 6. + texture(uTiles, vec3(q.yx * 2.7 + .37, 3.)).g * 4.; albedo *= clamp(.30 + t, .35, 1.5); m = bumped(n, t, .004); }      // loose wool: the pile of the carpet picture, twice over
     else if (vB.w > 8.5) { float lod, hole = points(vUv, .0062, .0021, lod); hole = mix(hole, .36, lod); albedo *= 1. - .9 * hole; shade = 1. - .8 * hole; }
     else if (vB.w > 7.5) shade = 1.;
-    else if (vB.w > 6.5) { float lod, q = points(vUv, .052, .0055, lod); vec2 id = floor(vUv / .052); float some = .35 + .65 * hash(id.x * 7.3 + id.y * 31.7), far = .5 + .5 * sin(vUv.x * 1.7 + sin(vUv.y * 2.3)); q = mix(q * some, .021, lod); shine = vec3(.74, .34, .115) * q * (.35 + .65 * far) * smoothstep(.15, .6, vRest.y); albedo *= 1. - .6 * q; }
+    else if (vB.w > 6.5) { float lod, q = points(vUv, .052, .0055, lod); vec2 id = floor(vUv / .052); float some = .35 + .65 * hash(id.x * 7.3 + id.y * 31.7), far = .5 + .5 * sin(vUv.x * 1.7 + sin(vUv.y * 2.3)); q = mix(q * some, .021, lod); shine = vec3(.74, .34, .115) * q * (.35 + .65 * far) * smoothstep(.15, .6, vRest.y); albedo *= 1. - .6 * q;
+      if (uRun.w > .5) { vec2 s = vec2(dot(vP.xz, uRunAt.xy) + uRunAt.z, vRest.y); float patch_ = .5 + .28 * sin(s.x * 1.1 + 2. * sin(s.y * 1.7)) + .22 * sin(s.x * 2.7 - s.y * 3.1 + 1.3); shine *= smoothstep(0., .22, uRun.z * 1.7 - patch_ * .75 - s.x * .035 - .05 * hash(id.x * 3.1 + id.y * 17.)) * (1. + 2.2 * dark); } }
     else if (vB.w > 3.5) albedo *= mix(1., texture(uTiles, vec3(vUv, 4.)).g * 13.7, .16);
     else if (vB.w > 1.5) {                                                                    // real depth for the holes, without extra geometry
       vec2 g = vec2(.109, .2), q = vec2(vUv.x, vRest.y) - vec2(-.436, .025); vec2 inR = step(vec2(0.), q) * step(q, vec2(.872, 11.2)); vec2 cell = mod(q, g) - g * .5; float e = fwidth(q.x) + fwidth(q.y), d = slot(cell), hole = smoothstep(e * .5, -e * .5, d) * inR.x * inR.y;
@@ -161,12 +170,12 @@ void main() {
       vec3 inside = mix(albedo * .42, vec3(.004), max(through, lod)); albedo = mix(albedo, inside, hole); shade = 1. - hole; float rim = smoothstep(.006, 0., abs(d)) * (1. - lod) * inR.x * inR.y; albedo *= 1. + .12 * rim;
     }
     vec3 E;
-    if (vC.z > .5 || vLm.x < 0.) E = (vec3(.16, .13, .11) * (.35 + .65 * max(n.y, 0.)) + .05) * dot(L, vec4(.5, .3, .3, .2)) * (vC.z > 1.5 ? vC.z * (.35 + .75 * max(dot(m, v), 0.)) : 1.);
+    if (vC.z > .5 || vLm.x < 0.) E = (vec3(.16, .13, .11) * (.35 + .65 * max(n.y, 0.)) + .05) * dot(L, uRoom > .5 ? vec4(.5, 0., 0., 0.) : vec4(.5, .3, .3, .2)) * (vC.z > 1.5 ? vC.z * (.35 + .75 * max(dot(m, v), 0.)) : 1.);
     else { vec3 w = texture(uWhich, vLm).rgb; vec4 k = vec4(w, max(0., 1. - w.x - w.y - w.z)); vec3 t = uRoom > .5 ? even(uLight, vLm) : texture(uLight, vLm).rgb; if (uBare > .5) t = mix(texture(uLightBare, vLm).rgb, t, vState.y); E = light(t) * dot(k, L); E = max(E, vec3(.42, .36, .33) * vState.z * dot(L, vec4(.5, .1, .1, .3))); }
-    E *= clamp(1. + 1.3 * dot(m - n, vec3(.35, .8, .45)), .6, 1.4); c = albedo * E + shine * L.x;
+    E *= lit * clamp(1. + 1.3 * dot(m - n, vec3(.35, .8, .45)), .6, 1.4); c = albedo * E + shine * L.x;
     if (uRoom > .5) {                                                                      // the rooms of chapter 1: how much a surface mirrors at every angle, and the soft bloom of cloth seen from the side
       float nv = clamp(dot(n, v), 0., 1.), cloth = vC.w * pow(1. - nv, 3.); vec4 r = vB.x * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04); float a = min(r.x * r.x, exp2(-9.28 * nv)) * r.x + r.y, F = .04 * (-1.04 * a + r.z) + 1.04 * a + r.w;
-      c = c * (1. - cloth) + E * cloth + (uMirror.x > .5 && vB.w > 7.5 && vB.w < 8.5 ? floorMirror() * .85 * max(F, 0.) : mirrored(vP, reflect(-v, m), vB.x) * max(F, 0.) * max(vB.y, .8 + .2 * vB.y) * clamp(dot(E, vec3(.5)) + .3, 0., 1.)) * shade * uGloss;
+      c = c * (1. - cloth) + E * cloth + (uMirror.x > .5 && vB.w > 7.5 && vB.w < 8.5 ? floorMirror() * .85 * max(F, 0.) : mirrored(vP, reflect(-v, m), vB.x) * max(F, 0.) * max(vB.y, .8 + .2 * vB.y) * clamp(dot(E, vec3(.5)) + .3 * lit, 0., 1.)) * shade * uGloss;
     } else if (vB.y > .01) { float nv = max(dot(n, v), 0.), fr = .04 + .96 * pow(1. - nv, 5.) * (1. - vB.x) * (1. - vB.x); float lum = clamp(dot(E, vec3(.33)) * 1.4 + .12, 0., 1.); c += around(vP, reflect(-v, m), vB.x) * fr * vB.y * lum * shade * uGloss; }
     c += spot(vP, n, v, albedo, vB.x, vB.y * shade);
     if (uWave.x > .002) c += (albedo * 5. + .02) * shade * mix(1., .5, uRoom) * sound(vP, n, vSoak.x, vSoak.y, vSeed, uMouths.x);
@@ -184,7 +193,7 @@ void main() {
   vec2 at = vec2(abs(n.x) > .5 ? vP.z : vP.x, vP.y); float wiped = smoothstep(.42, .85, cloud(at * vec2(2.1, 1.3) + 7.) * .6 + cloud(at * vec2(9., 3.4) + at.yx * 2.) * .4), rough = .015 + .20 * wiped;
   vec3 r = reflect(-v, n), t = normalize(cross(n, vec3(0., 1., .001))), mirror = mix(around(vP, r, rough), around(vP - n * .012 + t * .010, normalize(r + t * .006), rough + .03), .45);
   float veil = .018 + .030 * wiped, tint = 1. - exp(-.075 * through), a = clamp(two + tint + veil, 0., .92);
-  vec3 c = (mirror * two + vA.rgb * vec3(.55, .82, .74) * uAir * tint * .55 + vec3(.9, .93, .92) * uAir * veil * .55) / a; o = vec4(look(c * uLamps.x * uFade) + (grain(gl_FragCoord.xy) - .5) / 255., a);
+  vec3 c = (mirror * two + vA.rgb * vec3(.55, .82, .74) * uAir * tint * .55 + vec3(.9, .93, .92) * uAir * veil * .55) / a; if (uRun.w > 1.5) c *= .03 + .97 * come(uRun.x + 1.6, vP, 4.2); o = vec4(look(c * uLamps.x * uFade) + (grain(gl_FragCoord.xy) - .5) / 255., a);
 }`
   ECO.clearMaterial = (own) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: PART_VERT, fragmentShader: CLEAR_FRAG, uniforms: Object.assign(shared(), { uAir: { value: .5 } }, own), transparent: true, depthWrite: false, side: THREE.DoubleSide })
   const shared = () => { const u = {}; for (const k in U) u[k] = U[k]; return u }
@@ -201,13 +210,13 @@ void main() {
   gl_Position = t <= .001 ? vec4(2., 2., 2., 1.) : projectionMatrix * viewMatrix * vec4(w, 1.);
 }`
   const SEAT_FRAG = HEAD + COMMON + SOUNDS + /* glsl */`
-in vec3 vP, vN, vE; in vec2 vUv, vLm; flat in float vSeed; uniform sampler2D uShade; uniform float uFrame; out vec4 o;
+in vec3 vP, vN, vE; in vec2 vUv, vLm; flat in float vSeed; uniform sampler2D uShade; uniform float uFrame, uRaw; uniform vec3 uCloth; out vec4 o;
 void main() {
-  if (vP.y > topOf(vP)) discard; vec3 n = normalize(vN), v = normalize(uEye - vP); float ao = texture(uShade, vLm).r; ao *= ao; vec3 albedo, c;
-  if (uFrame > .5) albedo = vec3(.022, .019, .018); else albedo = texture(uTiles, vec3(vUv, 4.)).rgb * vec3(1.15, 1.09, 1.12) * (.96 + .08 * hash(vSeed));
+  if (vP.y > topOf(vP)) discard; if (uRaw > 1.5) { o = vec4(9. / 255., 0., 0., 1.); return; } vec3 n = normalize(vN), v = normalize(uEye - vP); float ao = texture(uShade, vLm).r; ao *= ao; vec3 albedo, c;
+  if (uFrame > .5) albedo = vec3(.022, .019, .018); else albedo = texture(uTiles, vec3(vUv, 4.)).rgb * uCloth * (.96 + .08 * hash(vSeed));
   float rim = pow(1. - max(dot(n, v), 0.), 3.); c = albedo * vE * ao * 1.35 + (uFrame > .5 ? 0. : .055) * rim * vE * ao; c += spot(vP, n, v, albedo, .8, 0.) * ao; if (uWave.x > .002) c += (albedo * 11. + .03) * ao * sound(vP, normalize(n + vec3(0., 1.2, 0.)), .45, 0., 0., uMouths.y);
   c *= focusOf(vP) * uFade; o = vec4(look(c) + (grain(gl_FragCoord.xy) - .5) / 255., 1.);
 }`
   ECO.seatMaterial = (own) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SEAT_VERT, fragmentShader: SEAT_FRAG, uniforms: Object.assign(shared(), own) })
-  ECO.glsl = { HEAD, COMMON, shared }
+  ECO.glsl = { HEAD, COMMON, shared, PART_VERT, PART_FRAG }
 })()

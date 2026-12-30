@@ -6,7 +6,7 @@
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], html = document.documentElement, { clamp, lerp, smooth, WAY, STILL } = ECO
   gsap.registerPlugin(ScrollTrigger, SplitText); gsap.config({ nullTargetWarn: false }); ScrollTrigger.config({ ignoreMobileResize: true })
   const filmOn = html.classList.contains('film'), hall = $('.hall'), have = { ready: false, shell: false, rooms: false, ways: false }
-  const NAMES = ['', 'the auditorium and home theatre', 'the office', 'the classroom'], ROOMS = ['', 'auditorium', 'office', 'classroom'], ARRIVE = .3       // ARRIVE: where the way into a room ends when a link leads there
+  const NAMES = ['', 'the auditorium and mini theatre', 'the office', 'the classroom'], ROOMS = ['', 'auditorium', 'office', 'classroom'], ARRIVE = .3       // ARRIVE: where the way into a room ends when a link leads there
   let lenis = null, stage = null, reel = null, now = 0                 // reel: the one on screen, or none when a page covers the picture. now: the time on its clock
 
   // ---------------------------------------------------------------- one clock for the whole film: steps of scrolling from the top of the page
@@ -42,7 +42,7 @@
   }
 
   // ---------------------------------------------------------------- links into the rooms and out of them
-  let gates = null, words = null, started = false, busy = false, flight = null, keys = false     // busy, flight: on the way out of a room without the scroll bar
+  let gates = null, words = null, legend = null, started = false, busy = false, flight = null, keys = false     // busy, flight: on the way out of a room without the scroll bar
   const say = (text) => { $('#said').textContent = text }
   /** what the browser keeps of the place one leaves, for its back button and when the page is loaded again */
   const note = () => { if (filmOn && started) history.replaceState(inFilm() ? { g: gOf(scrollY) } : { y: scrollY }, '') }
@@ -68,7 +68,7 @@
   }
   /** the numbers of the picture on this way: S = where it began, p = how far it is */
   function out (S, p, at) {
-    const T = ECO.MODEL, plain = ECO.numbers(T), s = { ...S }, into = S.reel === 1 ? now > ECO.film(17.95, 1) ? 1 : 0 : S.reel, k = smooth(clamp(p / .45)); for (const n in plain) if (typeof plain[n] === 'number') s[n] = lerp(S[n], plain[n], k)
+    const T = ECO.MODEL, plain = ECO.numbers(T), s = { ...S }, into = S.reel === 1 ? now > ECO.film(17.15, 1) ? 1 : 0 : S.reel, k = smooth(clamp(p / .45)); for (const n in plain) if (typeof plain[n] === 'number') s[n] = lerp(S[n], plain[n], k)
     for (const n of ['cutaway', 'model', 'hallOn', 'theatre', 'office', 'classroom']) s[n] = T[n]
     for (const n of ['fx', 'fy', 'fz', 'fr', 'sxx', 'syy', 'szz', 'spotSize', 'place', 'draw']) s[n] = S[n]
     const up = clamp(p / .42); for (const i of [1, 2, 3]) { s['roof' + i] = i === into ? S['roof' + i] * (1 - smooth(clamp((up - .15) / .85))) : 0; s['up' + i] = i === into ? S['up' + i] + 1.7 * up * up : 0 }
@@ -99,7 +99,7 @@
     if (a.classList.contains('skip')) { const h = document.getElementById(id); h.tabIndex = -1; h.focus({ preventScroll: true }) }
   })
   if (filmOn) { history.scrollRestoration = 'manual'; addEventListener('popstate', (e) => { if (started) travel(location.hash.slice(1), false, e.state) }); addEventListener('pagehide', note) }
-  addEventListener('keydown', (e) => { keys = true; if (e.key === 'Escape' && inside() && !where.classList.contains('open') && !$('#menu').classList.contains('open')) travel('spaces') }, true); addEventListener('pointerdown', () => { keys = false }, true)
+  addEventListener('keydown', (e) => { keys = true; if (e.key === 'Escape' && legend && legend.on) { const k = legend.on.legend.knob; legend.close(); k.focus({ preventScroll: true }); return } if (e.key === 'Escape' && inside() && !where.classList.contains('open') && !$('#menu').classList.contains('open')) travel('spaces') }, true); addEventListener('pointerdown', () => { keys = false }, true)
   // ---------------------------------------------------------------- the film
   const script = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s) })
   function stillPage () {                                          // no 3D here: the same page with pictures
@@ -110,7 +110,7 @@
     ECO.header.lenis = lenis; gsap.ticker.add((t) => lenis.raf(t * 1000))
   }
   // ---- look of the blueprint in the opening: js/blueprint-settings.js, and on top of it what was tuned in this browser
-  const KEEP = 'ecotone-blueprint-3', base = self.ECO_BLUEPRINT, look = ECO.look = {
+  const KEEP = 'khushnuma-blueprint-1', base = self.ECO_BLUEPRINT, look = ECO.look = {
     base, now: { ...base },
     set (values) { Object.assign(look.now, values); if (stage) stage.draft(values); const own = {}; for (const k in base) if (look.now[k] !== base[k]) own[k] = look.now[k]; try { Object.keys(own).length ? localStorage.setItem(KEEP, JSON.stringify(own)) : localStorage.removeItem(KEEP) } catch (e) { /* private window: the change lasts until the page is closed */ } },
     reset () { look.set({ ...base }) },
@@ -156,7 +156,7 @@
   // ---- the line between the hall before and after treatment: it can be moved while both stand still
   const divider = $('.divider'), LOW = .15, HIGH = .85, A = (t) => ECO.film(t, 1); let hand = .5, held = false
   function halves () {
-    const s = ECO.state, upright = hall.clientWidth / hall.clientHeight < .925, one = reel.i === 1, free = one ? smooth((now - A(12.95)) / .08) * (1 - smooth((now - A(13.5)) / .13)) : 0, seen = one && s.split > .0005 && s.split < .9995
+    const s = ECO.state, upright = hall.clientWidth / hall.clientHeight < .925, one = reel.i === 1, free = one ? smooth((now - A(11.55)) / .08) * (1 - smooth((now - A(12.1)) / .13)) : 0, seen = one && s.split > .0005 && s.split < .9995
     if (upright || !free) hand = .5; const cut = s.split = s.split + (hand - .5) * free
     if (seen !== halves.seen) { halves.seen = seen; divider.style.visibility = seen ? 'visible' : 'hidden' }
     const live = seen && free > .9 && !upright; if (live !== halves.live) { halves.live = live; divider.classList.toggle('live', live); divider.tabIndex = live ? 0 : -1 }
@@ -169,14 +169,6 @@
   divider.addEventListener('pointermove', (e) => { if (held) slide(e.clientX / innerWidth) })
   for (const n of ['pointerup', 'pointercancel']) divider.addEventListener(n, () => { held = false; divider.classList.remove('held') })
   divider.addEventListener('keydown', (e) => { const v = { ArrowLeft: hand - .05, ArrowRight: hand + .05, ArrowDown: hand - .05, ArrowUp: hand + .05, Home: LOW, End: HIGH }[e.key]; if (v !== undefined && halves.live) { e.preventDefault(); slide(v) } })
-  // ---- wood finishes of the perforated boards
-  function finishes () {
-    const open = $('.woods .link'), box = $('#finishes')
-    open.addEventListener('click', () => { const on = !box.classList.contains('open'); box.classList.toggle('open', on); open.setAttribute('aria-expanded', on) })
-    const pick = (name) => { box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.finish === name)); if (stage && stage.ready) stage.finish(name) }
-    box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(b.dataset.finish) })
-    return () => pick('oak')
-  }
   async function start () {
     const began = performance.now(), count = $('.loader-count span'), line = $('.loader-line'); let shown = 0, real = 0
     const step = () => { shown += (real - shown) * .14; const v = Math.min(100, Math.round(shown * 100)); count.textContent = v; line.style.setProperty('--p', shown) }
@@ -187,7 +179,7 @@
     if (stage) stage.onProgress = progress
     else {                                                         // no background thread here: draw in the page itself
       html.classList.add('drawn-here')
-      await Promise.all(['vendor/three.min.js', 'js/assets.js', 'js/materials.js', 'js/hall.js', 'js/strokes.js', 'js/blueprint.js', 'js/construction.js', 'js/camera.js', 'js/acoustics.js', 'js/shell.js', 'js/rooms.js', 'js/model.js', 'js/stage.js'].map(script))
+      await Promise.all(['vendor/three.min.js', 'js/assets.js', 'js/materials.js', 'js/hall.js', 'js/strokes.js', 'js/blueprint.js', 'js/construction.js', 'js/camera.js', 'js/acoustics.js', 'js/soak.js', 'js/shell.js', 'js/rooms.js', 'js/model.js', 'js/stage.js'].map(script))
       ECO.assets.onProgress(progress); stage = new ECO.Stage(canvas)
     }
     window.stage = stage; let width = innerWidth, placed = {}, late = 0
@@ -198,7 +190,7 @@
       const el = $$('main > [data-tone]:not(.reel), .end').find(e => e.getBoundingClientRect().bottom > 80), e = el && el.getBoundingClientRect(); placed = el ? { el, part: -e.top / e.height } : {}
     }
     let noted = 0; addEventListener('scroll', () => { if (!noted) noted = requestAnimationFrame(() => { noted = 0; place() }) }, { passive: true })
-    words = new ECO.Annotation($('.told')); gates = new ECO.Gates($('.gates'))
+    words = new ECO.Annotation($('.told')); legend = new ECO.Legend(say); stage.legend = legend; words.press = (b, i) => { if (i < 0) legend.open(b); else legend.pick(i) }; gates = new ECO.Gates($('.gates'))
     // with the keyboard one gets to the names from anywhere on the page, and the picture follows
     $('.gates').addEventListener('focusin', () => { if (keys && !busy && !gates.live) go(yOf(stops[stopNear()]), false, () => $('.gates').contains(document.activeElement)) })
     const size = () => {
@@ -206,8 +198,7 @@
       stage.size(hall.clientWidth, hall.clientHeight); words.size(); gates.size(); stage.fit(words.tops(hall.clientHeight)); measure(); if (back) { settle(back); setTimeout(settle, 380, back) }
     }
     for (const r of ECO.reels) { r.box = document.getElementById(r.id); r.box.style.setProperty('--steps', (r.to - r.from).toFixed(3)); r.limit = Math.max(r.from, r.gates[0][0]) }      // the page is as long as the film
-    ECO.buildReel(REEL(1)); size(); stage.onDraw = (cut, spots, points) => { drawn++; seam(cut); if (reel) words.draw(spots, reel.i, now); gates.draw(points, reel ? ECO.state.names : 0, ECO.state.dive === 0) }; document.fonts.ready.then(() => words.size()); new ResizeObserver(size).observe(hall); new ResizeObserver(measure).observe(document.body); ScrollTrigger.addEventListener('refresh', measure); const plain = finishes()
-    let wasPanel = false, g = 0
+    ECO.buildReel(REEL(1)); size(); stage.onDraw = (cut, spots, points) => { drawn++; seam(cut); if (reel) words.draw(spots, reel.i, now, ECO.state.near, ECO.state.part); gates.draw(points, reel ? ECO.state.names : 0, ECO.state.dive === 0) }; document.fonts.ready.then(() => words.size()); new ResizeObserver(size).observe(hall); new ResizeObserver(measure).observe(document.body); ScrollTrigger.addEventListener('refresh', measure); let g = 0
     /** another reel, or none when a page covers the film. The one before it is left at its end or at its beginning, so none of its words stay */
     const turn = (r) => {
       if (reel) reel.film.time(r && r.i < reel.i ? reel.from : reel.to); reel = r; hall.classList.toggle('asleep', !r); for (const q of ECO.reels) $('.veil-' + q.id).style.visibility = q === r ? 'visible' : 'hidden'
@@ -221,11 +212,10 @@
       const to = timeAt(r, g), gate = r.gates.find(q => !have[q[1]]), end = gate ? gate[0] : r.to
       if (r.limit < end) { r.limit = Math.min(end, r.limit + dt * Math.max(2.4, (to - r.limit) * 1.6)); if (r.limit >= to + 1) r.limit = end }      // whatever arrives late is caught up with, not jumped to
       now = Math.min(to, r.limit); const moves = r.now !== now; if (moves) { r.film.time(now); r.now = now }
-      Object.assign(ECO.state, r.s); if (flight) Object.assign(ECO.state, flight.numbers())
+      Object.assign(ECO.state, r.s); legend.apply(ECO.state, now); if (flight) Object.assign(ECO.state, flight.numbers())
       const s = ECO.state; gates.stop(now > r.from + WAY + STILL ? r.i : Math.max(1, r.i - 1)); if (s.names > 0) for (const k in gates.numbers) s[k] = lerp(s[k], gates.numbers[k], s.names); else if (gates.shown) gates.draw(null, 0)      // the part below the pointer
       halves(); chapters()
       late += dt; if (!ECO.touch || late > (moves || !s.sound ? .0105 : .03)) { stage.frame(late); late = 0 }      // phones and tablets: at most 60 pictures a second, 30 while only the sound moves. That saves battery and heat
-      const inPanel = r.i === 1 && now > A(8.61) && now < A(9.99); if (wasPanel && !inPanel) plain(); wasPanel = inPanel
     })
     Object.assign(ECO.state, REEL(1).s); stage.draft(look.now); await stage.start(); hover(); tuner()
     // where this visit begins: at the top, at a link, or where the browser was before
@@ -244,7 +234,7 @@
   }
   function hover () {
     if (ECO.touch) return
-    let x = 0, y = 0, over = 1, moved = false; const from = ECO.beat('hall-ceiling', 2), to = ECO.beat('hall-walls', 1)
+    let x = 0, y = 0, over = 1, moved = false; const from = ECO.beat('hall-ceiling'), to = ECO.beat('hall-walls')
     addEventListener('pointermove', (e) => { x = e.clientX / innerWidth * 2 - 1; y = e.clientY / innerHeight * 2 - 1; over = 1; moved = true }, { passive: true })
     document.addEventListener('pointerleave', () => { x = y = over = 0; moved = true })
     gsap.ticker.add(() => { if (!moved || !reel) return; moved = false; const on = reel.i === 1 && now > from && now < to; stage.lean(x, y, over); stage.point(on ? x : 9, on ? -y : 9) })

@@ -7,21 +7,21 @@
   'use strict'
   const offline = location.protocol === 'file:'
   const sizes = {}, got = {}, listeners = [], early = self.ECO_EARLY || {}, version = self.document ? '?v=' + document.documentElement.dataset.version : self.location.search
-  let pack = null
+  const packs = {}
   const report = () => {
     let a = 0, b = 0
     for (const k in sizes) { a += Math.min(got[k] || 0, sizes[k]); b += sizes[k] }
     for (const f of listeners) f(b ? a / b : 0)
   }
-  const openPack = () => pack || (pack = new Promise((ok, no) => {
+  const openPack = (name, files) => packs[name] || (packs[name] = new Promise((ok, no) => {
     const s = document.createElement('script')
-    s.src = 'assets/offline.js'; s.onload = () => ok(window.ECO_FILES); s.onerror = () => no(new Error('assets/offline.js is missing'))
+    s.src = `${document.documentElement.dataset.root || ''}assets/${name}.js`; s.onload = () => ok(window[files]); s.onerror = () => no(new Error(`assets/${name}.js is missing`))
     document.head.appendChild(s)
   }))
   async function bytes(path, size) {
     if (size) { sizes[path] = size; got[path] = 0 }
     if (offline) {
-      const files = await openPack(), s = atob(files[path]), out = new Uint8Array(s.length)
+      let files = await openPack('offline', 'ECO_FILES'); if (!(path in files)) files = await openPack('offline-vr', 'ECO_VR_FILES'); const s = atob(files[path]), out = new Uint8Array(s.length)
       for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i)
       got[path] = sizes[path]; report(); return out.buffer
     }
