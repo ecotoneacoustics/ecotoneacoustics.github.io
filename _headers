@@ -1,0 +1,29 @@
+# Read by Netlify and Cloudflare Pages. Other hosts ignore this file.
+# The 3D files are asked for with a version (?v=...), so browsers may keep them for a year.
+# After changing one of them, run tools/make-offline.py: it writes a new version.
+/assets/models/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/light/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/textures/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/scene.json
+  Cache-Control: public, max-age=31536000, immutable
+/assets/blueprint.json
+  Cache-Control: public, max-age=31536000, immutable
+/assets/passage.json
+  Cache-Control: public, max-age=31536000, immutable
+/assets/shell.json
+  Cache-Control: public, max-age=31536000, immutable
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+# Pictures: a week, then the browser looks for a new one
+/assets/images/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+# Libraries
+/vendor/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+# The page, css and js are checked at every visit, so your changes are seen at once
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
