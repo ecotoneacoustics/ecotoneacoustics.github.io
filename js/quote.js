@@ -8,7 +8,7 @@
   const show = fresh => {
     $$('.picked').forEach(a => {
       const b = a.querySelector('b'); b.hidden = !list.length; b.textContent = list.length; a.classList.toggle('new', false)
-      a.href = root + (list.length ? 'products/#quote' : 'contact/#enquiry'); a.setAttribute('aria-label', list.length ? `Inquiry: ${list.length} ${list.length === 1 ? 'product' : 'products'} on your list` : 'Inquiry')      // with products on the list it opens the list, otherwise the form
+      a.setAttribute('aria-label', list.length ? `Inquiry: ${list.length} ${list.length === 1 ? 'product' : 'products'} on your list` : 'Inquiry')      // it always leads to the contact page, where the list stands beside the form
       if (fresh) { void a.offsetWidth; a.classList.add('new') }
     })
     heard.forEach(f => f(list))

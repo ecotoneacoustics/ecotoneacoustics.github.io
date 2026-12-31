@@ -7,7 +7,7 @@
   gsap.registerPlugin(ScrollTrigger, SplitText); gsap.config({ nullTargetWarn: false }); ScrollTrigger.config({ ignoreMobileResize: true })
   const filmOn = html.classList.contains('film'), hall = $('.hall'), have = { ready: false, shell: false, rooms: false, ways: false }
   const NAMES = ['', 'the auditorium and mini theatre', 'the office', 'the classroom'], ROOMS = ['', 'auditorium', 'office', 'classroom'], ARRIVE = .3       // ARRIVE: where the way into a room ends when a link leads there
-  let lenis = null, stage = null, reel = null, now = 0                 // reel: the one on screen, or none when a page covers the picture. now: the time on its clock
+  let lenis = null, stage = null, reel = null, now = 0, pace = null                 // reel: the one on screen, or none when a page covers the picture. now: the time on its clock
 
   // ---------------------------------------------------------------- one clock for the whole film: steps of scrolling from the top of the page
   let total = 0; for (const r of KE.reels) { r.at = total; total += r.to - r.from; r.out = r.to - STILL / (r.i < 3 ? 2 : 1) - WAY }                      // at: where a reel begins on this clock, out: when the way out of its room begins, on its own
@@ -22,22 +22,31 @@
   // ---------------------------------------------------------------- scrolling
   const placeOf = (id) => { const g = wish(id); if (g !== null) return yOf(g); const el = document.getElementById(id); return el ? el.getBoundingClientRect().top + scrollY : null }
   const wait = (ms) => new Promise(r => setTimeout(r, ms)), slow = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
-  let drawn = 0, fresh = true                                                                       // the next picture is somewhere else: do not glide there
-  const jump = (y) => { if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }) } else scrollTo({ top: y, behavior: 'instant' }); fresh = true }
+  let drawn = 0
+  const jump = (y) => { if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }) } else scrollTo({ top: y, behavior: 'instant' }); if (pace) pace.fresh = true }      // the next picture is somewhere else: do not play up to there
   /* A link to a place far away does not race through all the rooms on the way: the picture goes dark, and comes back at the new place */
   const curtain = Object.assign(document.createElement('div'), { className: 'curtain' }); curtain.setAttribute('aria-hidden', 'true'); document.body.append(curtain)
   const dark = async (y) => {
+    if (pace) pace.cutting = true                                                                              // the browser may move the page as well (back button): this way goes first
     gsap.killTweensOf(curtain); await gsap.to(curtain, { autoAlpha: 1, duration: .34, ease: 'power1.in' }); y = y()
     if (y !== null) { if (y < film.b) await loaded(gOf(y)); const n = drawn, since = performance.now(); jump(y); while (y < film.b && drawn < n + 3 && performance.now() - since < 1500) await wait(30) }      // until the new place has been drawn
+    if (pace) { pace.cutting = false; if (y === null) pace.fresh = true }
     gsap.to(curtain, { autoAlpha: 0, duration: .7, delay: .16, ease: 'power1.inOut' })
   }
   /** waits until everything has arrived that the film needs at a place */
   const loaded = async (g) => { const r = reelAt(g), t = timeAt(r, g), L = r.gates.filter(q => q[0] < t); while (stage && L.some(q => !have[q[1]])) await wait(60); r.limit = Math.max(r.limit, t) }
+  /** the scroll bar was pulled, or something else made the page jump: go dark until it rests, and come back there */
+  const cut = async () => {
+    pace.cutting = true; gsap.killTweensOf(curtain); await gsap.to(curtain, { autoAlpha: 1, duration: .24, ease: 'power1.in' }); while (performance.now() - pace.native < 170) await wait(40)
+    if (inFilm()) await loaded(gOf(scrollY)); pace.fresh = true; const n = drawn, since = performance.now(); while (inFilm() && drawn < n + 3 && performance.now() - since < 1500) await wait(30)
+    pace.cutting = false; gsap.to(curtain, { autoAlpha: 0, duration: .7, delay: .1, ease: 'power1.inOut' })
+  }
   async function go (y, quick, wanted = () => true) {
     if (y === null) return
-    const far = Math.abs(y - scrollY) / innerHeight
+    const far = Math.abs(y - scrollY) / innerHeight, steps = filmOn && inFilm() && y < film.b + 1 ? Math.abs(gOf(y) - gOf(scrollY)) : 0
     if (quick) jump(y); else if (KE.reduced || !lenis) scrollTo({ top: y, behavior: KE.reduced ? 'instant' : 'smooth' })
-    else if (far > 9) await dark(() => wanted() ? y : null)
+    else if (far > 9 || steps > 2.6) await dark(() => wanted() ? y : null)
+    else if (steps) { pace.auto = true; lenis.scrollTo(y, { duration: Math.max(1.1, steps * 1.25), easing: (t) => .5 - Math.cos(Math.PI * t) / 2, lock: false }) }      // about the pace of the film
     else lenis.scrollTo(y, { duration: clamp(.9 + far * .26, 1.1, 5), easing: slow, lock: false })
   }
 
@@ -48,7 +57,7 @@
   const note = () => { if (filmOn && started) history.replaceState(inFilm() ? { g: gOf(scrollY) } : { y: scrollY }, '') }
   const page = (id) => { if (location.hash !== '#' + id) history.pushState({}, '', '#' + id) }
   /** the way into office or classroom moves the scroll bar itself, so the visitor can take over at any moment */
-  const land = (i) => lenis.scrollTo(yOf(clock(i, ARRIVE)), { duration: 3.2, easing: (t) => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t), lock: false, force: true })
+  const land = (i) => { pace.auto = true; lenis.scrollTo(yOf(clock(i, ARRIVE)), { duration: 3.2, easing: (t) => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t), lock: false, force: true }) }
   /** into a room. All three stops before the model show the same picture, so from any of them the way into any room is one flight. From everywhere else the picture goes dark first */
   async function enter (i) {
     busy = true; gates.held = true; const s = stopNear(), off = gOf(scrollY) - stops[s], here = inFilm() && Math.abs(off) <= STILL / 2 + .02, start = stops[i - 2]
@@ -108,45 +117,20 @@
   }
   function glide () {
     lenis = new Lenis({ autoRaf: false, lerp: .11, wheelMultiplier: 1 }); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.lagSmoothing(0)
-    KE.header.lenis = lenis; gsap.ticker.add((t) => lenis.raf(t * 1000))
+    KE.header.lenis = lenis; gsap.ticker.add((t) => lenis.raf(t * 1000)); measure()
+    pace = new KE.Pace({ lenis, film, total, cut, hold: () => { const r = reel || reelAt(pace.g), q = r.gates.find(q => !have[q[1]]); return q ? r.at + q[0] - r.from : total } })      // js/pace.js
   }
-  // ---- look of the blueprint in the opening: js/blueprint-settings.js, and on top of it what was tuned in this browser
-  const KEEP = 'khushnuma-blueprint-1', base = self.KE_BLUEPRINT, look = KE.look = {
-    base, now: { ...base },
-    set (values) { Object.assign(look.now, values); if (stage) stage.draft(values); const own = {}; for (const k in base) if (look.now[k] !== base[k]) own[k] = look.now[k]; try { Object.keys(own).length ? localStorage.setItem(KEEP, JSON.stringify(own)) : localStorage.removeItem(KEEP) } catch (e) { /* private window: the change lasts until the page is closed */ } },
-    reset () { look.set({ ...base }) },
-    draw () { KE.drawBlueprint(look.now.drawSpeed / 100) }
-  }
-  try { const own = JSON.parse(localStorage.getItem(KEEP) || '{}'); for (const k in own) if (k in base && typeof own[k] === typeof base[k]) look.now[k] = own[k] } catch (e) { /* nothing kept */ }
-  // the lines take the light of the theme (js/looks.js), as long as nobody chose colours of their own
-  const LINES = { gallery: ['#E8E6E1', '#A8A6A0'], night: ['#8FC4CA', '#6F9297'], saffron: ['#FDB92B', '#A896E8'] }, OWN = [base.mainColor, base.secondaryColor], dye = () => { (LINES[document.documentElement.dataset.theme] || OWN).forEach((c, i) => { const k = i ? 'secondaryColor' : 'mainColor'; if (look.now[k] === base[k]) look.now[k] = c; base[k] = c }); if (stage) stage.draft(look.now) }
-  dye(); addEventListener('khushnuma:look', dye)
-  function tuner () {
-    const b = $('.tune'); if (!base.button && !/[?&]tune/.test(location.search)) return
-    b.hidden = false; let asked = null
-    b.addEventListener('click', async () => {
-      if (!look.panel) { asked = asked || Promise.all([new Promise((ok) => { const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'css/blueprint-panel.css', onload: ok, onerror: ok }); document.head.appendChild(l) }), script('js/blueprint-panel.js')]); await asked }
-      look.panel()
-    })
-  }
-  // ---- light and picture of the rooms (js/scene.js): the button stands beside the name of the chapter, the panel follows the room one is in
-  let scene = null
-  function scenes () {
-    KE.scenes.watch((room, values) => stage.tune(room, values)); if (!KE.scenes.button) return; const b = $('.where-set'); b.hidden = false
-    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'css/scene.css' }))
-    scene = new KE.ScenePanel(document.body, [b], (on) => html.classList.toggle('scene-on', on)); scene.show('auditorium')
-  }
-  const inTheatre = new Set(['passage', 'home-theatre', 'theatre-parts'])
+  // ---- the line drawing in the opening: its values stand in js/blueprint-settings.js
+  const plan = self.KE_BLUEPRINT
   function intro () {
-    const phone = matchMedia('(max-width: 1000px)').matches, nav = ['.logo', ...(phone ? [] : ['.menu > a']), '.chat', '.picked', '.look-open', '.talk', '.burger'], bits = [...nav, '.hero .eyebrow', '.hero .lead', '.hero .actions > *', '.hint', '.tune', '.hero-ticks', '.hero-frame'], tl = gsap.timeline({ defaults: { ease: 'expo.out', duration: 1.2 } })
-    const show = () => { gsap.to(REEL(1).s, { draw: 1, duration: 2.6, delay: .5, ease: 'power1.inOut' }); gsap.delayedCall(.45, look.draw) }
+    const phone = matchMedia('(max-width: 1000px)').matches, nav = ['.logo', ...(phone ? [] : ['.menu > a']), '.chat', '.picked', '.talk', '.burger'], bits = [...nav, '.hero .eyebrow', '.hero .lead', '.hero .actions > *', '.hint'], tl = gsap.timeline({ delay: KE.opening.on ? .12 : 0, defaults: { ease: 'expo.out', duration: 1.2 } })
+    const show = () => { gsap.to(REEL(1).s, { draw: 1, duration: 2.6, ease: 'power1.inOut' }); KE.drawBlueprint(plan.drawSpeed / 100) }      // while the black screen still leaves, so that the golden lines run below its edge
     if (scrollY > innerHeight * .5) { show(); return tl }       // a link to a place further down
     const lines = SplitText.create('h1', { type: 'lines', mask: 'lines', linesClass: 'row', autoSplit: false })
     tl.set(bits, { opacity: 0 }).set(lines.lines, { yPercent: 128 })
       .fromTo(nav, { y: -14 }, { y: 0, opacity: 1, stagger: .05, clearProps: 'transform,opacity' }, .3)
       .fromTo('.hero .eyebrow', { y: 14 }, { y: 0, opacity: 1 }, '<.1').to(lines.lines, { yPercent: 0, stagger: .1, duration: 1.4 }, '<.05')
-      .fromTo('.hero .lead', { y: 18 }, { y: 0, opacity: 1 }, '<.3').fromTo('.hero .actions > *', { y: 14 }, { y: 0, opacity: 1, stagger: .08 }, '<.1').to(['.hint', '.tune'], { opacity: 1 }, '<.2')
-      .fromTo('.hero-ticks', { opacity: 0, scale: 1.12 }, { opacity: .62, scale: 1, duration: 1.4 }, .9).fromTo('.hero-frame', { clipPath: 'inset(100% 0% 0% 0%)', opacity: 1 }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, clearProps: 'clipPath' }, 1.05)
+      .fromTo('.hero .lead', { y: 18 }, { y: 0, opacity: 1 }, '<.3').fromTo('.hero .actions > *', { y: 14 }, { y: 0, opacity: 1, stagger: .08 }, '<.1').to('.hint', { opacity: 1 }, '<.2')
       .add(() => lines.revert())
     show(); return tl
   }
@@ -156,11 +140,11 @@
   const list = (open) => { if (where.classList.contains('open') === open) return; where.classList.toggle('open', open); whereKnob.setAttribute('aria-expanded', open) }
   function chapters () {                                              // not in the opening, and not on the ways between the rooms
     const r = reel, on = !!r && scrollY < film.b + 2 && !flight && now > (r.i === 1 ? 1.05 : -.2) && now < r.out; if (on && where.dataset.room !== ROOMS[r.i]) { where.dataset.room = ROOMS[r.i]; chapter = -1 }
-    if (on !== chapters.on) { chapters.on = on; where.classList.toggle('on', on); if (!on) { list(false); if (scene) scene.open(false) } }
+    if (on !== chapters.on) { chapters.on = on; where.classList.toggle('on', on); if (!on) list(false) }
     if (!on) return
     const C = KE.chapters.filter(c => c[0] === r.i); let i = 0; while (i < C.length - 1 && now >= C[i + 1][1]) i++
     const a = C[i][1], b = C[i + 1] ? C[i + 1][1] : r.out; whereLine.style.setProperty('--p', clamp((now - a) / (b - a)).toFixed(3)); if (i === chapter) return
-    chapter = i; if (scene) scene.show(inTheatre.has(C[i][2]) ? 'theatre' : ROOMS[r.i]); for (const l of $$('.where-list [data-of] a')) { const me = l.hash === '#' + C[i][2]; if (me) { l.setAttribute('aria-current', 'true'); whereName.textContent = l.textContent } else l.removeAttribute('aria-current') }
+    chapter = i; for (const l of $$('.where-list [data-of] a')) { const me = l.hash === '#' + C[i][2]; if (me) { l.setAttribute('aria-current', 'true'); whereName.textContent = l.textContent } else l.removeAttribute('aria-current') }
   }
   whereKnob.addEventListener('click', () => list(!where.classList.contains('open')))
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && where.classList.contains('open')) { list(false); whereKnob.focus() } }); where.addEventListener('focusout', (e) => { if (e.relatedTarget && !where.contains(e.relatedTarget)) list(false) })
@@ -204,10 +188,10 @@
     $('.gates').addEventListener('focusin', () => { if (keys && !busy && !gates.live) go(yOf(stops[stopNear()]), false, () => $('.gates').contains(document.activeElement)) })
     const size = () => {
       const back = innerWidth !== width ? placed : null; width = innerWidth                                   // the phone was turned: the page has another length now, but the visitor stays at the same place
-      stage.size(hall.clientWidth, hall.clientHeight); words.size(); gates.size(); stage.fit(words.tops(hall.clientHeight)); measure(); if (back) { settle(back); setTimeout(settle, 380, back) }
+      stage.size(...KE.box(hall)); words.size(); gates.size(); stage.fit(words.tops(hall.clientHeight)); measure(); if (back) { settle(back); setTimeout(settle, 380, back) }
     }
     for (const r of KE.reels) { r.box = document.getElementById(r.id); r.box.style.setProperty('--steps', (r.to - r.from).toFixed(3)); r.limit = Math.max(r.from, r.gates[0][0]) }      // the page is as long as the film
-    KE.buildReel(REEL(1)); size(); stage.onDraw = (cut, spots, points) => { drawn++; seam(cut); if (reel) words.draw(spots, reel.i, now, KE.state.near, KE.state.part); gates.draw(points, reel ? KE.state.names : 0, KE.state.dive === 0) }; document.fonts.ready.then(() => words.size()); new ResizeObserver(size).observe(hall); new ResizeObserver(measure).observe(document.body); ScrollTrigger.addEventListener('refresh', measure); let g = 0
+    KE.buildReel(REEL(1)); size(); stage.onDraw = (cut, spots, points) => { drawn++; seam(cut); if (reel) words.draw(spots, reel.i, now, KE.state.near, KE.state.part); gates.draw(points, reel ? KE.state.names : 0, KE.state.dive === 0) }; document.fonts.ready.then(() => words.size()); KE.onBox(hall, size); new ResizeObserver(measure).observe(document.body); ScrollTrigger.addEventListener('refresh', measure); let g = 0
     /** another reel, or none when a page covers the film. The one before it is left at its end or at its beginning, so none of its words stay */
     const turn = (r) => {
       if (reel) reel.film.time(r && r.i < reel.i ? reel.from : reel.to); reel = r; hall.classList.toggle('asleep', !r); for (const q of KE.reels) $('.veil-' + q.id).style.visibility = q === r ? 'visible' : 'hidden'
@@ -216,7 +200,7 @@
     }
     gsap.ticker.add((t, ms) => {
       const y = scrollY, dt = Math.min(ms / 1000, .1); if (y >= film.b + film.h - 2) { if (reel) turn(null); return }
-      const goal = gOf(y); g = KE.touch && !fresh && reel ? g + (goal - g) * (1 - Math.exp(-dt * 10)) : goal; if (Math.abs(goal - g) < 4e-4) g = goal; fresh = false
+      g = pace.tick(dt)
       const r = reelAt(g); if (r !== reel) turn(r)
       const to = timeAt(r, g), gate = r.gates.find(q => !have[q[1]]), end = gate ? gate[0] : r.to
       if (r.limit < end) { r.limit = Math.min(end, r.limit + dt * Math.max(2.4, (to - r.limit) * 1.6)); if (r.limit >= to + 1) r.limit = end }      // whatever arrives late is caught up with, not jumped to
@@ -226,7 +210,7 @@
       halves(); chapters()
       late += dt; if (!KE.touch || late > (moves || !s.sound ? .0105 : .03)) { stage.frame(late); late = 0 }      // phones and tablets: at most 60 pictures a second, 30 while only the sound moves. That saves battery and heat
     })
-    Object.assign(KE.state, REEL(1).s); stage.draft(look.now); await stage.start(); hover(); tuner(); scenes()
+    Object.assign(KE.state, REEL(1).s); stage.draft(plan); await stage.start(); hover()
     // where this visit begins: at the top, at a link, or where the browser was before
     const again = (performance.getEntriesByType('navigation')[0] || {}).type, kept = (again === 'reload' || again === 'back_forward') && history.state || {}, from = location.hash.slice(1), room = ROOMS.indexOf(from), first = kept.g !== undefined ? kept.g : kept.y !== undefined ? 0 : room > 1 ? stops[room - 2] : wish(from) || 0
     const idle = () => new Promise(r => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 2000 }) : setTimeout(r, 50)), deep = first > .5

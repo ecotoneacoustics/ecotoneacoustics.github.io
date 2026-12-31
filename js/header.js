@@ -9,7 +9,7 @@
   // ---- menu for small screens
   H.menu = function (open) {
     if (burger.getAttribute('aria-expanded') === String(open)) return
-    burger.setAttribute('aria-expanded', open); menuBox.classList.toggle('open', open); top.classList.toggle('open', open)
+    burger.setAttribute('aria-expanded', open); burger.setAttribute('aria-label', open ? 'Close the menu' : 'Open the menu'); menuBox.classList.toggle('open', open); top.classList.toggle('open', open)
     if (H.lenis) open ? H.lenis.stop() : H.lenis.start(); document.body.style.overflow = open ? 'hidden' : ''
   }
   burger.addEventListener('click', () => H.menu(burger.getAttribute('aria-expanded') !== 'true'))

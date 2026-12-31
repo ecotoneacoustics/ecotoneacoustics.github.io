@@ -29,7 +29,7 @@
   }
   const mirrored = (o, m, names) => { const at = m.at.slice(), look = m.look.slice(); let bare = 1, done = 1, sb = 0, sd = 0; for (const n of names) { const w = o.walls[n]; at[w.axis] = 2 * w.at - at[w.axis]; look[w.axis] *= -1; bare *= w.back[0]; done *= w.back[1]; sb = Math.max(sb, w.spread[0]); sd = Math.max(sd, w.spread[1]) } const last = o.walls[names[names.length - 1]]; return { ...m, at, look, bare, done, spread: [sb, sd], turns: names.length, least: Math.abs(at[last.axis] - last.at) } }
   const num = (n) => Number(n).toFixed(4)
-  const HEAD = `precision highp float; precision highp int; uniform mat4 viewMatrix, projectionMatrix; uniform vec4 uWave; uniform vec4 uWaveMix; uniform vec3 uGroups, uEye;`        // uWave: how visible, reach, how far the newest front is, distance of two fronts. uWaveMix: calm, echoes, paths
+  const HEAD = `precision highp float; precision highp int; precision highp sampler2D; uniform mat4 viewMatrix, projectionMatrix; uniform vec4 uWave; uniform vec4 uWaveMix; uniform vec3 uGroups, uEye;`        // uWave: how visible, reach, how far the newest front is, distance of two fronts. uWaveMix: calm, echoes, paths
   const LEVEL = (o) => `
 float group(float g) { return g < 1.5 ? uGroups.x : g < 2.5 ? uGroups.y : uGroups.z; }
 float level(float way, float r, float far) {                                        // how strong a front still is: way = metres since the start, r = metres from its own loudspeaker
@@ -66,7 +66,7 @@ void main() {
 }`
   class Acoustics {
     constructor (place = HALL) {
-      const o = this.o = place, small = KE.small, unit = (v) => { const l = Math.hypot(...v); return v.map(q => q / l) }
+      const o = this.o = place, small = KE.phone, unit = (v) => { const l = Math.hypot(...v); return v.map(q => q / l) }
       const heard = o.mouths.map(m => ({ ...m, bare: 1, done: 1, spread: [0, 0], turns: 0 })), back = o.echoes.slice(0, small ? 4 : 99).map(([i, ...names]) => mirrored(o, o.mouths[i], names)), all = [...heard, ...back].map(m => ({ wait: 0, least: 0, ...m, look: unit(m.look) }))
       // ---- fronts in the air: one curved piece, drawn once for every front
       const RINGS = small ? 10 : 12, TURNS = small ? 32 : 40, P = [0, 0], I = []; for (let r = 1; r <= RINGS; r++) for (let t = 0; t <= TURNS; t++) P.push(r / RINGS, t / TURNS)

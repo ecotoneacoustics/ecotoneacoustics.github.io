@@ -1,5 +1,5 @@
 /* VR page, part 2: one room at a time, in which the materials can be changed and compared. The rooms are the ones of the landing page, with the same baked light
-   (js/hall.js, js/rooms.js); the other ceilings come from blender/web/rooms/extras.py. This file draws and moves, js/vr-panel.js holds the buttons, js/scene.js the scene settings. */
+   (js/hall.js, js/rooms.js); the other ceilings come from blender/web/rooms/extras.py. This file draws and moves, js/vr-panel.js holds the buttons. */
 (function () {
   'use strict'
   const { clamp, lerp, smooth, smoother } = KE, U = KE.uniforms, F = KE.finish, K = 1024, V3 = (a) => new THREE.Vector3(...a), D = Math.PI / 180
@@ -56,27 +56,28 @@
   class Viewer {
     constructor (canvas) {
       const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false }); r.debug.checkShaderErrors = /[?&]debug/.test(self.location.search); r.setClearColor(new THREE.Color().setRGB(11 / 255, 13 / 255, 16 / 255, THREE.LinearSRGBColorSpace), 1); r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.autoClear = false
-      this.canvas = canvas; this.camera = new THREE.PerspectiveCamera(58, 1, .05, 140); this.camera.rotation.order = 'YXZ'; this.rooms = {}; this.eye = new THREE.Vector3(); this.yaw = this.pitch = 0; this.spin = [0, 0]; this.fov = this.fovTo = 58; this.split = 1; this.compare = false; this.need = true; this.listen = {}; this.moves = []; this.most = 9
-      this.pattern = new THREE.DataArrayTexture(new Uint8Array(F.N * F.N * 4 * LAYERS), F.N, F.N, LAYERS); Object.assign(this.pattern, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: Math.min(KE.small ? 4 : 12, r.capabilities.getMaxAnisotropy()) }); this.pattern.needsUpdate = true; this.woven = Array.from({ length: LAYERS }, () => ({ key: '', used: 0 }))
+      this.canvas = canvas; this.camera = new THREE.PerspectiveCamera(58, 1, .05, 140); this.camera.rotation.order = 'YXZ'; this.rooms = {}; this.eye = new THREE.Vector3(); this.yaw = this.pitch = 0; this.spin = [0, 0]; this.fov = this.fovTo = 58; this.split = 1; this.compare = false; this.need = true; this.listen = {}; this.moves = []
+      this.pattern = new THREE.DataArrayTexture(new Uint8Array(F.N * F.N * 4 * LAYERS), F.N, F.N, LAYERS); Object.assign(this.pattern, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: Math.min(12, r.capabilities.getMaxAnisotropy()) }); this.pattern.needsUpdate = true; this.woven = Array.from({ length: LAYERS }, () => ({ key: '', used: 0 }))
       this.hot = new THREE.Vector2(-9, 0); this.clock = 0
       const [vertex, fragment] = F.shaders(); KE.partMaterial = (own) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertex, fragmentShader: fragment, uniforms: Object.assign(KE.glsl.shared(), own) })
-      canvas.addEventListener('webglcontextrestored', () => { this.need = true })
+      this.smooth = r.getContext().getParameter(r.getContext().SAMPLES) > 1; canvas.addEventListener('webglcontextrestored', () => { this.need = true })
     }
     on (name, f) { (this.listen[name] = this.listen[name] || []).push(f) }
     tell (name, ...a) { for (const f of this.listen[name] || []) f(...a) }
-    size (w, h) { this.w = w; this.h = h; const p = this.ratio = Math.min(this.most, KE.pixelRatio(), Math.max(.8, Math.sqrt(5e6 / (w * h)))); this.renderer.setPixelRatio(p); this.renderer.setSize(w, h, false); this.need = true }
+    /** as sharp as the screen, see js/stage.js */
+    size (w, h) { const full = KE.sharp(w, h, this), p = this.low && this.moving ? Math.min(full, 1.5) : full; if (w === this.w && h === this.h && p === this.ratio) return; this.w = w; this.h = h; this.ratio = p; this.renderer.setDrawingBufferSize(w + .004, h + .004, p); this.need = true }
     async shared () {
       if (this.ready) return this.ready
       return (this.ready = (async () => {
         const A = KE.assets, n = KE.textureSize, T = ['oak', 'oak_boards', 'walnut', 'carpet', 'fabric', 'woodwool', 'mineral', 'fibres'], pics = await Promise.all(T.map(t => A.bitmap(`assets/textures/${t}-${n}.webp`, (n > 600 ? 100 : 40) * K)))
         const L = new Uint8Array(n * n * 4 * T.length); for (let i = 0; i < T.length; i++) { L.set(pixels(pics[i], n, n), i * n * n * 4); await A.breathe() }
-        const t = new THREE.DataArrayTexture(L, n, n, T.length); Object.assign(t, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: Math.min(KE.small ? 4 : 8, this.renderer.capabilities.getMaxAnisotropy()) }); t.needsUpdate = true; U.uTiles.value = t
+        const t = new THREE.DataArrayTexture(L, n, n, T.length); Object.assign(t, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: Math.min(8, this.renderer.capabilities.getMaxAnisotropy()) }); t.needsUpdate = true; U.uTiles.value = t
       })())
     }
     /** loads a room, once */
     async load (name) {
       if (this.rooms[name]) return this.rooms[name]
-      const spec = ROOMS[name], A = KE.assets, lite = KE.small ? '-small' : '', white = new THREE.DataTexture(new Uint8Array([255, 0, 0, 255]), 1, 1, THREE.RGBAFormat); white.needsUpdate = true
+      const spec = ROOMS[name], A = KE.assets, lite = KE.phone ? '-small' : '', white = new THREE.DataTexture(new Uint8Array([255, 0, 0, 255]), 1, 1, THREE.RGBAFormat); white.needsUpdate = true
       const own = { uSurf: { value: null }, uSurfB: { value: null }, uWipe: { value: new THREE.Vector4() }, uPattern: { value: this.pattern }, uStill: { value: V3(spec.still) }, uHot: { value: this.hot }, uAlong: { value: spec.along } }, room = { name, spec, own, scene: new THREE.Scene() }
       const shared = this.shared()
       if (spec.hall) {
@@ -86,7 +87,7 @@
         await hall.build(L); seats.build(data.seats, { SeatHigh: texture(high), SeatLow: texture(low) }); const glow = new KE.Glow(data.led); room.lamps = U.uLamps.value; U.uCeilFront.value = 1; U.uGloss.value = 1; room.scene.add(hall.group, seats.group, glow.mesh); seats.set(1)
       } else {
         const r = KE.ROOMS.ROOMS[name], look = A.bitmap('assets/textures/look-rooms.png', 15 * K), pic = A.bitmap(`assets/textures/${r.picture}.webp`, 14 * K)
-        Object.assign(own, { uExit: { value: null }, uLamps: { value: new THREE.Vector4(1, 0, 0, 1) }, uGloss: { value: 1 }, uRoom: { value: 1 }, uSoft: { value: null }, uFocus: { value: new THREE.Vector4(0, 0, 0, 999) }, uOutside: { value: 1 }, uSpotColor: { value: new THREE.Vector3() }, uEnv: { value: null }, uEnvAt: { value: V3(r.shine) }, uBoxA: { value: V3(r.box[0]) }, uBoxB: { value: V3(r.box[1]) }, uView: { value: new THREE.Vector4(...(r.view || [0, 0, 1, 0])) }, uViewY: { value: new THREE.Vector2(...(r.height || [0, 1])) }, uAir: { value: name === 'theatre' ? .2 : 1 }, uLook: { value: null } }, KE.levels.uniforms()); KE.levels.apply(own, KE.levels.of[name], name)
+        Object.assign(own, { uExit: { value: null }, uLamps: { value: new THREE.Vector4(1, 0, 0, 1) }, uGloss: { value: 1 }, uRoom: { value: 1 }, uSoft: { value: null }, uFocus: { value: new THREE.Vector4(0, 0, 0, 999) }, uOutside: { value: 1 }, uSpotColor: { value: new THREE.Vector3() }, uEnv: { value: null }, uEnvAt: { value: V3(r.shine) }, uBoxA: { value: V3(r.box[0]) }, uBoxB: { value: V3(r.box[1]) }, uView: { value: new THREE.Vector4(...(r.view || [0, 0, 1, 0])) }, uViewY: { value: new THREE.Vector2(...(r.height || [0, 1])) }, uAir: { value: name === 'theatre' ? .2 : 1 }, uLook: { value: null } })
         const hall = room.hall = new KE.Hall(spec.size ? {} : { [name]: r.kb[0] }, ['room', 'clear', ...spec.extra], own), L = { room: null, clear: { all: white, which: white } }
         const [, light, env, soft, lk, pc, ...more] = await Promise.all([hall.load(), A.bitmap(`assets/light/${name}${lite}.webp`, r.kb[1] * K), A.bitmap(`assets/light/${name}-around.webp`, 24 * K), A.bitmap(`assets/light/${name}-soft.webp`, 6 * K), look, pic, ...spec.extra.flatMap(e => [A.packed(`assets/models/vr/${name}-${e}.json`, 20 * K), A.bitmap(`assets/light/vr/${name}-${e}.webp`, 30 * K)])]); await shared
         L.room = { all: texture(light), which: white }; if (spec.wall) L.room = { all: texture(await A.bitmap(`assets/light/${spec.wall}${lite}.webp`, r.kb[1] * K)), which: white, bare: L.room.all }; own.uLook.value = table(lk); own.uExit.value = texture(pc, { mips: true }); own.uEnv.value = texture(env, { mips: true, repeat: true }); own.uSoft.value = texture(soft, { repeat: true }); room.lamps = own.uLamps.value
@@ -173,8 +174,6 @@
     glow (id) { const i = this.room.spec.groups.findIndex(g => g.id === id); this.hot.x = i + 1; this.ease(1.1, t => { this.hot.y = .55 * Math.sin(Math.PI * Math.min(1, t * 1.02)) * (1 - .3 * t) }, () => { this.hot.y = 0 }) }
     /** the movable wall of the office: v from 0, in its pocket, to 1, closed */
     shut (room, v) { const { hall, panels, cores } = room, n = panels.length, on = v > .0005; room.wall = v; cores.visible = on; panels.forEach((p, i) => { const x = KE.ROOMS.along(v, i, n); hall.put(p, x, 0, 0, on ? 1 : 0); cores.material.uniforms.uX.value[i] = x }); for (const p of hall.parts) hall.seated(p, panels.includes(p) ? 1 : smooth(v)); this.need = true }
-    /** the scene settings of one room (js/scene.js). The hall and its seats share one set of values, every other room has its own */
-    tune (name, values) { KE.levels.of[name] = values; KE.levels.apply(name === 'auditorium' ? U : this.rooms[name] && this.rooms[name].own, values, name); this.need = true }
     look (k) { const room = this.room, L = room.looks[k], o = room.own; o.uSurf.value = L.now; o.uSurfB.value = L.next; o.uWipe.value = L.wipe; room.hall.use(k); room.hall.flush(); U.uCloth.value = L.cloth }
     draw () {
       const room = this.room, r = this.renderer, c = this.camera, W = this.w, H = this.h; c.fov = this.fov; c.aspect = W / H; if (this.shift) c.setViewOffset(W, H, this.shift[0], this.shift[1], W, H); c.position.copy(this.eye); c.rotation.set(this.pitch, this.yaw, 0); c.updateProjectionMatrix(); c.updateMatrixWorld(); U.uEye.value.copy(this.eye)
@@ -190,10 +189,11 @@
       if (Math.abs(this.spin[0]) + Math.abs(this.spin[1]) > .4) { this.turn(this.spin[0] * dt, this.spin[1] * dt); const f = Math.exp(-dt * 5.2); this.spin[0] *= f; this.spin[1] *= f }
       if (Math.abs(this.fovTo - this.fov) > .02) { this.fov += (this.fovTo - this.fov) * (1 - Math.exp(-dt * 9)); this.need = true }
       if (!this.need) return false
-      this.need = false; const t = performance.now(); this.draw(); this.started = true; this.measure(t, dt); this.tell('frame'); return true
+      if (this.low && !this.calm) { this.moving = true; this.size(this.w, this.h); clearTimeout(this.rest); this.rest = setTimeout(() => { this.moving = false; this.calm = true; this.size(this.w, this.h) }, 200) } this.calm = false
+      this.need = false; this.draw(); this.started = true; this.measure(dt); this.tell('frame'); return true
     }
-    /** a device that cannot keep up gets a few pixels less */
-    measure (t, dt) { const m = this.times = this.times || []; if (dt >= .05) return; m.push(dt); if (m.length < 40) return; const mid = m.sort((a, b) => a - b)[20]; this.times = null; if (mid > .027 && this.ratio > .85) { this.most = Math.max(.8, this.ratio * .85); this.size(this.w, this.h) } }
+    /** a device that cannot keep up: a very dense screen gets 1.5 points for a CSS pixel while something moves, and all of them again as soon as it stands still */
+    measure (dt) { if (this.low) return; const m = this.times = this.times || []; m.push(dt); if (m.length < 40) return; const mid = m.sort((a, b) => a - b)[20]; this.times = null; if (mid > .027) this.low = true }
     /** where a point of the room stands on the screen */
     place (p) { const v = this.spot = this.spot || new THREE.Vector3(); v.set(...p).project(this.camera); return v.z < 1 && v.z > -1 ? [(v.x + 1) / 2 * this.w, (1 - v.y) / 2 * this.h] : null }
   }

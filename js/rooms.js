@@ -52,7 +52,7 @@
   class Rooms {
     /** first the three rooms that stand in the model, and with `more` the passage and the gallery between them */
     async load (texture, table, more) {
-      const A = KE.assets, U = KE.uniforms, lite = KE.small ? '-small' : '', white = new THREE.DataTexture(new Uint8Array([255, 0, 0, 255]), 1, 1, THREE.RGBAFormat); white.needsUpdate = true
+      const A = KE.assets, U = KE.uniforms, lite = KE.phone ? '-small' : '', white = new THREE.DataTexture(new Uint8Array([255, 0, 0, 255]), 1, 1, THREE.RGBAFormat); white.needsUpdate = true
       if (!more) {
         this.group = new THREE.Group(); this.group.name = 'Rooms'; this.list = {}; this.q = new THREE.Quaternion(); this.e = new THREE.Euler(); this.none = white
         const [look, film, trees] = await Promise.all([A.bitmap('assets/textures/look-rooms.png', 15 * K), A.bitmap('assets/textures/film.webp', 7 * K), A.bitmap('assets/textures/trees.webp', 14 * K)])
@@ -61,7 +61,7 @@
       const { uLook, pictures } = this, names = more ? ['passage', 'ways'] : ['theatre', 'office', 'classroom'], ask = (name) => {
         const r = ROOMS[name], vec = (a) => new THREE.Vector3(...a)
         const own = { uLook: r.polished ? U.uLook : uLook, uExit: { value: pictures[r.picture] }, uLamps: { value: new THREE.Vector4() }, uGloss: { value: 1 }, uRoom: { value: 1 }, uSoft: { value: null }, uFocus: { value: new THREE.Vector4(0, 0, 0, 999) }, uOutside: { value: 1 }, uSpotColor: { value: new THREE.Vector3() }, uEnv: { value: null }, uEnvAt: { value: vec(r.shine) }, uBoxA: { value: vec(r.box[0]) }, uBoxB: { value: vec(r.box[1]) }, uView: { value: new THREE.Vector4(...(r.view || [0, 0, 1, 0])) }, uViewY: { value: new THREE.Vector2(...(r.height || [0, 1])) }, uAir: { value: name === 'theatre' ? .2 : 1 },
-          ...KE.levels.uniforms(), uRun: { value: new THREE.Vector4(99, 99, 1, 0) }, uRunAt: { value: vec(r.run || [1, 0, 0]) }, uFlip: { value: 1 }, uRaw: { value: 0 }, uMirror: { value: new THREE.Vector3(0, 1, 1) }, uMirrorMap: { value: white } }; KE.levels.apply(own, KE.levels.of[name], name)
+          uRun: { value: new THREE.Vector4(99, 99, 1, 0) }, uRunAt: { value: vec(r.run || [1, 0, 0]) }, uFlip: { value: 1 }, uRaw: { value: 0 }, uMirror: { value: new THREE.Vector3(0, 1, 1) }, uMirrorMap: { value: white } };
         const hall = new KE.Hall({ [name]: r.kb[0] }, r.clear === false ? ['room'] : ['room', 'clear'], own), files = [hall.load(), A.bitmap(`assets/light/${name}${lite}.webp`, r.kb[1] * K), A.bitmap(`assets/light/${name}-around.webp`, 24 * K), A.bitmap(`assets/light/${name}-soft.webp`, 6 * K), r.second ? A.bitmap(`assets/light/${r.second}${lite}.webp`, r.kb[1] * K) : null, r.led ? A.json(r.led, 13 * K) : null]
         const all = Promise.all(files); all.catch(() => {}); return { own, hall, files: all }
       }
@@ -136,11 +136,11 @@
     }
     polish (renderer, W, H, half) {
       const gl = renderer.getContext(), fine = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')), type = fine ? THREE.HalfFloatType : THREE.UnsignedByteType, make = (width, more) => new THREE.WebGLRenderTarget(width, H, { type, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, ...more })
-      this.target = make(W, { samples: 4 }); this.soft = make(half, { depthBuffer: false }); this.softer = make(half, { depthBuffer: false }); this.color = new THREE.Color()
+      const can = [...(gl.getInternalformatParameter(gl.RENDERBUFFER, fine ? gl.RGBA16F : gl.RGBA8, gl.SAMPLES) || [])].filter(n => n <= 4); this.target = make(W, { samples: can.length ? Math.max(...can) : 0 }); this.soft = make(half, { depthBuffer: false }); this.softer = make(half, { depthBuffer: false }); this.color = new THREE.Color()
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3))
       this.bell = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: { uMap: { value: null }, uEye: { value: new THREE.Vector3() }, uBack: { value: new THREE.Matrix4() }, uTurn: { value: new THREE.Matrix4() }, uWay: { value: new THREE.Vector2() }, uShape: { value: 1 } },
         vertexShader: 'in vec3 position; out vec2 vAt; void main () { vAt = position.xy; gl_Position = vec4(position.xy, 0., 1.); }',
-        fragmentShader: `precision highp float; uniform sampler2D uMap; uniform vec3 uEye; uniform mat4 uBack, uTurn; uniform vec2 uWay; uniform float uShape; in vec2 vAt; out vec4 o;
+        fragmentShader: `precision highp float; precision highp sampler2D; uniform sampler2D uMap; uniform vec3 uEye; uniform mat4 uBack, uTurn; uniform vec2 uWay; uniform float uShape; in vec2 vAt; out vec4 o;
 void main () {
   vec4 v = uBack * vec4(vAt.x, vAt.y * 1.25 - .25, 1., 1.); vec3 d = normalize(mat3(uTurn) * (v.xyz / v.w)); if (d.y > -.002) { o = vec4(0.); return; }
   float far = -uEye.y / d.y; vec2 at = uEye.xz + d.xz * far - vec2(28.36, -8.58); if (abs(at.y) > 3. || at.x < -1.5 || at.x > 19.) { o = vec4(0.); return; }      // the place on the floor, in metres of the passage

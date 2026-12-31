@@ -1,14 +1,15 @@
-/* Materials and partners on About Us: a panelled room with one lamp over every frame. While the section is scrolled the lamps come on one after the other, at the end
-   the light along the side walls. Two pictures of the same room, lit and dark, and a small third one that says which lamp gives how much of the light at every place
-   (gallery-lamps.webp: nine lamps in three pictures side by side), are put together in WebGL 2. Without it the lit room stands there. It draws only while a lamp changes. */
+/* Materials and partners on About Us: a panelled room with one lamp over every frame. When the section comes into view the lamps come on by themselves, one shortly
+   after the other, at the end the light along the side walls; when it leaves the view they go out again. Two pictures of the same room, lit and dark, and a small third
+   one that says which lamp gives how much of the light at every place (gallery-lamps.webp: nine lamps in three pictures side by side), are put together in WebGL 2.
+   Without it the lit room fades up and down as a whole. It draws only while a lamp changes. */
 (function () {
   'use strict'
   const room = document.querySelector('.a-wall'), pic = room && room.querySelector('.a-wall-pic'); if (!pic || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  if (!('WebGL2RenderingContext' in window)) return; room.classList.add('long')
+  room.classList.add('lamps')
   const root = document.documentElement.dataset.root || '', stay = room.querySelector('.a-wall-stay'), n = 9, upright = matchMedia('(max-aspect-ratio: 9/10)')
-  // when each lamp comes on, as a part of the way through the section: row after row; the ninth are the side walls
-  const AT = [.0, .09, .18, .27, .38, .47, .56, .65, .78], now = new Float32Array(n), want = new Float32Array(n)
-  let cv = null, gl = null, U = {}, raf = 0, last = 0, seen = false, ready = false, tex = [], ask = 0
+  // when each lamp comes on, in seconds after the room has come into view: row after row; the ninth are the side walls. All go out in OFF seconds from the outside in
+  const ON = [.15, .33, .51, .69, .9, 1.08, 1.26, 1.44, 1.75], OFF = [.24, .16, .08, 0, .24, .16, .08, 0, .1], IN = .42, OUT = .24, now = new Float32Array(n), want = new Float32Array(n)
+  let cv = null, gl = null, U = {}, raf = 0, last = 0, seen = false, lit = false, since = 0, ready = false, tex = [], ask = 0
   const VS = '#version 300 es\nin vec2 p; out vec2 v; void main () { v = vec2(p.x * .5 + .5, .5 - p.y * .5); gl_Position = vec4(p, 0., 1.); }'
   const FS = `#version 300 es
   precision highp float; in vec2 v; out vec4 o; uniform sampler2D uLit, uDark, uLamps; uniform float s[9];
@@ -32,18 +33,20 @@
     const id = ++ask, tall = upright.matches, base = root + 'assets/images/about/gallery' + (tall ? '-tall' : ''), px = pic.offsetWidth * Math.min(devicePixelRatio || 1, 2), m = px > (tall ? 760 : 1450) ? '' : '-m'
     const I = await Promise.all([base + m + '.webp', base + '-dark' + m + '.webp', base + '-lamps.webp'].map(load)); if (id !== ask || !gl) return
     tex.forEach(t => gl.deleteTexture(t)); tex = I.map((i, k) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, i); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); return t })
-    cv.width = I[0].width; cv.height = I[0].height; gl.viewport(0, 0, cv.width, cv.height); ready = true; draw(); if (!cv.isConnected) { pic.append(cv); room.classList.add('live') } step()
+    cv.width = I[0].width; cv.height = I[0].height; gl.viewport(0, 0, cv.width, cv.height); ready = true; draw(); if (!cv.isConnected) { pic.append(cv); room.classList.add('live') } turn()
   }
-  function draw () { raf = 0; if (!ready) return; const t = performance.now(), dt = Math.min(.05, (t - last) / 1000); last = t; let more = false
-    for (let i = 0; i < n; i++) { const d = want[i] - now[i]; if (Math.abs(d) > .002) { now[i] += d * (1 - Math.exp(-dt * (d > 0 ? 3.4 : 5))); more = true } else now[i] = want[i] }
-    gl.uniform1fv(U.s, now); gl.drawArrays(gl.TRIANGLES, 0, 3); if (more && seen) raf = requestAnimationFrame(draw) }
-  function step () {
-    if (!seen) return; const r = room.getBoundingClientRect(), h = innerHeight, from = h * .42, way = r.height - h * .62, p = (from - r.top) / way; let moved = false                      // the first lamp comes on when the room is a good half in the picture
-    for (let i = 0; i < n; i++) { const w = p >= AT[i] ? 1 : 0; if (w !== want[i]) { want[i] = w; moved = true } } room.dataset.lamps = want.reduce((a, b) => a + b, 0)
-    stay.style.setProperty('--near', Math.min(1, Math.max(0, p)).toFixed(3)); if (moved && !raf) { last = performance.now(); raf = requestAnimationFrame(draw) }
+  function draw () { raf = 0; if (!ready) return; const t = performance.now(), dt = Math.min(.05, (t - last) / 1000), age = (t - since) / 1000; last = t; let more = false
+    for (let i = 0; i < n; i++) { if (age < (lit ? ON : OFF)[i]) { if (want[i] !== (lit ? 1 : 0)) more = true } else want[i] = lit ? 1 : 0
+      const d = want[i] - now[i]; if (Math.abs(d) > .002) { now[i] += d * (1 - Math.exp(-dt * (d > 0 ? 2.6 : 4.2))); more = true } else now[i] = want[i] }
+    gl.uniform1fv(U.s, now); gl.drawArrays(gl.TRIANGLES, 0, 3); room.dataset.lamps = want.reduce((a, b) => a + b, 0); if (more && seen) raf = requestAnimationFrame(draw) }
+  // on when IN of the screen is filled by the room, off when less than OUT is left of it: two values, so that the light does not flicker at the edge
+  function turn (part) {
+    if (part !== undefined) { const on = lit ? part > OUT : part >= IN; if (on !== lit) { lit = on; since = performance.now(); room.classList.toggle('lit', lit) } }
+    if (seen && ready && !raf) { last = performance.now(); raf = requestAnimationFrame(draw) }
+    if (!seen && ready) { now.fill(0); want.fill(0); gl.uniform1fv(U.s, now); gl.drawArrays(gl.TRIANGLES, 0, 3); room.dataset.lamps = 0 }
   }
-  let started = false; const back = () => { room.classList.add('live') }                                                // the lit picture stays
+  let started = false; const back = () => { room.classList.add('plain') }                                                // one picture, brighter and darker as a whole
   new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) { started = true; if (make()) pictures().catch(back); else back() } }, { rootMargin: '900px' }).observe(room)
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) { last = performance.now(); step(); if (!raf) raf = requestAnimationFrame(draw) } }).observe(room)
-  addEventListener('scroll', step, { passive: true }); addEventListener('resize', step); upright.addEventListener('change', () => { if (started && gl) pictures().catch(() => {}) })
+  new IntersectionObserver((E) => { const e = E[E.length - 1]; seen = e.isIntersecting; turn(e.intersectionRect.height / Math.min(innerHeight, e.boundingClientRect.height || innerHeight)) }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(stay)
+  upright.addEventListener('change', () => { if (started && gl) pictures().catch(() => {}) })
 })()

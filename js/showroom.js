@@ -1,7 +1,6 @@
 /* Three things one can touch, on the landing page and on the Products page:
    KE.strip()   a row of large pictures that is pulled sideways
    KE.carpet()  a carpet that fills the screen: it is rolled out in another design
-   KE.shots()   finished rooms in the frame on the first screen
    KE.cut()     one room, cut into slices with different finishes, the way into the VR page */
 (function () {
   'use strict'
@@ -34,19 +33,6 @@
     draw()
   }
 
-  // ---------------------------------------------------------------- finished rooms on the first screen: every few seconds the next one opens over the last
-  KE.shots = (box) => {
-    if (!box) return; const A = $$('a', box), n = A.length; let now = 0, clock = 0, seen = false, over = false
-    const next = () => {
-      const old = A[now], a = A[now = (now + 1) % n], img = $('img', a); img.loading = 'eager'
-      const go = () => { A.forEach(e => { e.classList.toggle('now', e === a); e.classList.toggle('was', e === old); e.tabIndex = e === a ? 0 : -1; e.toggleAttribute('aria-hidden', e !== a); if (e !== a) e.setAttribute('aria-hidden', 'true') }); gsap.fromTo(a, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut', clearProps: 'clipPath', onComplete: () => old.classList.remove('was') }); gsap.fromTo(img, { scale: 1.2 }, { scale: 1, duration: 1.9, ease: 'expo.inOut' }); gsap.fromTo(old, { yPercent: 0 }, { yPercent: -8, duration: 1.5, ease: 'expo.inOut', clearProps: 'transform' }) }
-      img.decode().then(go, go)
-    }
-    if (calm || n < 2) return
-    new IntersectionObserver(([e]) => { seen = e.isIntersecting }).observe(box); for (const k of ['pointerenter', 'focusin']) box.addEventListener(k, () => { over = true }); for (const k of ['pointerleave', 'focusout']) box.addEventListener(k, () => { over = false })
-    clock = setInterval(() => { if (seen && !over && !document.hidden && getComputedStyle(box).visibility !== 'hidden' && scrollY < innerHeight * .4) next() }, 5200); void clock
-  }
-
   // ---------------------------------------------------------------- the carpet
   // The room is a picture, the carpet in it is drawn by js/carpet.js. Another design: the old carpet is rolled up from its far end and
   // rolls out of the room, the new one rolls in, and is laid from the near end. Without WebGL 2 there is one picture of the room for every design
@@ -55,7 +41,7 @@
     const floor = $('.carpet-floor', box), pic = $('picture', floor), img = $('img', pic), buttons = $$('.carpet-names button', box), look = (i) => buttons[i].dataset.look, portrait = matchMedia('(max-aspect-ratio: 1/1)'), room = pic.dataset.room, still = new Map()
     let roll = null, canvas = null, near = false, making = 0, now = 0, want = 0, busy = false, zoom = 1, raf = 0, kind = '', dirty = false
     const press = (i) => buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); press(0)
-    const paint = () => { dirty = false; if (!roll) return; const w = floor.clientWidth, h = floor.clientHeight; roll.frame(w, h, Math.min(devicePixelRatio || 1, w < 800 ? 2 : 1.75, Math.sqrt(3.4e6 / (w * h))), zoom, .5, .6); roll.draw() }
+    const paint = () => { dirty = false; if (!roll) return; const [w, h] = KE.box(floor); roll.frame(w, h, KE.sharp(w, h), zoom, .5, .6); roll.draw() }
     const draw = () => { if (!dirty) { dirty = true; requestAnimationFrame(paint) } }
     const put = (z) => { zoom = z; img.style.transform = z > 1.0005 ? `scale(${z.toFixed(4)})` : ''; if (near) draw() }
     const show = (name) => { const t = portrait.matches ? 'tall' : 'wide', s = $('source', pic); s.srcset = `${room}${name}-tall.webp`; img.removeAttribute('srcset'); img.src = `${room}${name}-wide.webp`; return t }

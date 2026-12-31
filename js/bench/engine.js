@@ -6,7 +6,7 @@
   'use strict'
   const TILE = 512, SLOTS = 18, PARTS = 128
   const VERT = /* glsl */`#version 300 es
-precision highp float; precision highp int;
+precision highp float; precision highp int; precision highp sampler2D;
 layout(location=0) in vec3 aPos; layout(location=1) in uvec2 aId; layout(location=2) in vec4 aNor; layout(location=3) in vec2 aUv; layout(location=4) in vec2 aLm;
 uniform vec3 uLo, uHi; uniform vec4 uUv; uniform mat4 uView; uniform sampler2D uParts, uSurf;
 out vec3 vP, vN; out vec2 vUv, vLm; flat out vec4 vTint, vLook, vHole, vMore; out float vMix; flat out float vDim, vSeen;
@@ -19,7 +19,7 @@ void main() {
   gl_Position = d.y > .001 ? uView * vec4(q, 1.) : vec4(0., 0., 2., 1.);
 }`
   const FRAG = /* glsl */`#version 300 es
-precision highp float; precision highp int; precision highp sampler2DArray;
+precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray;
 in vec3 vP, vN; in vec2 vUv, vLm; flat in vec4 vTint, vLook, vHole, vMore; in float vMix; flat in float vDim, vSeen;
 uniform sampler2DArray uTiles; uniform sampler2D uLight; uniform vec3 uEye, uPage; uniform float uRange, uExposure, uPass; out vec4 color;
 float box(vec3 r, vec3 d, float size, float soft) { return smoothstep(cos(min(size + soft, 3.1)), cos(max(size - soft, 0.)), dot(r, d)); }
@@ -34,15 +34,15 @@ void main() {
   if (uPass < .5 && vSeen < .999) discard; float layer = vLook.x, kind = vMore.x; vec2 uv = vUv / vLook.y, dx = dFdx(uv), dy = dFdy(uv); vec4 a = texture(uTiles, vec3(uv, layer)); vec3 base = pow(a.rgb, vec3(2.2)) * vTint.rgb, n = normalize(vN), v = normalize(uEye - vP), K = normalize(vec3(-1., 1.25, 1.35));
   if (!gl_FrontFacing) n = -n; vec3 flatN = n; float rough = vLook.z, spec = vLook.w, relief = vTint.w; vec3 px = dFdx(vP), py = dFdy(vP);
   if (relief > 0.) {                                                                    // relief of the material, from the height in its picture
-    float w = max(length(dx), length(dy)) * ${TILE}., see = 1. - smoothstep(1.2, 5., w); if (see > 0.) { float hx = texture(uTiles, vec3(uv + dx, layer)).a - a.a, hy = texture(uTiles, vec3(uv + dy, layer)).a - a.a, det; vec3 rx = cross(py, n), ry = cross(n, px); det = dot(px, rx); n = normalize(abs(det) * n - sign(det) * (hx * rx + hy * ry) * relief * see * vLook.y * .010); }
+    float w = max(length(dx), length(dy)) * ${TILE}., see = 1. - smoothstep(1.2, 5., w); if (see > 0.) { float hx = texture(uTiles, vec3(uv + dx, layer)).a - a.a, hy = texture(uTiles, vec3(uv + dy, layer)).a - a.a, det; vec3 rx = cross(py, n), ry = cross(n, px); det = dot(px, rx); n = normalize((abs(det) + 1e-14) * n - sign(det) * (hx * rx + hy * ry) * relief * see * vLook.y * .010); }
   }
   vec3 A = texture(uLight, vec2(vLm.x, vLm.y * .5)).rgb, B = texture(uLight, vec2(vLm.x, vLm.y * .5 + .5)).rgb, L = mix(A * A, B * B, vMix) * uRange;
   L *= (.55 + .45 * max(dot(n, K), 0.)) / (.55 + .45 * max(dot(flatN, K), 0.)); float open = 1.;
   if (kind == 1.) {                                                                     // round holes: looked into, so the near edge hides the ground
-    vec2 q = vUv / vHole.x, f = (fract(q) - .5) * vHole.x; float e = max(fwidth(vUv.x), fwidth(vUv.y)), R = vHole.y, hole = 1. - smoothstep(R - e * .7, R + e * .7, length(f)); vec3 T = normalize(px * dFdy(vUv).y - py * dFdx(vUv).y), Bi = normalize(cross(flatN, T)); vec2 slip = vec2(dot(v, T), dot(v, Bi)) / max(dot(v, flatN), .2) * vHole.z;
+    vec2 q = vUv / vHole.x, f = (fract(q) - .5) * vHole.x; float e = max(fwidth(vUv.x), fwidth(vUv.y)), R = vHole.y, hole = 1. - smoothstep(R - e * .7, R + e * .7, length(f)); vec3 T = px * dFdy(vUv).y - py * dFdx(vUv).y, Bi; T /= max(length(T), 1e-12); Bi = cross(flatN, T); Bi /= max(length(Bi), 1e-6); vec2 slip = vec2(dot(v, T), dot(v, Bi)) / max(dot(v, flatN), .2) * vHole.z;
     float seen = 1. - smoothstep(R - e, R + e, length(f - clamp(slip, -R * 1.6, R * 1.6))), far = smoothstep(.10, .5, e / vHole.x); vec3 inside = mix(base * .30, vec3(.012), seen); base = mix(mix(base, inside, hole), base * (1. - 2.6 * R * R / (vHole.x * vHole.x)), far); open = 1. - hole * (1. - far);
   }
-  float nv = max(dot(n, v), 0.), metal = smoothstep(2., 2.8, spec); vec3 r = reflect(-v, n), c = base * L * mix(1., .34, metal); float shade = clamp(dot(L, vec3(.333)) * 1.5, 0., 1.);
+  float nv = clamp(dot(n, v), 0., 1.), metal = smoothstep(2., 2.8, spec); vec3 r = reflect(-v, n), c = base * L * mix(1., .34, metal); float shade = clamp(dot(L, vec3(.333)) * 1.5, 0., 1.);
   vec3 F = mix(vec3(.032 * spec + .30 * min(spec, 1.) * pow(1. - nv, 5.) * (1. - rough)), base * .82, metal); c += F * studio(r, rough) * shade * open; c += base * L * vMore.y * pow(1. - nv, 3.);
   if (kind == 3.) c = vHole.rgb;
   c = screen(film(c)); c = mix(c, uPage, vDim); color = vec4(c + (noise(gl_FragCoord.xy) - .5) / 255., 1.) * (uPass < .5 ? 1. : vSeen);
@@ -61,7 +61,7 @@ void main() { float x = clamp(vQ.x, .003, .997), k = clamp(uMix, 0., 1.) * 4., i
     /** canvas: where to draw. files: (path) => bytes */
     constructor (canvas, files) {
       this.canvas = canvas; this.files = files; this.models = {}; this.tiles = {}; this.used = 0
-      const gl = this.gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'default' }); if (!gl) throw new Error('no WebGL2')
+      const gl = this.gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' }); if (!gl) throw new Error('no WebGL2')
       const make = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o) } gl.linkProgram(p); return p }
       this.solid = { p: make(VERT, FRAG) }; this.floor = { p: make(FLOOR_V, FLOOR_F) }; this.aniso = gl.getExtension('EXT_texture_filter_anisotropic')
       this.array = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.array); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, TILE, TILE, SLOTS)

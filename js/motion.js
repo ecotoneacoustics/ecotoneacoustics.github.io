@@ -20,17 +20,14 @@
   }
   /** what we do: the line one points at opens, and its picture comes up over the one before. On phones it is the line in the middle of the screen */
   function services () {
-    const box = $('.offer'); if (!box) return
-    const A = $$('a', box), P = $$('.offer-pics img', box), pointer = matchMedia('(hover: hover) and (min-width: 901px)'); let now = -1
-    const show = (i) => {
-      if (i === now || i < 0) return; const old = P[now], up = i > now; now = i; A.forEach((a, k) => a.classList.toggle('on', k === i))
-      P.forEach((p, k) => { gsap.killTweensOf(p); p.classList.toggle('now', k === i); p.classList.toggle('was', p === old); if (k !== i && p !== old) gsap.set(p, { clearProps: 'all' }) }); if (!old || KE.reduced) return
-      gsap.fromTo(P[i], { clipPath: up ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)', scale: 1.14 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1, ease: EASE, onComplete: () => { if (old !== P[now]) old.classList.remove('was') } }); gsap.fromTo(old, { yPercent: 0 }, { yPercent: up ? -9 : 9, duration: 1, ease: EASE })
-    }
-    show(0); A.forEach((a, i) => { a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(i) }); a.addEventListener('focus', () => show(i)) })
-    const near = () => { if (pointer.matches) return; const m = innerHeight * .62; let b = 0, d = 1e9; A.forEach((a, i) => { const r = a.getBoundingClientRect(), q = Math.abs(r.top + r.height / 2 - m); if (q < d) { d = q; b = i } }); show(b) }
-    addEventListener('scroll', near, { passive: true }); near(); if (KE.reduced) return
-    gsap.from($$('.offer-name', box), { yPercent: 60, opacity: 0, duration: SLOW, ease: EASE, stagger: .07, clearProps: 'transform,opacity', scrollTrigger: { trigger: box, start: 'top 82%', once: true } })
+    const pointer = matchMedia('(hover: hover) and (min-width: 1001px)').matches
+    $$('.offer a').forEach((a) => {
+      const box = $('i', a), img = $('img', a), move = gsap.timeline({ paused: true, defaults: { duration: .8, ease: EASE } }).fromTo(box, { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)' }, 0).fromTo(img, { scale: 1.2 }, { scale: 1 }, 0)
+      gsap.from($('span', a), { yPercent: 112, duration: SLOW, ease: EASE, scrollTrigger: { trigger: a, start: 'top 92%', once: true } })
+      if (!pointer) { ScrollTrigger.create({ trigger: a, start: 'top 82%', once: true, onEnter: () => move.play() }); return }
+      for (const n of ['pointerenter', 'focus']) a.addEventListener(n, () => move.timeScale(1).play())
+      for (const n of ['pointerleave', 'blur']) a.addEventListener(n, () => move.timeScale(1.6).reverse())
+    })
   }
   /** the footer: the rows of seats come in, and a light follows the pointer */
   function seats () {
@@ -39,7 +36,7 @@
   }
   KE.motion = function () {
     once($$('[data-in]'), (e) => e.classList.add('in'))
-    if (KE.strip) { KE.strip($('.strip')); KE.carpet($('.carpet')); KE.cut($('.cut')); KE.shots($('.hero-shots')) } services(); seats(); if (KE.reduced) return
-    heads(); pictures()
+    if (KE.strip) { KE.strip($('.strip')); KE.carpet($('.carpet')); KE.cut($('.cut')); } seats(); if (KE.reduced) return
+    heads(); pictures(); services()
   }
 })()

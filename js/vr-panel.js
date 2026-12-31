@@ -81,10 +81,6 @@
   const same = (a, b) => a.p === b.p && a.f === b.f && (a.size || 1) === (b.size || 1)
   function marks () { const p = vr.room.pick[side]; $$('button', looks).forEach((b, i) => { const L = vr.room.spec.looks[i][1]; b.setAttribute('aria-pressed', Object.keys(L).every(k => same(parse(L[k]), p[k]))) }) }
 
-  // ---------------------------------------------------------------- the scene settings: light and picture of the room (js/scene.js). On phones they take the place of the materials
-  const knob = $('[data-scene]'), scene = new KE.ScenePanel(box, [knob], (on) => { html.classList.toggle('vr-scene', on); if (on && phone.matches) { scene.back_ = !panel.classList.contains('away'); fold(false) } else if (!on && scene.back_) { scene.back_ = false; fold(true) } if (vr) aside() })
-  const light = () => { const n = vr.room.name, on = KE.scenes.button && KE.scenes.has(n); knob.hidden = !on; if (on) scene.show(n); else scene.open(false) }
-
   // ---------------------------------------------------------------- the quotation list
   const foot = $('.vr-foot'), more = $('.button.line', foot)
   function added (on) { foot.classList.toggle('done', on); $('button span', foot).textContent = on ? 'Added to my quote' : 'Add to my quote'; more.hidden = !(window.Quote && Quote.list().length) }
@@ -108,7 +104,7 @@
   async function enter (name_, look) {
     const spec = ROOMS[name_]; if (vr.compare) compare(false); html.classList.add('vr-loading'); $('strong', load).textContent = spec.title; $$('.vr-rooms button').forEach(b => b.setAttribute('aria-pressed', b.dataset.room === name_)); const bar = $('b', load); if (!vr.rooms[name_]) bar.style.setProperty('--p', .04)
     const first = !vr.rooms[name_], room = await vr.load(name_); if (busy !== name_) return; vr.room = room; if (first) { const c = {}; for (const k in spec.looks[0][1]) c[k] = parse(spec.looks[0][1][k]); vr.set(0, c, true); vr.set(1, c, true) } if (look) vr.set(0, look, true)
-    await vr.show(name_); if (busy !== name_) return; side = 0; rows(); light(); stand(); vr.need = true; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); bar.style.setProperty('--p', 1); html.classList.remove('vr-loading'); added(false); if (phone.matches) { const b = $(`.vr-rooms [data-room=${name_}]`), s = b.parentElement; s.scrollLeft = b.offsetLeft - s.firstElementChild.offsetLeft - 20 }
+    await vr.show(name_); if (busy !== name_) return; side = 0; rows(); stand(); vr.need = true; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); bar.style.setProperty('--p', 1); html.classList.remove('vr-loading'); added(false); if (phone.matches) { const b = $(`.vr-rooms [data-room=${name_}]`), s = b.parentElement; s.scrollLeft = b.offsetLeft - s.firstElementChild.offsetLeft - 20 }
     history.replaceState(null, '', `?room=${name_}`)
   }
   let busy = ''; const go = (n, look) => { if (busy === n) return; busy = n; enter(n, look).catch(e => { console.error(e); busy = ''; $('span', load).textContent = 'The room could not be loaded. Please try again'; $('strong', load).innerHTML = `<a class="button line" href="${root}products/">See the products</a>` }) }
@@ -150,8 +146,8 @@
     $$('.vr-sides button').forEach(b => b.addEventListener('click', () => { pressSide(+b.dataset.side); tried = true }))
   }
   function aside (quick) {                                 // the middle of the picture goes to where nothing covers it
-    const away = panel.classList.contains('away'), low = panel.offsetWidth > box.clientWidth * .8, right = scene.on ? scene.box.offsetWidth + 20 : 0; if (bare()) vr.aside(0, 0, quick)
-    else if (low) vr.aside(0, (scene.on ? scene.box.offsetHeight : away ? 0 : panel.offsetHeight) * .46, quick); else vr.aside((right - (away ? 0 : panel.offsetWidth + panel.offsetLeft)) * .42, 0, quick)
+    const away = panel.classList.contains('away'), low = panel.offsetWidth > box.clientWidth * .8; if (bare()) vr.aside(0, 0, quick)
+    else if (low) vr.aside(0, (away ? 0 : panel.offsetHeight) * .46, quick); else vr.aside(-(away ? 0 : panel.offsetWidth + panel.offsetLeft) * .42, 0, quick)
   }
   /** the panel in and out. The focus goes along: to the small button that stays, and back into the panel */
   function fold (on, byHand) { if (panel.classList.contains('away') !== on) return; panel.classList.toggle('away', !on); html.classList.toggle('vr-folded', !on); aside(); for (const b of $$('.vr-fold:not(.ar-fold), .vr-open:not(.ar-open)')) b.setAttribute('aria-expanded', on); if (byHand) $(on ? '.vr-fold:not(.ar-fold)' : '.vr-open:not(.ar-open)').focus({ preventScroll: true }) }
@@ -177,8 +173,7 @@
   if (!html.requestFullscreen) $('[data-do=full]').remove()
   document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; $('[data-do=full]').setAttribute('aria-pressed', on); $('[data-do=full] span').textContent = on ? 'Small screen' : 'Full screen' })
   try { vr = window.vr = new Viewer(canvas) } catch (e) { html.classList.remove('vr-loading'); html.classList.add('vr-none'); box.append(el('p', 'vr-plain', `This device cannot show rooms in 3D. <a class="button line" href="${root}products/">See the products</a>`)); return }
-  KE.scenes.watch((room, values) => vr.tune(room, values))
-  const fit = () => { vr.size(box.clientWidth, box.clientHeight); aside(true) }; fit(); new ResizeObserver(fit).observe(box); new ResizeObserver(() => aside()).observe(panel); phone.addEventListener('change', () => { if (vr.room) unfold(open || vr.room.spec.groups[0].id) })
+  const fit = () => { vr.size(...KE.box(box)); aside(true) }; fit(); KE.onBox(box, fit); new ResizeObserver(() => aside()).observe(panel); phone.addEventListener('change', () => { if (vr.room) unfold(open || vr.room.spec.groups[0].id) })
   KE.assets.onProgress(p => { if (html.classList.contains('vr-loading')) $('b', load).style.setProperty('--p', .04 + .9 * p) })
   vr.on('frame', dots); vr.on('go', i => $$('button', places).forEach((b, j) => b.setAttribute('aria-pressed', i === j))); hands(); if (window.Quote) Quote.on(() => added(foot.classList.contains('done')))
   let before = 0; const tick = (t) => { requestAnimationFrame(tick); const dt = (t - before) / 1000; before = t; if (!document.hidden && !html.classList.contains('vr-camera')) vr.frame(dt) }; requestAnimationFrame(tick)

@@ -17,7 +17,7 @@
     say (k, more, give) { this.worker.postMessage({ k, ...more }, give || []) }
     answer (k) { return new Promise((ok, no) => { this.wait[k] = [ok, no] }) }
     size (w, h) { this.w = w; this.h = h; if (this.begun) { this.say('size', { w, h, dpr: devicePixelRatio }); this.awake = true } }
-    start () { const c = this.canvas.transferControlToOffscreen(); this.begun = true; this.say('start', { canvas: c, w: this.w, h: this.h, s: numbers(), plan: this.plan }, [c]); if (this.tops) this.fit(this.tops); for (const q of this.tuned || []) this.tune(...q); return this.answer('started') }
+    start () { const c = this.canvas.transferControlToOffscreen(); this.begun = true; this.say('start', { canvas: c, w: this.w, h: this.h, s: numbers(), plan: this.plan }, [c]); if (this.tops) this.fit(this.tops); return this.answer('started') }
     async load () { this.say('load'); const m = await this.answer('ready'); this.ms = m.ms; this.ratio = m.ratio; this.ready = true }
     async loadShell () { if (this.shell) return; this.say('loadShell'); await this.answer('shell'); this.shell = true }
     async loadRooms () { if (this.rooms) return; this.say('loadRooms'); await this.answer('rooms'); this.rooms = true }
@@ -25,7 +25,6 @@
     fit (tops) { this.tops = tops; if (this.begun) { this.say('fit', { tops }); this.awake = true } }
     lean (x, y, on) { this.say('lean', { x, y, on }); this.awake = true }
     draft (settings) { if (this.begun) this.say('draft', { settings }); else this.plan = { ...this.plan, ...settings }; this.awake = true }
-    tune (room, values) { if (this.begun) this.say('tune', { room, values }); else (this.tuned = this.tuned || []).push([room, values]); this.awake = true }
     point (x, y) { this.say('point', { x, y }); this.awake = true }
     /** one picture at a time: a slow device skips pictures instead of falling behind */
     frame (dt) {

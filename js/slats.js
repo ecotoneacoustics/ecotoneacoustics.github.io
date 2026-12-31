@@ -46,9 +46,9 @@
   const T = {}, want = (url, wrap) => T[url] || (T[url] = new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => i.decode().catch(() => {}).then(() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, i); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, wrap ? gl.REPEAT : gl.CLAMP_TO_EDGE); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4); ok({ t, r: i.width / i.height }) }); i.onerror = no; i.src = url }))
   let W = 1, H = 1, N = 20, most = 1, top = new Float32Array(64), high = new Float32Array(64), turn = new Float32Array(64), lean = new Float32Array(64), oak = null, A = null, B = null, now = 0, busy = false, start = 0, dir = 1, wood = true, raf = 0, seen = true, rise = 0, px = -9, clock = 0, last = 0
   const smooth = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x) }, ease = (x) => x < .5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2
-  const shotUrl = (s) => `${root}assets/images/projects/${s.n}${W * Math.min(devicePixelRatio, 1.75) > 1250 ? '' : '-m'}.webp`
+  const shotUrl = (s) => `${root}assets/images/projects/${s.n}${W * Math.min(devicePixelRatio, 2) > 1250 ? '' : '-m'}.webp`
   function size () {
-    const r = box.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.75); W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); gl.viewport(0, 0, cv.width, cv.height)
+    const d = KE.sharp(...KE.box(box)); [W, H] = KE.box(box); cv.width = Math.round(W * d); cv.height = Math.round(H * d); gl.viewport(0, 0, cv.width, cv.height)
     const tall = W < H * .95, s = getComputedStyle(box), lo = parseFloat(s.getPropertyValue('--low')) || .42, hi = parseFloat(s.getPropertyValue('--high')) || .88; N = Math.max(8, Math.min(30, Math.round(W / (tall ? 42 : 58)))); most = 0
     for (let i = 0; i < N; i++) { const u = (i + .5) / N; top[i] = lo + (hi - lo) * smooth(tall ? .1 : .34, tall ? 1 : .86, u); most = Math.max(most, top[i]) }
   }
@@ -76,7 +76,7 @@
   }
   const again = () => { clearTimeout(clock); if (!calm) clock = setTimeout(() => { if (seen && !document.hidden && !(bar && bar.matches(':hover, :focus-within'))) to(now + 1, 1); else again() }, 7000) }
   if (bar) { bar.querySelector('.slats-next').addEventListener('click', () => to(now + 1, 1)); bar.querySelector('.slats-back').addEventListener('click', () => to(now - 1, -1)) }
-  new ResizeObserver(() => { size(); wake() }).observe(box); new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake() }).observe(box)
+  KE.onBox(box, () => { size(); wake() }); new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake() }).observe(box)
   if (!calm && matchMedia('(hover: hover)').matches) { const p = box.parentElement; p.addEventListener('pointermove', (e) => { px = e.clientX - box.getBoundingClientRect().left; wake() }, { passive: true }); p.addEventListener('pointerleave', () => { px = -9; wake() }) }
   cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cv.remove(); bare(); clearTimeout(clock) })
   cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', img.alt); size(); label(0)

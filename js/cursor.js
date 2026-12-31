@@ -9,7 +9,7 @@
   const html = document.documentElement, box = document.createElement('div'); box.className = 'pulse-cursor'; box.setAttribute('aria-hidden', 'true')
   box.innerHTML = `<svg width="${SIZE}" height="${SIZE}" viewBox="${-HALF} ${-HALF} ${SIZE} ${SIZE}">${'<g><circle class="edge"/><circle class="line"/></g>'.repeat(2)}<circle class="dot" r="2.75"/></svg>`
   const [outer, inner] = [...box.querySelectorAll('g')].map((g) => ({ g, circles: [...g.children], x: 0, y: 0 })), dot = box.querySelector('.dot')
-  const NATIVE = 'input:not([type=radio], [type=checkbox], [type=file]), textarea, select, .tuner, .tuner *', PRESS = 'a, button, label, summary, [role=button], .divider.live'
+  const NATIVE = 'input:not([type=radio], [type=checkbox], [type=file]), textarea, select', PRESS = 'a, button, label, summary, [role=button], .divider.live'
   let x = 0, y = 0, wasX = 0, wasY = 0, speed = 0, swell = 0, push = 0, over = 0, down = 0, phase = LOOK.rest, on = false, awake = false, ahead = false, pressed = false, looked = 0
 
   /** what lies under the mouse: light or dark, something to press, or a field that keeps the normal cursor */

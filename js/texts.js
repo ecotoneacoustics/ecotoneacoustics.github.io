@@ -34,7 +34,7 @@
     opening (tl) {
       const W = (t) => KE.film(t, 1), { set, chapter, line } = words(tl, 'opening'), foot = $('.veil-opening .shade-foot')
       // the headline leaves upwards, the row below it downwards, and the camera begins to show the hall
-      tl.to('.hint', { autoAlpha: 0, duration: .22 }, .06); tl.to('.tune', { autoAlpha: 0, duration: .2 }, .06)
+      tl.to('.hint', { autoAlpha: 0, duration: .22 }, .06);
       tl.to('.hero-head', { y: () => -innerHeight * .2, duration: .95, ease: 'power1.in' }, .08); tl.to('.hero-head', { opacity: 0, duration: .5, ease: 'power1.in' }, .36)
       tl.to('.hero-shots', { y: () => -innerHeight * .1, autoAlpha: 0, duration: .5, ease: 'power1.in' }, .1)
       tl.to('.hero-base', { y: () => innerHeight * .1, opacity: 0, duration: .5, ease: 'power1.in' }, .06); tl.set('.hero', { visibility: 'hidden' }, 1.24)

@@ -1,9 +1,6 @@
 /* Look of the blueprint in the opening, for every visitor.
-   Tune it on the page with the small settings button, press "Save as a file" and put the downloaded file here in place of this one.
    100 always means "as designed". */
 self.KE_BLUEPRINT = {
-  button: true,             // false hides the settings button from visitors; it still opens with ?tune at the end of the address
-
   // visibility: all lines, main structure, construction lines (%)
   visible: true,
   opacity: 100,

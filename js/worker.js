@@ -43,6 +43,6 @@ const does = {
   loadShell: async () => { await stage.loadShell(); say('shell') },
   loadRooms: async () => { await stage.loadRooms(); say('rooms') },
   loadWays: async () => { await stage.loadWays(); say('ways') },
-  fit: ({ tops }) => stage.fit(tops), lean: ({ x, y, on }) => stage.lean(x, y, on), draft: ({ settings }) => stage.draft(settings), tune: ({ room, values }) => stage.tune(room, values), point: ({ x, y }) => stage.point(x, y)
+  fit: ({ tops }) => stage.fit(tops), lean: ({ x, y, on }) => stage.lean(x, y, on), draft: ({ settings }) => stage.draft(settings), point: ({ x, y }) => stage.point(x, y)
 }
 onmessage = (e) => { try { const r = does[e.data.k](e.data); if (r) r.catch(fail) } catch (x) { fail(x) } }

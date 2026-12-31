@@ -147,7 +147,7 @@
       this.group = new THREE.Group(); const n = this.n = list.length, rows = 13
       this.uCube = { value: null }; this.sets = []; this.use(0)
       // finer seats close to the places where the camera stops, simple ones elsewhere
-      const near = (x, z) => { const a = Math.hypot(x - 0, z - 0); return a < (KE.small ? 0 : 8.5) }
+      const near = (x, z) => { const a = Math.hypot(x - 0, z - 0); return a < (KE.phone ? 0 : 8.5) }
       const sets = { SeatHigh: [], SeatLow: [] }
       list.forEach((s, i) => { sets[near(s[2], s[4]) ? 'SeatHigh' : 'SeatLow'].push([s, i]) })
       this.uSeats = { value: 0 }; this.meshes = []
@@ -172,7 +172,7 @@
     }
     /** new light for all seats, only when a lamp level has changed */
     relight (lamps) {
-      const q = KE.uniforms.uLevel.value, l = [lamps.x * q.x, lamps.y * q.y, lamps.z * q.z, lamps.w * q.w]; let same = true; for (let i = 0; i < 4; i++) if (Math.abs(l[i] - this.now.level[i]) > .002) same = false
+      const l = [lamps.x, lamps.y, lamps.z, lamps.w]; let same = true; for (let i = 0; i < 4; i++) if (Math.abs(l[i] - this.now.level[i]) > .002) same = false
       if (same) return
       this.now.level = l; const m = this.now.mix, p = this.probe, c = this.n * 6
       for (let i = 0; i < c; i++) for (let k = 0; k < 3; k++) m[i * 4 + k] = p[i * 3 + k] * l[0] + p[(c + i) * 3 + k] * l[1] + p[(2 * c + i) * 3 + k] * l[2] + p[(3 * c + i) * 3 + k] * l[3]

@@ -4,10 +4,10 @@
   const { clamp, smooth } = KE
   class Shell {
     async load (texture, pixels) {
-      const A = KE.assets, K = 1024, n = KE.textureSize, lite = KE.small ? '-small' : ''
+      const A = KE.assets, K = 1024, n = KE.textureSize, lite = KE.phone ? '-small' : ''
       const own = { uTiles: { value: null } }, hall = this.hall = new KE.Hall({ shell: 62 }, ['shell'], own)
       const [, data, concrete, light, which] = await Promise.all([hall.load(), A.json('assets/shell.json', K), A.bitmap(`assets/textures/concrete-${n}.webp`, 21 * K), A.bitmap(`assets/light/shell${lite}.webp`, 100 * K), A.bitmap('assets/light/shell-lamps.webp', 20 * K)])
-      const t = own.uTiles.value = new THREE.DataArrayTexture(pixels(concrete, n, n), n, n, 1); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = KE.small ? 4 : 8; t.needsUpdate = true
+      const t = own.uTiles.value = new THREE.DataArrayTexture(pixels(concrete, n, n), n, n, 1); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.needsUpdate = true
       await hall.build({ shell: { all: texture(light), which: texture(which) } })
       this.group = new THREE.Group(); this.group.name = 'Bare_Hall'; this.glow = new KE.Glow(data.led, own, 0); this.glow.mesh.renderOrder = 6; this.group.add(hall.group, this.glow.mesh); this.group.visible = false
       this.bare = hall.match(/^Bare_/); this.keys = []

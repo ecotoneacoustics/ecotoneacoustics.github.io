@@ -3,19 +3,6 @@
 (function () {
   'use strict'
   const V3 = (a, b, c) => new THREE.Vector3(a, b, c), many = (n) => Array.from({ length: n }, () => new THREE.Vector4())
-  /* the scene settings of a room. uTune: exposure, brightness as a power, contrast, colour. uTint: warmth, and 1 where any of the picture values is changed.
-     uLevel: how strong each group of lamps is. uAround: soft light from all sides, reflections, the view outside */
-  KE.levels = {
-    of: {},                                                         // room: values, also for rooms that are not loaded yet
-    uniforms: () => ({ uTune: { value: new THREE.Vector4(1, 1, 1, 1) }, uTint: { value: new THREE.Vector4(1, 1, 1, 0) }, uLevel: { value: new THREE.Vector4(1, 1, 1, 1) }, uAround: { value: V3(0, 1, 1) } }),
-    apply (u, v, room) {
-      if (!u || !v) return; const n = (k, d) => v[k] === undefined ? d : v[k], w = n('warmth', 0) / 50, power = (p) => Math.pow(p / 100, 1.4), all = power(n('light', 100))
-      u.uTune.value.set(Math.pow(2, n('exposure', 0)), Math.pow(2, -n('brightness', 0) / 60), n('contrast', 100) / 100, n('colour', 100) / 100)
-      u.uTint.value.set(1 + .17 * w, 1 + .015 * w, 1 - .24 * w, n('brightness', 0) || n('contrast', 100) !== 100 || n('colour', 100) !== 100 ? 1 : 0)
-      u.uLevel.value.set(all * power(n('lamp0', 100)), all * power(n('lamp1', 100)), all * power(n('lamp2', 100)), all * power(n('lamp3', 100)))
-      u.uAround.value.set(n('fill', 0) / 100 * ({ auditorium: .4, theatre: .32 }[room] || .95), n('reflections', 100) / 100, n('outside', 100) / 100)
-    }
-  }
   // one set of values shared by every material
   const U = KE.uniforms = {
     uLook: { value: null }, uTiles: { value: null }, uEnv: { value: null }, uExit: { value: null },
@@ -28,15 +15,14 @@
     uFade: { value: 1 }, uGloss: { value: 0 }, uSoft: { value: null }, uRoom: { value: 0 }, uEnvAt: { value: V3(14, 2.4, -10) }, uBoxA: { value: V3(-2.5, 0, -17.5) }, uBoxB: { value: V3(27.9, 9, 9) }, uEdge: { value: V3(.62, .25, .085) }, uEye: { value: V3(0, 0, 0) },
     uCloth: { value: V3(1.15, 1.09, 1.12) },                        // colour of the hall's seats
     uFlip: { value: 1 }, uGarden: { value: 1 }, uRaw: { value: 0 }, uMirror: { value: V3(0, 1, 1) }, uMirrorMap: { value: null }, uOpen: { value: new THREE.Vector4(-1e4, 0, 0, 0) }, uPlot: { value: new THREE.Vector4(-1e4, 1e4, -1e4, 1e4) },           // for the model of all rooms (js/model.js). uOpen: two walls taken away down to a height, x of the one, z of the other, which side of z, height. uPlot: nothing outside of this piece of ground, x from and to, z from and to. uGarden: how bright the view outside the windows is
-    ...KE.levels.uniforms(),                                         // what the scene settings change (js/scene.js), 1 = as designed
     uRun: { value: new THREE.Vector4(99, 99, 1, 0) }, uRunAt: { value: V3(1, 0, 0) },      // lamps that come on one after the other along a room, see one() in js/rooms.js. uRun: how far the light has come (metres), the same for the low lines, the points of light in the walls (0 to 1), 0 = all lamps are on, 1 = passage, 2 = mini theatre. uRunAt: which way it runs (x, z) and where it begins
     uWave: { value: new THREE.Vector4(0, 0, 0, 1) }, uWaveMix: { value: new THREE.Vector4(1, 1, 0, 1) }, uMouths: { value: new THREE.Vector2() }, uMouth: { value: many(8) }, uMouthLook: { value: many(8) }, uMouthSide: { value: many(8) }, uMouthUp: { value: many(8) }       // sound that runs over the surfaces, see js/acoustics.js. uMirror and the three before it: the polished floor of the passage: the passage is drawn upside down first, as scene light, and the floor looks that picture up
   }
   const HEAD = /* glsl */`
-precision highp float; precision highp int; precision highp sampler3D; precision highp sampler2DArray;`
+precision highp float; precision highp int; precision highp sampler2D; precision highp sampler3D; precision highp sampler2DArray;`
   const COMMON = /* glsl */`
 uniform sampler3D uLook; uniform sampler2DArray uTiles; uniform sampler2D uEnv; uniform vec4 uLamps, uFocus; uniform float uCeilFront, uTime, uOutside, uSpotSize, uFade; uniform vec3 uSpot, uSpotColor, uEdge, uEye;
-uniform vec4 uTune, uTint, uLevel; uniform vec3 uAround; uniform vec4 uHold, uHoldSize; uniform vec3 uEnvAt, uBoxA, uBoxB; uniform float uGloss, uRoom; uniform vec4 uOpen, uPlot; uniform sampler2D uSoft;
+uniform vec4 uHold, uHoldSize; uniform vec3 uEnvAt, uBoxA, uBoxB; uniform float uGloss, uRoom; uniform vec4 uOpen, uPlot; uniform sampler2D uSoft;
 uniform vec4 uRun; uniform vec3 uRunAt; float come(float front, vec3 p, float soft) { return smoothstep(0., soft, front - dot(p.xz, uRunAt.xy) - uRunAt.z); }
 uniform float uGarden; float topOf(vec3 p, float m) { return p.x < uPlot.x - m || p.x > uPlot.y + m || p.z < uPlot.z - m || p.z > uPlot.w + m ? -1e5 : p.x < uOpen.x || (p.z - uOpen.y) * uOpen.z > 0. ? uOpen.w : 1e4; }
 float topOf(vec3 p) { return topOf(p, 0.); }
@@ -44,19 +30,18 @@ float along(vec3 p) { return (13.6 + p.z) / 22.6; }                             
 float hash(float n) { return fract(sin(n * 91.345) * 47453.5453); }
 float grain(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
 vec4 lampsAt(vec3 p) {
-  return uLevel * vec4(uLamps.xy, uLamps.z * smoothstep(0., .10, uCeilFront * 1.12 - along(p)), uLamps.w);
+  return vec4(uLamps.xy, uLamps.z * smoothstep(0., .10, uCeilFront * 1.12 - along(p)), uLamps.w);
 }
 vec3 light(vec3 t) { return 12. * t * t * t; }
 vec3 look(vec3 c) {                                                                    // scene light to screen colour
-  c *= uTune.x * uTint.rgb; vec3 t = clamp((log2(max(c, vec3(1e-5))) + 10.) / 16.5, 0., 1.); c = texture(uLook, t * (31. / 32.) + .5 / 32.).rgb;
-  if (uTint.w > .5) { c = pow(max(c, vec3(0.)), vec3(uTune.y)); c = (c - .42) * uTune.z + .42; c = clamp(mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, uTune.w), 0., 1.); } return c;
+  vec3 t = clamp((log2(max(c, vec3(1e-5))) + 10.) / 16.5, 0., 1.); return texture(uLook, t * (31. / 32.) + .5 / 32.).rgb;
 }
 vec3 around(vec3 p, vec3 r, float rough) {                                             // reflection of the hall, corrected for where we stand
-  vec3 a = (uBoxA - p) / r, b = (uBoxB - p) / r, m = max(a, b); float d = min(min(m.x, m.y), m.z); r = normalize(p + r * max(d, .1) - uEnvAt);
+  r += vec3(lessThan(abs(r), vec3(1e-5))) * 2e-5; vec3 a = (uBoxA - p) / r, b = (uBoxB - p) / r, m = max(a, b); float d = min(min(m.x, m.y), m.z); r = normalize(p + r * max(d, .1) - uEnvAt);
   vec2 q = vec2(atan(r.z, r.x) / 6.2831853 + .5, asin(clamp(r.y, -1., 1.)) / 3.14159265 + .5); return light(textureLod(uEnv, q, rough * 6.).rgb);
 }
 vec2 toward(vec3 p, vec3 r) {
-  vec3 a = (uBoxA - p) / r, b = (uBoxB - p) / r, m = max(a, b); float d = min(min(m.x, m.y), m.z); r = normalize(p + r * max(d, .1) - uEnvAt); return vec2(atan(r.z, r.x) / 6.2831853 + .5, asin(clamp(r.y, -1., 1.)) / 3.14159265 + .5);
+  r += vec3(lessThan(abs(r), vec3(1e-5))) * 2e-5; vec3 a = (uBoxA - p) / r, b = (uBoxB - p) / r, m = max(a, b); float d = min(min(m.x, m.y), m.z); r = normalize(p + r * max(d, .1) - uEnvAt); return vec2(atan(r.z, r.x) / 6.2831853 + .5, asin(clamp(r.y, -1., 1.)) / 3.14159265 + .5);
 }
 vec3 mirrored(vec3 p, vec3 r, float rough) {                                           // the same for surfaces that are not polished: four levels of blur, stacked in one picture
   vec2 q = toward(p, r); float k = clamp(rough < .45 ? (rough - .3) / .15 : 1. + (rough - .45) / .25, 0., 3.), i = min(floor(k), 2.), y = clamp(q.y, .008, .992);
@@ -148,14 +133,14 @@ void main() {
 in vec3 vP, vN, vRest; in vec2 vUv, vLm; in float vGrow, vReveal; flat in vec4 vA, vB, vC; flat in vec3 vState; flat in float vSeed; flat in vec2 vSoak;
 uniform sampler2D uLight, uWhich, uLightBare, uExit; uniform float uBare; uniform vec4 uView; uniform vec2 uViewY; uniform float uRaw; uniform vec3 uMirror; uniform sampler2D uMirrorMap; out vec4 o;      // uView, uViewY: where the picture outside the windows stands: distance, left edge, width, which way the windows look (0 along x, 1 along z), and height
 vec3 bumped(vec3 n, float h, float k) {                                                // fine relief of weave and grain, from the brightness of the picture itself (M. Mikkelsen)
-  vec3 dx = dFdx(vP), dy = dFdy(vP), a = cross(dy, n), b = cross(n, dx); float det = dot(dx, a); return normalize(abs(det) * n - k * sign(det) * (dFdx(h) * a + dFdy(h) * b));
+  vec3 dx = dFdx(vP), dy = dFdy(vP), a = cross(dy, n), b = cross(n, dx); float det = dot(dx, a); return normalize((abs(det) + 1e-14) * n - k * sign(det) * (dFdx(h) * a + dFdy(h) * b));
 }
 float points(vec2 q, float pitch, float r, out float lod) {                            // rows of round holes, every second row shifted
   vec2 g = vec2(pitch, pitch * .866); float row = floor(q.y / g.y); q.x += mod(row, 2.) * .5 * g.x; vec2 c = (fract(q / g) - .5) * g; float e = length(fwidth(q)); lod = smoothstep(pitch * .28, pitch * .75, e); return smoothstep(r + e * .6, r - e * .6, length(c)) * min(1., r * r / (r * r + e * e * .35));
 }
 vec3 floorMirror() { vec2 q = gl_FragCoord.xy * uMirror.yz; return min(texture(uMirrorMap, vec2(q.x, (q.y + .25) / 1.25)).rgb, vec3(14.)); }             // softened beforehand, see mirror() in js/rooms.js
 vec3 even(sampler2D map, vec2 at) {                                                    // the light is packed in 8 bits. On a calm wall that leaves faint blotches; neighbours that differ by no more than that are averaged
-  vec3 c = texture(map, at).rgb, s = c; float sum = 1.; for (int i = 0; i < ${KE.small ? 4 : 8}; i++) { float a = float(i) * ${KE.small ? '1.5708' : '.7854'} + .3, r = i % 2 == 0 ? 6.5 : 3.6; vec3 t = texture(map, at + vec2(cos(a), sin(a)) * r / 2048.).rgb, d = abs(t - c); float w = 1. - smoothstep(.010, .022, max(d.x, max(d.y, d.z))); s += t * w; sum += w; }
+  vec3 c = texture(map, at).rgb, s = c; float sum = 1.; for (int i = 0; i < 8; i++) { float a = float(i) * .7854 + .3, r = i % 2 == 0 ? 6.5 : 3.6; vec3 t = texture(map, at + vec2(cos(a), sin(a)) * r / 2048.).rgb, d = abs(t - c); float w = 1. - smoothstep(.010, .022, max(d.x, max(d.y, d.z))); s += t * w; sum += w; }
   return s / sum;
 }
 float slot(vec2 q) { q.y -= clamp(q.y, -.031, .031); return length(q) - .028; }           // one hole of the perforated board
@@ -165,7 +150,7 @@ void main() {
   if (vP.y > topOf(vP, vC.x > .5 && vB.w > 5.5 && uGarden > .003 ? .6 : 0.)) discard;
   vec3 n = normalize(vN), v = normalize(uEye - vP); if (!gl_FrontFacing) n = -n; vec4 L = lampsAt(vRest); vec3 c;
   if (vC.x > .5) {                                                                       // a lamp
-    float k = vC.y < .5 ? L.x : vC.y < 1.5 ? L.y : vC.y < 2.5 ? L.z : L.w; vec3 g = vA.rgb; if (vB.w > 5.5) { g *= uGarden * uAround.z; vec3 w = vP - uEye; w = uEye + w * (uView.w > .5 ? (uView.x - uEye.z) / w.z : (uView.x - uEye.x) / w.x); float a = ((uView.w > .5 ? w.x : w.z) - uView.y) / uView.z; g *= pow(textureGrad(uExit, vec2(1. - abs(mod(a, 2.) - 1.), 1. - (w.y - uViewY.x) / uViewY.y), vec2(dFdx(a), 0.), vec2(0., dFdy(w.y) / uViewY.y)).rgb, vec3(2.2)); k = 1.; }
+    float k = vC.y < .5 ? L.x : vC.y < 1.5 ? L.y : vC.y < 2.5 ? L.z : L.w; vec3 g = vA.rgb; if (vB.w > 5.5) { g *= uGarden; vec3 w = vP - uEye; w = uEye + w * (uView.w > .5 ? (uView.x - uEye.z) / w.z : (uView.x - uEye.x) / w.x); float a = ((uView.w > .5 ? w.x : w.z) - uView.y) / uView.z; g *= pow(textureGrad(uExit, vec2(1. - abs(mod(a, 2.) - 1.), 1. - (w.y - uViewY.x) / uViewY.y), vec2(dFdx(a), 0.), vec2(0., dFdy(w.y) / uViewY.y)).rgb, vec3(2.2)); k = 1.; }
     else if (vB.w > 4.5) g *= pow(texture(uExit, vUv).rgb, vec3(2.2)); else if (vB.w > 2.5) { g = texture(uExit, vUv).rgb; g = g * g * 1.15 + .01; }
     else if (uRun.w > .5) { float f = vC.y < .5 ? uRun.x : uRun.y, d = f - dot(vP.xz, uRunAt.xy) - uRunAt.z, end = uRun.w < 1.5 ? smoothstep(15.2, 16.2, dot(vP.xz, uRunAt.xy) + uRunAt.z) * .8 : 0.; k *= max(end, smoothstep(0., .5, d) * (1. + 1.6 * exp(-d * .9))); }      // the light runs along the line, brightest at its tip
     c = g * k + vec3(.01, .009, .008);
@@ -187,12 +172,11 @@ void main() {
     vec3 E;
     if (vC.z > .5 || vLm.x < 0.) E = (vec3(.16, .13, .11) * (.35 + .65 * max(n.y, 0.)) + .05) * dot(L, uRoom > .5 ? vec4(.5, 0., 0., 0.) : vec4(.5, .3, .3, .2)) * (vC.z > 1.5 ? vC.z * (.35 + .75 * max(dot(m, v), 0.)) : 1.);
     else { vec3 w = texture(uWhich, vLm).rgb; vec4 k = vec4(w, max(0., 1. - w.x - w.y - w.z)); vec3 t = uRoom > .5 ? even(uLight, vLm) : texture(uLight, vLm).rgb; if (uBare > .5) t = mix(texture(uLightBare, vLm).rgb, t, vState.y); E = light(t) * dot(k, L); E = max(E, vec3(.42, .36, .33) * vState.z * dot(L, vec4(.5, .1, .1, .3))); }
-    if (uAround.x > 0.) E += uAround.x * dot(L, uRoom > .5 ? vec4(1., 0., 0., 0.) : vec4(.25)) * vec3(1., .97, .92) * (.6 + .4 * n.y);
     E *= lit * clamp(1. + 1.3 * dot(m - n, vec3(.35, .8, .45)), .6, 1.4); c = albedo * E + shine * L.x;
     if (uRoom > .5) {                                                                      // the rooms of chapter 1: how much a surface mirrors at every angle, and the soft bloom of cloth seen from the side
       float nv = clamp(dot(n, v), 0., 1.), cloth = vC.w * pow(1. - nv, 3.); vec4 r = vB.x * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04); float a = min(r.x * r.x, exp2(-9.28 * nv)) * r.x + r.y, F = .04 * (-1.04 * a + r.z) + 1.04 * a + r.w;
-      c = c * (1. - cloth) + E * cloth + (uMirror.x > .5 && vB.w > 7.5 && vB.w < 8.5 ? floorMirror() * .85 * max(F, 0.) : mirrored(vP, reflect(-v, m), vB.x) * max(F, 0.) * max(vB.y, .8 + .2 * vB.y) * clamp(dot(E, vec3(.5)) + .3 * lit, 0., 1.)) * shade * uGloss * uAround.y;
-    } else if (vB.y > .01) { float nv = max(dot(n, v), 0.), fr = .04 + .96 * pow(1. - nv, 5.) * (1. - vB.x) * (1. - vB.x); float lum = clamp(dot(E, vec3(.33)) * 1.4 + .12, 0., 1.); c += around(vP, reflect(-v, m), vB.x) * fr * vB.y * lum * shade * uGloss * uAround.y; }
+      c = c * (1. - cloth) + E * cloth + (uMirror.x > .5 && vB.w > 7.5 && vB.w < 8.5 ? floorMirror() * .85 * max(F, 0.) : mirrored(vP, reflect(-v, m), vB.x) * max(F, 0.) * max(vB.y, .8 + .2 * vB.y) * clamp(dot(E, vec3(.5)) + .3 * lit, 0., 1.)) * shade * uGloss;
+    } else if (vB.y > .01) { float nv = clamp(dot(n, v), 0., 1.), fr = .04 + .96 * pow(1. - nv, 5.) * (1. - vB.x) * (1. - vB.x); float lum = clamp(dot(E, vec3(.33)) * 1.4 + .12, 0., 1.); c += around(vP, reflect(-v, m), vB.x) * fr * vB.y * lum * shade * uGloss; }
     c += spot(vP, n, v, albedo, vB.x, vB.y * shade);
     if (uWave.x > .002) c += (albedo * 5. + .02) * shade * mix(1., .5, uRoom) * sound(vP, n, vSoak.x, vSoak.y, vSeed, uMouths.x);
     c *= 1. + vState.x * 1.1; c += albedo * vState.x * vec3(.10, .062, .032);
@@ -209,7 +193,7 @@ void main() {
   vec2 at = vec2(abs(n.x) > .5 ? vP.z : vP.x, vP.y); float wiped = smoothstep(.42, .85, cloud(at * vec2(2.1, 1.3) + 7.) * .6 + cloud(at * vec2(9., 3.4) + at.yx * 2.) * .4), rough = .015 + .20 * wiped;
   vec3 r = reflect(-v, n), t = normalize(cross(n, vec3(0., 1., .001))), mirror = mix(around(vP, r, rough), around(vP - n * .012 + t * .010, normalize(r + t * .006), rough + .03), .45);
   float veil = .018 + .030 * wiped, tint = 1. - exp(-.075 * through), a = clamp(two + tint + veil, 0., .92);
-  vec3 c = (mirror * two + vA.rgb * vec3(.55, .82, .74) * uAir * tint * .55 + vec3(.9, .93, .92) * uAir * veil * .55) / a; if (uRun.w > 1.5) c *= .03 + .97 * come(uRun.x + 1.6, vP, 4.2); o = vec4(look(c * uLamps.x * uLevel.x * uFade) + (grain(gl_FragCoord.xy) - .5) / 255., a);
+  vec3 c = (mirror * two + vA.rgb * vec3(.55, .82, .74) * uAir * tint * .55 + vec3(.9, .93, .92) * uAir * veil * .55) / a; if (uRun.w > 1.5) c *= .03 + .97 * come(uRun.x + 1.6, vP, 4.2); o = vec4(look(c * uLamps.x * uFade) + (grain(gl_FragCoord.xy) - .5) / 255., a);
 }`
   KE.clearMaterial = (own) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: PART_VERT, fragmentShader: CLEAR_FRAG, uniforms: Object.assign(shared(), { uAir: { value: .5 } }, own), transparent: true, depthWrite: false, side: THREE.DoubleSide })
   const shared = () => { const u = {}; for (const k in U) u[k] = U[k]; return u }
@@ -230,7 +214,7 @@ in vec3 vP, vN, vE; in vec2 vUv, vLm; flat in float vSeed; uniform sampler2D uSh
 void main() {
   if (vP.y > topOf(vP)) discard; if (uRaw > 1.5) { o = vec4(9. / 255., 0., 0., 1.); return; } vec3 n = normalize(vN), v = normalize(uEye - vP); float ao = texture(uShade, vLm).r; ao *= ao; vec3 albedo, c;
   if (uFrame > .5) albedo = vec3(.022, .019, .018); else albedo = texture(uTiles, vec3(vUv, 4.)).rgb * uCloth * (.96 + .08 * hash(vSeed));
-  float rim = pow(1. - max(dot(n, v), 0.), 3.); c = albedo * vE * ao * 1.35 + (uFrame > .5 ? 0. : .055) * rim * vE * ao; c += uAround.x * dot(uLamps * uLevel, vec4(.25)) * albedo * ao * (.6 + .4 * n.y); c += spot(vP, n, v, albedo, .8, 0.) * ao; if (uWave.x > .002) c += (albedo * 11. + .03) * ao * sound(vP, normalize(n + vec3(0., 1.2, 0.)), .45, 0., 0., uMouths.y);
+  float rim = pow(1. - clamp(dot(n, v), 0., 1.), 3.); c = albedo * vE * ao * 1.35 + (uFrame > .5 ? 0. : .055) * rim * vE * ao; c += spot(vP, n, v, albedo, .8, 0.) * ao; if (uWave.x > .002) c += (albedo * 11. + .03) * ao * sound(vP, normalize(n + vec3(0., 1.2, 0.)), .45, 0., 0., uMouths.y);
   c *= focusOf(vP) * uFade; o = vec4(look(c) + (grain(gl_FragCoord.xy) - .5) / 255., 1.);
 }`
   KE.seatMaterial = (own) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SEAT_VERT, fragmentShader: SEAT_FRAG, uniforms: Object.assign(shared(), own) })

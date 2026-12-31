@@ -4,16 +4,28 @@
   // the page looks at the device; the background thread gets the answers from the page
   const host = self.KE_HOST || (() => {
     const touch = matchMedia('(pointer: coarse)').matches
-    return { touch, small: matchMedia('(max-width: 760px)').matches || (touch && Math.min(screen.width, screen.height) < 760), reduced: matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still/.test(location.search), base: '', steady: /[?&]direct/.test(location.search) }
+    const phone = touch && Math.min(screen.width, screen.height) < 760
+    return { touch, phone, memory: navigator.deviceMemory, small: matchMedia('(max-width: 760px)').matches || phone, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still/.test(location.search), base: '', steady: /[?&]direct/.test(location.search) }
   })()
-  const { small, touch } = host
+  const { small, phone, touch } = host
   const KE = self.KE = {
     host, base: host.base,
     small, touch,
+    phone,                                       // a small touch screen: only there the light on the walls comes in smaller pictures. A narrow window on a laptop gets everything
     reduced: host.reduced,
-    // sharpness: measured at the start. After that it only goes down, in small steps, if a device cannot keep up (watch() in js/stage.js)
-    pixelRatio: () => Math.min(host.dpr || self.devicePixelRatio || 1, small ? 2 : 1.75),
-    textureSize: small ? 512 : 1024,
+    dpr: () => host.dpr || self.devicePixelRatio || 1,
+    /** Sharpness: how many points a 3D picture has for one CSS pixel. It is what the screen can show, up to 2, and never less, also on a slow device. area: at most so many points, here a whole 4K screen.
+        smooth: does this graphics chip smooth the edges by itself? If not, or if there is time to spare (rich), the picture is drawn larger than it is shown, which does the same */
+    sharp: (w, h, { area = 8.9e6, smooth = true, rich = false } = {}) => { const most = Math.sqrt(area / (w * h)), own = Math.min(KE.dpr(), 2, most); return smooth && !rich ? own : Math.max(own, Math.min(most, smooth ? 1.5 : Math.min(2, own * 1.5))) },
+    /** the exact size of a box, so that one point of the picture is one point of the screen, also at 125 or 150 percent, where a box can end between two CSS pixels */
+    box: (el) => { const a = [el.clientWidth, el.clientHeight], b = el.points && el.points.map(v => v / devicePixelRatio); return b && Math.abs(a[0] - b[0]) < 1.5 && Math.abs(a[1] - b[1]) < 1.5 ? b : a },
+    /** f runs when the size of a box changes, and also when the window moves to a screen with another sharpness */
+    onBox: (el, f) => {
+      const o = new ResizeObserver((E) => { const b = E[E.length - 1].devicePixelContentBoxSize; el.points = b && b[0] ? [b[0].inlineSize, b[0].blockSize] : null; f() })
+      try { o.observe(el, { box: 'device-pixel-content-box' }) } catch (e) { o.observe(el) }                                       // Safari does not know the exact size
+      const other = () => matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { other(); f() }, { once: true }); other()
+    },
+    textureSize: phone && host.memory < 3 ? 512 : 1024,
     woods: [[.433, .184, .063], [.398, .173, .061], [.086, .035, .017]],   // mean colour of the first three wood pictures
     colors: { bg: '#20272D', accent: '#527D85', light: '#B5C5C2', text: '#F4F3EF' },
     clamp: (v, a = 0, b = 1) => v < a ? a : v > b ? b : v,

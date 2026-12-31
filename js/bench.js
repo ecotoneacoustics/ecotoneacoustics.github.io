@@ -30,7 +30,7 @@
         })
         if (w) {
           const waits = {}; w.onmessage = ({ data: m }) => {
-            if (m.k === 'loaded') waits[m.name][0](m.head); else if (m.k === 'failed') waits[m.name][1](new Error(m.text)); else if (m.k === 'drawn') places[m.id].show(m.im, m.spots)
+            if (m.k === 'loaded') waits[m.name][0](m.head); else if (m.k === 'failed') waits[m.name][1](new Error(m.text)); else if (m.k === 'drawn') places[m.id].show(m.im, m.spots); else if (m.k === 'again') for (const p of places) { p.busy = false; p.last = '' }
           }
           return { load: (name) => new Promise((ok, no) => { waits[name] = [ok, no]; w.postMessage({ k: 'load', name }) }), draw: (id, o) => w.postMessage({ k: 'draw', id, o }) }
         }
@@ -46,7 +46,7 @@
       const d = box.dataset; Object.assign(this, { box, name: d.model, id: places.length, head: null, near: false, seen: false, busy: false, last: '', p: 1, goal: 0, hand: null, turn: 0, tilt: 0, wantTurn: 0, wantTilt: 0, focus: null, dim: 0, face: d.face || null, was: null, change: 1, first: true, way: d.way || 'scroll', span: (d.span || '').split(' ').filter(Boolean).map(Number), stops: d.stops ? d.stops.split(' ').map(Number) : null })
       this.canvas = box.querySelector('canvas'); this.x = this.canvas.getContext('2d'); this.dots = box.querySelector('.bench-dots'); this.slider = box.querySelector('input[type=range]'); this.track = this.way === 'track' ? box.closest('[data-track]') : null
       this.lists = $$(`.bench-parts[data-for="${box.id}"]`); this.faces = $$(`.bench-faces[data-for="${box.id}"]`)
-      places.push(this); new ResizeObserver(() => { this.last = '' }).observe(box); this.hands()
+      places.push(this); KE.onBox(box, () => { this.last = '' }); this.hands()
     }
     async open () {
       if (this.asked || !canDraw) return; this.asked = true
@@ -89,14 +89,14 @@
       if (KE.reduced) this.p = this.hand !== null ? this.hand : 1; else this.p += (this.goal - this.p) * k(this.hand !== null ? 5 : 9); if (Math.abs(this.goal - this.p) < 4e-4) this.p = this.goal
       this.turn += (this.wantTurn - this.turn) * k(9); this.tilt += (this.wantTilt - this.tilt) * k(9); this.dim += ((this.focus ? 1 : 0) - this.dim) * k(11); if (this.focus) this.kept = this.focus; if (this.dim < .004) this.dim = 0; if (this.change < 1) this.change = Math.min(1, this.change + dt / .75)
       if (this.busy || this.box.clientWidth < 2) return
-      const w = this.box.clientWidth, h = this.box.clientHeight, dpr = Math.min(devicePixelRatio || 1, KE.small ? 2 : 1.75), s = Math.min(dpr, Math.sqrt(2.3e6 / (w * h))), sway = number(d.sway, 7) * (smooth(this.p) - .5)
+      const [w, h] = KE.box(this.box), full = KE.sharp(w, h, { area: 5.2e6 }), moves = this.p !== this.goal || this.hand !== null || (this.dim > 0 && this.dim < 1) || this.change < 1 || Math.abs(this.wantTurn - this.turn) + Math.abs(this.wantTilt - this.tilt) > .02, s = this.slow && moves ? Math.min(full, 1.5) : full, sway = number(d.sway, 7) * (smooth(this.p) - .5)
       const o = { name: this.name, w: Math.round(w * s), h: Math.round(h * s), p: +this.p.toFixed(4), yaw: +(number(d.yaw, H.yaw) + this.turn + sway).toFixed(2), pitch: +(number(d.pitch, H.pitch) + this.tilt).toFixed(2), zoom: number(d.zoom, H.zoom || .92), shift: d.shift ? d.shift.split(' ').map(Number) : undefined, focus: this.dim ? this.kept : null, dim: +this.dim.toFixed(3), group: this.face, last: this.was, change: +this.change.toFixed(3), page: this.page, dark: d.dark ? +d.dark : undefined, fit: single() }
-      const key = JSON.stringify(o); if (key === this.last) return; this.last = key; this.busy = true; engineNow.draw(this.id, o)
+      const key = JSON.stringify(o); if (key === this.last) return; this.last = key; this.busy = true; this.sent = performance.now(); engineNow.draw(this.id, o)
     }
     get page () { if (!this._page) { const c = getComputedStyle(this.box.closest('[data-tone]') || document.body).backgroundColor.match(/[\d.]+/g).map(Number); this._page = c.slice(0, 3).map(v => v / 255) } return this._page }
     show (im, spots) {
       const o = JSON.parse(this.last || '{}'), w = o.w || im.width, h = o.h || im.height; if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h } else this.x.clearRect(0, 0, w, h)
-      this.x.drawImage(im, 0, 0, w, h, 0, 0, w, h); if (im.close) im.close(); this.busy = false; this.box.classList.add('drawn')
+      this.x.drawImage(im, 0, 0, w, h, 0, 0, w, h); if (im.close) im.close(); this.busy = false; this.box.classList.add('drawn'); { const L = this.took = this.took || []; L.push(performance.now() - this.sent); if (L.length > 24) { this.slow = L.sort((a, b) => a - b)[12] > 34; this.took = null } }       // a slow chip: on a very dense screen fewer points while it moves, all of them at rest
       if (this.slider && this.slider !== document.activeElement) this.slider.value = Math.round(this.p * 100); this.box.classList.toggle('apart', this.p > .42)
       if (this.dots && spots.length) { const at = {}; for (const q of spots) at[q.i] = { x: q.x * this.box.clientWidth, y: q.y * this.box.clientHeight }; apart(this.marks.map(i => at[i]).filter(Boolean)); this.marks.forEach((i, n) => { const e = this.dots.children[n], q = at[i], lit = !this.focus || this.focus.includes(i); if (!q) { e.style.visibility = 'hidden'; return } e.style.visibility = ''; e.style.opacity = lit ? '' : '.18'; e.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)` }) }
       if (this.onshow) this.onshow(this)
@@ -104,7 +104,6 @@
   }
   let engineNow = null; const single = () => places.filter(p => p.seen && p.head).length < 2
 
-  addEventListener('khushnuma:look', () => { for (const p of places) { p._page = null; p.last = '' } })                                  // the ground of the page has another colour: the models stand on it
   KE.bench = function () {
     $$('.bench').forEach(b => { b.place = new Place(b) }); if (!places.length || !canDraw) { $$('.bench').forEach(b => b.classList.add('plain')); return }
     const of = (e) => e.target.place, near = new IntersectionObserver((L) => { for (const e of L) if (e.isIntersecting) { near.unobserve(e.target); of(e).open() } }, { rootMargin: '90% 0px 90% 0px' }), seen = new IntersectionObserver((L) => { for (const e of L) { const p = of(e); p.seen = e.isIntersecting; if (!p.seen) { p.hand = null } } }, { rootMargin: '4% 0px 4% 0px' })
