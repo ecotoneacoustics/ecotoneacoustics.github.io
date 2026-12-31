@@ -8,7 +8,7 @@
      lit0..2      light on the three parts                roof1..3, up0..3   the ceilings, and how far they hover above the rooms */
 (function () {
   'use strict'
-  const { lerp, smooth } = ECO, R2 = Math.SQRT1_2, G = ECO.glsl, U = ECO.uniforms
+  const { lerp, smooth } = KE, R2 = Math.SQRT1_2, G = KE.glsl, U = KE.uniforms
   /* the pieces. box: the room, with its floor. group: which of the three parts it belongs to. s: scale, yaw: quarter turns. wide and tall: where it stands (x, z of its middle) on wide and on upright screens, seen from the camera: to the right, and to the front */
   const PIECES = [
     { id: 'hall', group: 0, box: [[-2.5, 0, -18.6], [28.5, 11.65, 9]], s: 1, yaw: 0, wide: [5.8, -12.6], tall: [2.6, -16], tone: [.34, .37, .38], wall: .42, back: 7.62, gap: [.12, .12] },
@@ -130,5 +130,5 @@ void main () { if (vP.y > uLow) discard; vec3 n = normalize(vN); float l = n.y >
       this.stand(null, c); for (const p of this.pieces) for (const x of [0, 1]) for (const z of [0, 1]) for (const y of [0, 1]) { const q = [p.box[x][0], p.box[0][1] + (y ? p.high * (p.i ? 1 : .8) : -1 / p.s), p.box[z][2]]; this.out(p, q); v.set(...q).project(c); out[p.group].push(Math.round((v.x + 1) / 2 * S.w), Math.round((1 - v.y) / 2 * S.h)) }
     }
   }
-  ECO.Model = Model; ECO.MODEL_PIECES = PIECES
+  KE.Model = Model; KE.MODEL_PIECES = PIECES
 })()

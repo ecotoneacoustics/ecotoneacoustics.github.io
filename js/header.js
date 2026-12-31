@@ -4,7 +4,7 @@
   'use strict'
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], html = document.documentElement
   const top = $('.top'), burger = $('.burger'), menuBox = $('#menu'), filmOn = () => html.classList.contains('film')
-  const H = ECO.header = { top, lenis: null }
+  const H = KE.header = { top, lenis: null }
 
   // ---- menu for small screens
   H.menu = function (open) {

@@ -10,7 +10,7 @@
    Without WebGL 2 the picture in the place stays: assets/images/bench/NAME.webp */
 (function () {
   'use strict'
-  const $$ = (s, b = document) => [...b.querySelectorAll(s)], { clamp } = ECO, html = document.documentElement, base = html.dataset.root || '', version = html.dataset.version
+  const $$ = (s, b = document) => [...b.querySelectorAll(s)], { clamp } = KE, html = document.documentElement, base = html.dataset.root || '', version = html.dataset.version
   const smooth = (t) => t * t * (3 - 2 * t), number = (v, d) => v === undefined || v === '' ? d : +v
   const places = [], loads = {}; let engine = null
   /** numbers that would lie on top of each other move aside, along the line between them */
@@ -86,10 +86,10 @@
     step (dt) {
       if (!this.head || !this.seen) return
       const H = this.head, d = this.box.dataset, k = (v) => 1 - Math.exp(-dt * v); this.goal = this.hand !== null ? this.hand : this.way === 'none' ? number(d.p, 0) : this.scrolled()
-      if (ECO.reduced) this.p = this.hand !== null ? this.hand : 1; else this.p += (this.goal - this.p) * k(this.hand !== null ? 5 : 9); if (Math.abs(this.goal - this.p) < 4e-4) this.p = this.goal
+      if (KE.reduced) this.p = this.hand !== null ? this.hand : 1; else this.p += (this.goal - this.p) * k(this.hand !== null ? 5 : 9); if (Math.abs(this.goal - this.p) < 4e-4) this.p = this.goal
       this.turn += (this.wantTurn - this.turn) * k(9); this.tilt += (this.wantTilt - this.tilt) * k(9); this.dim += ((this.focus ? 1 : 0) - this.dim) * k(11); if (this.focus) this.kept = this.focus; if (this.dim < .004) this.dim = 0; if (this.change < 1) this.change = Math.min(1, this.change + dt / .75)
       if (this.busy || this.box.clientWidth < 2) return
-      const w = this.box.clientWidth, h = this.box.clientHeight, dpr = Math.min(devicePixelRatio || 1, ECO.small ? 2 : 1.75), s = Math.min(dpr, Math.sqrt(2.3e6 / (w * h))), sway = number(d.sway, 7) * (smooth(this.p) - .5)
+      const w = this.box.clientWidth, h = this.box.clientHeight, dpr = Math.min(devicePixelRatio || 1, KE.small ? 2 : 1.75), s = Math.min(dpr, Math.sqrt(2.3e6 / (w * h))), sway = number(d.sway, 7) * (smooth(this.p) - .5)
       const o = { name: this.name, w: Math.round(w * s), h: Math.round(h * s), p: +this.p.toFixed(4), yaw: +(number(d.yaw, H.yaw) + this.turn + sway).toFixed(2), pitch: +(number(d.pitch, H.pitch) + this.tilt).toFixed(2), zoom: number(d.zoom, H.zoom || .92), shift: d.shift ? d.shift.split(' ').map(Number) : undefined, focus: this.dim ? this.kept : null, dim: +this.dim.toFixed(3), group: this.face, last: this.was, change: +this.change.toFixed(3), page: this.page, dark: d.dark ? +d.dark : undefined, fit: single() }
       const key = JSON.stringify(o); if (key === this.last) return; this.last = key; this.busy = true; engineNow.draw(this.id, o)
     }
@@ -104,11 +104,12 @@
   }
   let engineNow = null; const single = () => places.filter(p => p.seen && p.head).length < 2
 
-  ECO.bench = function () {
+  addEventListener('khushnuma:look', () => { for (const p of places) { p._page = null; p.last = '' } })                                  // the ground of the page has another colour: the models stand on it
+  KE.bench = function () {
     $$('.bench').forEach(b => { b.place = new Place(b) }); if (!places.length || !canDraw) { $$('.bench').forEach(b => b.classList.add('plain')); return }
     const of = (e) => e.target.place, near = new IntersectionObserver((L) => { for (const e of L) if (e.isIntersecting) { near.unobserve(e.target); of(e).open() } }, { rootMargin: '90% 0px 90% 0px' }), seen = new IntersectionObserver((L) => { for (const e of L) { const p = of(e); p.seen = e.isIntersecting; if (!p.seen) { p.hand = null } } }, { rootMargin: '4% 0px 4% 0px' })
     const go = () => { places.forEach(p => { near.observe(p.box); seen.observe(p.box) }); start().then(e => { engineNow = e }, () => $$('.bench').forEach(b => b.classList.add('plain'))) }
     window.requestIdleCallback ? requestIdleCallback(go, { timeout: 900 }) : setTimeout(go, 200)
-    let phone = 0; gsap.ticker.add((t, ms) => { if (!engineNow || document.hidden) return; const dt = Math.min(.06, ms / 1000); phone += dt; if (ECO.touch && phone < .0155) return; for (const p of places) p.step(ECO.touch ? phone : dt); phone = 0 })
+    let phone = 0; gsap.ticker.add((t, ms) => { if (!engineNow || document.hidden) return; const dt = Math.min(.06, ms / 1000); phone += dt; if (KE.touch && phone < .0155) return; for (const p of places) p.step(KE.touch ? phone : dt); phone = 0 })
   }
 })()

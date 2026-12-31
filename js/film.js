@@ -1,11 +1,11 @@
 /* The film, in three reels that follow each other without a gap: 1 the auditorium and the home theatre, 2 the office, 3 the classroom (js/reels/). A reel is one GSAP timeline, moved by the scroll bar.
    One second on a timeline is one step of scrolling. A reel changes its own set of numbers (lamps, building progress, sound) and its texts;
-   the camera reads the same clock. The numbers of the reel on screen are copied into ECO.state, from which the picture is drawn.
+   the camera reads the same clock. The numbers of the reel on screen are copied into KE.state, from which the picture is drawn.
    Between two reels the camera stands before the model of all rooms (js/zoom.js), so the last picture of one is the first of the next. */
 (function () {
   'use strict'
   /** every number the picture knows, as it is in the empty space */
-  ECO.numbers = (more) => Object.assign({
+  KE.numbers = (more) => Object.assign({
     t: 0, reel: 1, floor: 0, stage: 0, walls: 0, panels: 0, tiers: 0, seats: 0, shellCeiling: 0, fins: 0, doors: 0, open: 0, finLight: 0,
     house: 0, wallLamps: 0, ceilLamps: 0, stageLamps: 0, ceilFront: 0,
     draw: 0, lines: .0,
@@ -25,44 +25,44 @@
     roof1: 1, roof2: 1, roof3: 1, up0: 0, up1: 0, up2: 0, up3: 0,                            // the ceilings of home theatre, office and classroom, and how far the ceilings hover above their rooms
     planGrid: 0, planWalls: 0, planCeiling: 0, planSeats: 0, planFine: 0, planLight: 0      // the blueprint of the opening, moved by its own timeline below
   }, more)
-  ECO.state = ECO.numbers()
-  ECO.reels = []
+  KE.state = KE.numbers()
+  KE.reels = []
   /** a reel: id = the part of the page it belongs to, from and to = its clock, gates = [film time, what has to be loaded before the film goes on]. Reels are counted from 1 */
-  ECO.reel = (id, from, to, gates, numbers, build) => { const i = ECO.reels.length + 1, r = { id, i, from, to, gates, s: ECO.numbers({ ...numbers, t: from, reel: i }), build }; ECO.reels.push(r); return r }
+  KE.reel = (id, from, to, gates, numbers, build) => { const i = KE.reels.length + 1, r = { id, i, from, to, gates, s: KE.numbers({ ...numbers, t: from, reel: i }), build }; KE.reels.push(r); return r }
   /** places the menu and the page can jump to: which reel, and where on its clock (A, O, C: from walk time, js/stories.js) */
-  const A = (t) => ECO.film(t, 1), O = (t) => ECO.film(t, 2), C = (t) => ECO.film(t, 3)
-  ECO.marks = {
+  const A = (t) => KE.film(t, 1), O = (t) => KE.film(t, 2), C = (t) => KE.film(t, 3)
+  KE.marks = {
     home: [1, 0],
-    auditorium: [1, .8], hall: [1, 8.0], speakers: [1, ECO.beat('hall-speakers') + .6], 'hall-ceiling': [1, ECO.beat('hall-ceiling') + .8], 'hall-walls': [1, ECO.beat('hall-walls') + .6], 'hall-seats': [1, ECO.beat('hall-seats') + .8], untreated: [1, A(10.55)], compare: [1, A(11.75)], passage: [1, A(17.0)], 'home-theatre': [1, A(19.8)], 'theatre-parts': [1, A(20.25) + .6],
-    office: [2, .1], 'office-ceiling': [2, 1.95], 'office-parts': [2, ECO.beat('office-glass') + .5], partition: [2, O(4.5)],
-    classroom: [3, .1], 'class-ceiling': [3, 1.95], 'class-parts': [3, ECO.beat('class-walls') + .5], 'last-row': [3, C(3.8)]
+    auditorium: [1, .8], hall: [1, 8.0], speakers: [1, KE.beat('hall-speakers') + .6], 'hall-ceiling': [1, KE.beat('hall-ceiling') + .8], 'hall-walls': [1, KE.beat('hall-walls') + .6], 'hall-seats': [1, KE.beat('hall-seats') + .8], untreated: [1, A(10.55)], compare: [1, A(11.75)], passage: [1, A(17.0)], 'home-theatre': [1, A(19.8)], 'theatre-parts': [1, A(20.25) + .6],
+    office: [2, .1], 'office-ceiling': [2, 1.95], 'office-parts': [2, KE.beat('office-glass') + .5], partition: [2, O(4.5)],
+    classroom: [3, .1], 'class-ceiling': [3, 1.95], 'class-parts': [3, KE.beat('class-walls') + .5], 'last-row': [3, C(3.8)]
   }
   // the names these places had in earlier versions, for links from elsewhere
-  Object.entries({ beyond: 'hall', echo: 'untreated', calm: 'compare', acoustics: 'hall', paneling: 'hall-walls', wood: 'hall-walls', ceiling: 'hall-ceiling' }).forEach(([was, is]) => { ECO.marks[was] = ECO.marks[is] })
+  Object.entries({ beyond: 'hall', echo: 'untreated', calm: 'compare', acoustics: 'hall', paneling: 'hall-walls', wood: 'hall-walls', ceiling: 'hall-ceiling' }).forEach(([was, is]) => { KE.marks[was] = KE.marks[is] })
   /** the chapters for the list at the lower right: where each one begins */
-  ECO.chapters = [
-    [1, .75, 'auditorium'], [1, 7.6, 'hall'], [1, A(8.6) + .02, 'speakers'], [1, ECO.beat('hall-ceiling'), 'hall-ceiling'], [1, ECO.beat('hall-walls'), 'hall-walls'], [1, ECO.beat('hall-seats'), 'hall-seats'], [1, A(8.9), 'untreated'], [1, A(10.9), 'compare'], [1, A(14.6), 'passage'], [1, A(19.2), 'home-theatre'], [1, A(20.25) + .02, 'theatre-parts'],
-    [2, 0, 'office'], [2, 1.05, 'office-ceiling'], [2, ECO.beat('office-glass'), 'office-parts'], [2, O(2.8), 'partition'],
-    [3, 0, 'classroom'], [3, 1.0, 'class-ceiling'], [3, ECO.beat('class-walls'), 'class-parts'], [3, C(2.8), 'last-row']
+  KE.chapters = [
+    [1, .75, 'auditorium'], [1, 7.6, 'hall'], [1, A(8.6) + .02, 'speakers'], [1, KE.beat('hall-ceiling'), 'hall-ceiling'], [1, KE.beat('hall-walls'), 'hall-walls'], [1, KE.beat('hall-seats'), 'hall-seats'], [1, A(8.9), 'untreated'], [1, A(10.9), 'compare'], [1, A(14.6), 'passage'], [1, A(19.2), 'home-theatre'], [1, A(20.25) + .02, 'theatre-parts'],
+    [2, 0, 'office'], [2, 1.05, 'office-ceiling'], [2, KE.beat('office-glass'), 'office-parts'], [2, O(2.8), 'partition'],
+    [3, 0, 'classroom'], [3, 1.0, 'class-ceiling'], [3, KE.beat('class-walls'), 'class-parts'], [3, C(2.8), 'last-row']
   ]
   /** the blueprint draws itself: reference lines, outline of the hall, ceiling, seats and stage, fine lines, then the light starts to move */
-  ECO.drawBlueprint = function (speed = 1) {
-    if (ECO.blueprintTimeline) ECO.blueprintTimeline.kill()
-    const S = ECO.reels[0].s
-    return ECO.blueprintTimeline = gsap.timeline({ defaults: { ease: 'sine.inOut' } })
+  KE.drawBlueprint = function (speed = 1) {
+    if (KE.blueprintTimeline) KE.blueprintTimeline.kill()
+    const S = KE.reels[0].s
+    return KE.blueprintTimeline = gsap.timeline({ defaults: { ease: 'sine.inOut' } })
       .set(S, { planGrid: 0, planWalls: 0, planCeiling: 0, planSeats: 0, planFine: 0, planLight: 0 })
       .to(S, { planGrid: 1, duration: 2.2 }, 0).to(S, { planWalls: 1, duration: 2.4 }, .9).to(S, { planCeiling: 1, duration: 2.8 }, 1.9)
       .to(S, { planSeats: 1, duration: 3.2 }, 2.9).to(S, { planFine: 1, duration: 3 }, 4.3).to(S, { planLight: 1, duration: 1.8 }, 5.6).timeScale(speed)
   }
   /** builds the timeline of one reel, if that has not happened yet. film.time(t) is the clock of the reel. Office and classroom begin with the way into the room, before 0 on their clock.
       GSAP knows no times below 0, so there everything is moved along by `early` */
-  ECO.buildReel = function (r) {
+  KE.buildReel = function (r) {
     if (!r.film) {
       const line = gsap.timeline({ paused: true, defaults: { ease: 'none' } }), S = r.s, early = Math.max(0, -r.from), tl = { to (x, v, at) { line.to(x, v, at + early); return tl }, set (x, v, at) { line.set(x, v, at + early); return tl }, fromTo (x, a, b, at) { line.fromTo(x, a, b, at + early); return tl } }
       r.film = { time: (t) => line.time(t + early) }
       tl.to(S, { t: r.to, duration: r.to - r.from }, r.from)
       r.build({ tl, S, E: 'power2.inOut', to: (v, at, d, ease = 'none', o = S) => tl.to(o, { duration: d, ease, ...v }, at), set: (v, at, o = S) => tl.set(o, v, at) })
-      if (ECO.filmTexts) ECO.filmTexts[r.id](tl)
+      if (KE.filmTexts) KE.filmTexts[r.id](tl)
       r.film.time(r.from)
     }
     return r

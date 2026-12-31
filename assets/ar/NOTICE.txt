@@ -1,0 +1,16 @@
+The camera mode of the VR page recognises walls, ceilings and floors with work of others:
+
+room.bin, room.json
+  The weights of DeepLab v3+ on MobileNet v2, trained on ADE20K (model "mobilenetv2_ade20k_train"), from the TensorFlow Model Garden,
+  https://github.com/tensorflow/models/tree/master/research/deeplab
+  Copyright The TensorFlow Authors. Licensed under the Apache License, Version 2.0.
+  Changed for this website: taken out of the original file, stored with 8 bits per weight, and the 150 classes joined into wall, ceiling and floor.
+  Training data: ADE20K, MIT Computer Vision Lab, https://groups.csail.mit.edu/vision/datasets/ADE20K/
+
+worker.js, tfjs-backend-wasm.wasm, tfjs-backend-wasm-simd.wasm
+  TensorFlow.js, https://github.com/tensorflow/tfjs
+  Copyright Google LLC. Licensed under the Apache License, Version 2.0. worker.js also holds the few lines of our own that run the network.
+
+The Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.

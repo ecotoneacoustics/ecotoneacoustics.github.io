@@ -1,8 +1,8 @@
 /* VR page, part 2: one room at a time, in which the materials can be changed and compared. The rooms are the ones of the landing page, with the same baked light
-   (js/hall.js, js/rooms.js); the other ceilings come from blender/web/rooms/extras.py. This file draws and moves, js/vr-panel.js holds the buttons. */
+   (js/hall.js, js/rooms.js); the other ceilings come from blender/web/rooms/extras.py. This file draws and moves, js/vr-panel.js holds the buttons, js/scene.js the scene settings. */
 (function () {
   'use strict'
-  const { clamp, lerp, smooth, smoother } = ECO, U = ECO.uniforms, F = ECO.finish, K = 1024, V3 = (a) => new THREE.Vector3(...a), D = Math.PI / 180
+  const { clamp, lerp, smooth, smoother } = KE, U = KE.uniforms, F = KE.finish, K = 1024, V3 = (a) => new THREE.Vector3(...a), D = Math.PI / 180
   const theatre = (x, y, z) => [44.66 + x, z - .3, -11.48 - y], office = (x, y, z) => [53.38 + y, z - .3, x - 28.08], classroom = (x, y, z) => [75.375 - x, z - .3, y - 19.3]
   const FELTS = { Felt_Sage: 'Top_A', Felt_Grey: 'Top_B', Felt_Pale: 'Top_C', Felt_Cream: 'Top_A', Felt_Mist: 'Top_B', Felt_Ochre: 'Top_C', Wood_Wool: 'Top_D', Walnut_Room: 'Top_Timber' }
   /* surfaces: what of the room belongs to a choice, with the shade each of them takes. from: the products one can choose, in this order. ceiling: which pieces hang there for a product
@@ -57,37 +57,37 @@
     constructor (canvas) {
       const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false }); r.debug.checkShaderErrors = /[?&]debug/.test(self.location.search); r.setClearColor(new THREE.Color().setRGB(11 / 255, 13 / 255, 16 / 255, THREE.LinearSRGBColorSpace), 1); r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.autoClear = false
       this.canvas = canvas; this.camera = new THREE.PerspectiveCamera(58, 1, .05, 140); this.camera.rotation.order = 'YXZ'; this.rooms = {}; this.eye = new THREE.Vector3(); this.yaw = this.pitch = 0; this.spin = [0, 0]; this.fov = this.fovTo = 58; this.split = 1; this.compare = false; this.need = true; this.listen = {}; this.moves = []; this.most = 9
-      this.pattern = new THREE.DataArrayTexture(new Uint8Array(F.N * F.N * 4 * LAYERS), F.N, F.N, LAYERS); Object.assign(this.pattern, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: Math.min(ECO.small ? 4 : 12, r.capabilities.getMaxAnisotropy()) }); this.pattern.needsUpdate = true; this.woven = Array.from({ length: LAYERS }, () => ({ key: '', used: 0 }))
+      this.pattern = new THREE.DataArrayTexture(new Uint8Array(F.N * F.N * 4 * LAYERS), F.N, F.N, LAYERS); Object.assign(this.pattern, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: Math.min(KE.small ? 4 : 12, r.capabilities.getMaxAnisotropy()) }); this.pattern.needsUpdate = true; this.woven = Array.from({ length: LAYERS }, () => ({ key: '', used: 0 }))
       this.hot = new THREE.Vector2(-9, 0); this.clock = 0
-      const [vertex, fragment] = F.shaders(); ECO.partMaterial = (own) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertex, fragmentShader: fragment, uniforms: Object.assign(ECO.glsl.shared(), own) })
+      const [vertex, fragment] = F.shaders(); KE.partMaterial = (own) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertex, fragmentShader: fragment, uniforms: Object.assign(KE.glsl.shared(), own) })
       canvas.addEventListener('webglcontextrestored', () => { this.need = true })
     }
     on (name, f) { (this.listen[name] = this.listen[name] || []).push(f) }
     tell (name, ...a) { for (const f of this.listen[name] || []) f(...a) }
-    size (w, h) { this.w = w; this.h = h; const p = this.ratio = Math.min(this.most, ECO.pixelRatio(), Math.max(.8, Math.sqrt(5e6 / (w * h)))); this.renderer.setPixelRatio(p); this.renderer.setSize(w, h, false); this.need = true }
+    size (w, h) { this.w = w; this.h = h; const p = this.ratio = Math.min(this.most, KE.pixelRatio(), Math.max(.8, Math.sqrt(5e6 / (w * h)))); this.renderer.setPixelRatio(p); this.renderer.setSize(w, h, false); this.need = true }
     async shared () {
       if (this.ready) return this.ready
       return (this.ready = (async () => {
-        const A = ECO.assets, n = ECO.textureSize, T = ['oak', 'oak_boards', 'walnut', 'carpet', 'fabric', 'woodwool', 'mineral', 'fibres'], pics = await Promise.all(T.map(t => A.bitmap(`assets/textures/${t}-${n}.webp`, (n > 600 ? 100 : 40) * K)))
+        const A = KE.assets, n = KE.textureSize, T = ['oak', 'oak_boards', 'walnut', 'carpet', 'fabric', 'woodwool', 'mineral', 'fibres'], pics = await Promise.all(T.map(t => A.bitmap(`assets/textures/${t}-${n}.webp`, (n > 600 ? 100 : 40) * K)))
         const L = new Uint8Array(n * n * 4 * T.length); for (let i = 0; i < T.length; i++) { L.set(pixels(pics[i], n, n), i * n * n * 4); await A.breathe() }
-        const t = new THREE.DataArrayTexture(L, n, n, T.length); Object.assign(t, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: Math.min(ECO.small ? 4 : 8, this.renderer.capabilities.getMaxAnisotropy()) }); t.needsUpdate = true; U.uTiles.value = t
+        const t = new THREE.DataArrayTexture(L, n, n, T.length); Object.assign(t, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: Math.min(KE.small ? 4 : 8, this.renderer.capabilities.getMaxAnisotropy()) }); t.needsUpdate = true; U.uTiles.value = t
       })())
     }
     /** loads a room, once */
     async load (name) {
       if (this.rooms[name]) return this.rooms[name]
-      const spec = ROOMS[name], A = ECO.assets, lite = ECO.small ? '-small' : '', white = new THREE.DataTexture(new Uint8Array([255, 0, 0, 255]), 1, 1, THREE.RGBAFormat); white.needsUpdate = true
+      const spec = ROOMS[name], A = KE.assets, lite = KE.small ? '-small' : '', white = new THREE.DataTexture(new Uint8Array([255, 0, 0, 255]), 1, 1, THREE.RGBAFormat); white.needsUpdate = true
       const own = { uSurf: { value: null }, uSurfB: { value: null }, uWipe: { value: new THREE.Vector4() }, uPattern: { value: this.pattern }, uStill: { value: V3(spec.still) }, uHot: { value: this.hot }, uAlong: { value: spec.along } }, room = { name, spec, own, scene: new THREE.Scene() }
       const shared = this.shared()
       if (spec.hall) {
-        const hall = room.hall = new ECO.Hall(undefined, undefined, own), seats = room.seats = new ECO.Seats(), atl = ['floor', 'stage', 'wall', 'ceiling', 'audio']
+        const hall = room.hall = new KE.Hall(undefined, undefined, own), seats = room.seats = new KE.Seats(), atl = ['floor', 'stage', 'wall', 'ceiling', 'audio']
         const [, , data, look, exit, env, high, low, ...rest] = await Promise.all([hall.load(), seats.load(), A.json('assets/scene.json', 76 * K), A.bitmap('assets/textures/look.png', 3 * K), A.bitmap('assets/textures/exit.webp', 3 * K), A.bitmap('assets/light/around.webp', 16 * K), A.bitmap('assets/light/seat-high.webp', 16 * K), A.bitmap('assets/light/seat-low.webp', 5 * K), ...atl.flatMap(a => [A.bitmap(`assets/light/${a}${lite}.webp`, 120 * K), A.bitmap(`assets/light/${a}-lamps.webp`, 40 * K)])]); await shared
         U.uLook.value = table(look); U.uExit.value = texture(exit, { mips: true }); U.uEnv.value = texture(env, { mips: true, repeat: true }); const L = {}; atl.forEach((a, i) => { L[a] = { all: texture(rest[i * 2]), which: texture(rest[i * 2 + 1]) } })
-        await hall.build(L); seats.build(data.seats, { SeatHigh: texture(high), SeatLow: texture(low) }); const glow = new ECO.Glow(data.led); room.lamps = U.uLamps.value; U.uCeilFront.value = 1; U.uGloss.value = 1; room.scene.add(hall.group, seats.group, glow.mesh); seats.set(1)
+        await hall.build(L); seats.build(data.seats, { SeatHigh: texture(high), SeatLow: texture(low) }); const glow = new KE.Glow(data.led); room.lamps = U.uLamps.value; U.uCeilFront.value = 1; U.uGloss.value = 1; room.scene.add(hall.group, seats.group, glow.mesh); seats.set(1)
       } else {
-        const r = ECO.ROOMS.ROOMS[name], look = A.bitmap('assets/textures/look-rooms.png', 15 * K), pic = A.bitmap(`assets/textures/${r.picture}.webp`, 14 * K)
-        Object.assign(own, { uExit: { value: null }, uLamps: { value: new THREE.Vector4(1, 0, 0, 1) }, uGloss: { value: 1 }, uRoom: { value: 1 }, uSoft: { value: null }, uFocus: { value: new THREE.Vector4(0, 0, 0, 999) }, uOutside: { value: 1 }, uSpotColor: { value: new THREE.Vector3() }, uEnv: { value: null }, uEnvAt: { value: V3(r.shine) }, uBoxA: { value: V3(r.box[0]) }, uBoxB: { value: V3(r.box[1]) }, uView: { value: new THREE.Vector4(...(r.view || [0, 0, 1, 0])) }, uViewY: { value: new THREE.Vector2(...(r.height || [0, 1])) }, uAir: { value: name === 'theatre' ? .2 : 1 }, uLook: { value: null } })
-        const hall = room.hall = new ECO.Hall(spec.size ? {} : { [name]: r.kb[0] }, ['room', 'clear', ...spec.extra], own), L = { room: null, clear: { all: white, which: white } }
+        const r = KE.ROOMS.ROOMS[name], look = A.bitmap('assets/textures/look-rooms.png', 15 * K), pic = A.bitmap(`assets/textures/${r.picture}.webp`, 14 * K)
+        Object.assign(own, { uExit: { value: null }, uLamps: { value: new THREE.Vector4(1, 0, 0, 1) }, uGloss: { value: 1 }, uRoom: { value: 1 }, uSoft: { value: null }, uFocus: { value: new THREE.Vector4(0, 0, 0, 999) }, uOutside: { value: 1 }, uSpotColor: { value: new THREE.Vector3() }, uEnv: { value: null }, uEnvAt: { value: V3(r.shine) }, uBoxA: { value: V3(r.box[0]) }, uBoxB: { value: V3(r.box[1]) }, uView: { value: new THREE.Vector4(...(r.view || [0, 0, 1, 0])) }, uViewY: { value: new THREE.Vector2(...(r.height || [0, 1])) }, uAir: { value: name === 'theatre' ? .2 : 1 }, uLook: { value: null } }, KE.levels.uniforms()); KE.levels.apply(own, KE.levels.of[name], name)
+        const hall = room.hall = new KE.Hall(spec.size ? {} : { [name]: r.kb[0] }, ['room', 'clear', ...spec.extra], own), L = { room: null, clear: { all: white, which: white } }
         const [, light, env, soft, lk, pc, ...more] = await Promise.all([hall.load(), A.bitmap(`assets/light/${name}${lite}.webp`, r.kb[1] * K), A.bitmap(`assets/light/${name}-around.webp`, 24 * K), A.bitmap(`assets/light/${name}-soft.webp`, 6 * K), look, pic, ...spec.extra.flatMap(e => [A.packed(`assets/models/vr/${name}-${e}.json`, 20 * K), A.bitmap(`assets/light/vr/${name}-${e}.webp`, 30 * K)])]); await shared
         L.room = { all: texture(light), which: white }; if (spec.wall) L.room = { all: texture(await A.bitmap(`assets/light/${spec.wall}${lite}.webp`, r.kb[1] * K)), which: white, bare: L.room.all }; own.uLook.value = table(lk); own.uExit.value = texture(pc, { mips: true }); own.uEnv.value = texture(env, { mips: true, repeat: true }); own.uSoft.value = texture(soft, { repeat: true }); room.lamps = own.uLamps.value
         spec.extra.forEach((e, i) => {
@@ -95,13 +95,13 @@
           for (const m in J) { const g = new THREE.BufferGeometry(), put = (n, a, s) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), s)); put('position', J[m].p, 3); put('normal', J[m].n, 3); put('uv', J[m].t, 2); put('uv1', J[m].l, 2); g.setIndex(J[m].i); hall.add('New_' + e, name, e, g, m, I) }
           const b = r.box; hall.part('New_' + e).grow = [2, b[0][2], b[1][2]]
         })
-        for (const c of ECO.ROOMS.CUTS[name] || []) if (/Lid_Slat|Baffle|Disc/.test(c.name)) hall.cut({ ...c, as: FELTS })
+        for (const c of KE.ROOMS.CUTS[name] || []) if (/Lid_Slat|Baffle|Disc/.test(c.name)) hall.cut({ ...c, as: FELTS })
         if (name === 'classroom') hall.cut({ name: 'Chairs', from: 'Room', surface: /^Felt_(Cream|Ochre|Mist)$/, a: [65.2, -.31, -19.1], b: [75.1, .95, -8.9], as: { Felt_Cream: 'Chair_A', Felt_Ochre: 'Chair_B', Felt_Mist: 'Chair_C' } })      // the chairs keep their colours when the panels change
-        if (spec.size) await ECO.VR.own.pieces(room, A); await hall.build(L); room.scene.add(hall.group); if (spec.size) ECO.VR.own.start(room)
+        if (spec.size) await KE.VR.own.pieces(room, A); await hall.build(L); room.scene.add(hall.group); if (spec.size) KE.VR.own.start(room)
       }
       for (const p of room.hall.parts) { room.hall.put(p, 0, 0, 0, 1); room.hall.seated(p, 1) }
-      if (spec.wall) { room.wall = 0; room.panels = room.hall.match(/^Panel_/).sort((a, b) => a.name < b.name ? -1 : 1); room.cores = ECO.ROOMS.cores(room.panels.length); room.scene.add(room.cores); this.shut(room, 0) }
-      room.surfaces = Object.keys(ECO.surfaces); room.base = ECO.surfaceTable().image.data; for (let i = 0; i < room.surfaces.length; i++) room.base.fill(0, i * 16 + 12, i * 16 + 16)
+      if (spec.wall) { room.wall = 0; room.panels = room.hall.match(/^Panel_/).sort((a, b) => a.name < b.name ? -1 : 1); room.cores = KE.ROOMS.cores(room.panels.length); room.scene.add(room.cores); this.shut(room, 0) }
+      room.surfaces = Object.keys(KE.surfaces); room.base = KE.surfaceTable().image.data; for (let i = 0; i < room.surfaces.length; i++) room.base.fill(0, i * 16 + 12, i * 16 + 16)
       spec.groups.forEach((g, i) => { for (const [s] of g.surfaces) room.base[room.surfaces.indexOf(s) * 16 + 12] = i + 1 })
       room.looks = [0, 1].map(k => ({ k, now: this.sheet(room), next: this.sheet(room), wipe: new THREE.Vector4(), on: {}, reveal: {}, cloth: U.uCloth.value.clone() })); room.pick = [{}, {}]; room.light = (spec.lights || []).map(l => l[2])
       return (this.rooms[name] = room)
@@ -135,10 +135,10 @@
       for (const id in choices) {
         const g = room.spec.groups.find(q => q.id === id), c = choices[id]; if (!g) continue; room.pick[k][id] = { ...c }; this.write(room, data, g, c)
         if (g.seats) { const q = F.lin(F.EXTRA.seats.finishes.find(f => f[0] === c.f)[2]); this.ease(quick ? 0 : .9, ((a, b) => t => { L.cloth.lerpVectors(a, b, smooth(t)) })(L.cloth.clone(), new THREE.Vector3(...q).multiplyScalar(13.2))) }
-        if (g.pieces) this.pieces(room, L, g, c.p, quick); if (room.spec.size && id === 'ceiling') { room.hall.use(L.k); ECO.VR.own.lamps(room, c.p) }
+        if (g.pieces) this.pieces(room, L, g, c.p, quick); if (room.spec.size && id === 'ceiling') { room.hall.use(L.k); KE.VR.own.lamps(room, c.p) }
       }
       L.next.needsUpdate = true; if (quick) { L.now.image.data.set(data); L.now.needsUpdate = true; L.wipe.w = 0; this.need = true; return }
-      const at = from || this.ahead(), b = room.spec.box || ECO.ROOMS.ROOMS[room.name].box, far = Math.max(...[0, 1].flatMap(i => [0, 1].flatMap(j => [0, 1].map(l => at.distanceTo(new THREE.Vector3(b[i][0], b[j][1], b[l][2])))))) + .8
+      const at = from || this.ahead(), b = room.spec.box || KE.ROOMS.ROOMS[room.name].box, far = Math.max(...[0, 1].flatMap(i => [0, 1].flatMap(j => [0, 1].map(l => at.distanceTo(new THREE.Vector3(b[i][0], b[j][1], b[l][2])))))) + .8
       L.wipe.set(at.x, at.y, at.z, .001); L.sweep = this.ease(clamp(.55 + far * .055, .8, 1.7), t => { L.wipe.w = .001 + far * Math.pow(t, 1.35) }, () => this.finishSweep(L))
     }
     finishSweep (L) { if (L.sweep) { this.moves = this.moves.filter(m => m !== L.sweep); L.sweep = null } if (L.wipe.w > 0) { L.now.image.data.set(L.next.image.data); L.now.needsUpdate = true; L.wipe.w = 0; this.need = true } }
@@ -153,7 +153,7 @@
     }
     ahead () { const d = new THREE.Vector3(-Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch) - .25, -Math.cos(this.yaw) * Math.cos(this.pitch)); return this.eye.clone().addScaledVector(d, 3) }
     /** a movement that runs by itself. Returns it, so that it can be stopped */
-    ease (time, f, end) { if (!time || ECO.reduced) { f(1); if (end) end(); this.need = true; return null } const m = { t: 0, time, f, end }; this.moves.push(m); this.need = true; return m }
+    ease (time, f, end) { if (!time || KE.reduced) { f(1); if (end) end(); this.need = true; return null } const m = { t: 0, time, f, end }; this.moves.push(m); this.need = true; return m }
     copy (from, to) { const r = this.room, a = r.looks[from], b = r.looks[to]; this.finishSweep(a); this.finishSweep(b); b.now.image.data.set(a.now.image.data); b.now.needsUpdate = true; b.cloth.copy(a.cloth); r.pick[to] = JSON.parse(JSON.stringify(r.pick[from])); for (const g of r.spec.groups) if (g.pieces) this.pieces(r, b, g, r.pick[to][g.id].p, true); this.need = true }
     /** walks to another place in the room */
     go (i) {
@@ -172,8 +172,9 @@
     }
     glow (id) { const i = this.room.spec.groups.findIndex(g => g.id === id); this.hot.x = i + 1; this.ease(1.1, t => { this.hot.y = .55 * Math.sin(Math.PI * Math.min(1, t * 1.02)) * (1 - .3 * t) }, () => { this.hot.y = 0 }) }
     /** the movable wall of the office: v from 0, in its pocket, to 1, closed */
-    shut (room, v) { const { hall, panels, cores } = room, n = panels.length, on = v > .0005; room.wall = v; cores.visible = on; panels.forEach((p, i) => { const x = ECO.ROOMS.along(v, i, n); hall.put(p, x, 0, 0, on ? 1 : 0); cores.material.uniforms.uX.value[i] = x }); for (const p of hall.parts) hall.seated(p, panels.includes(p) ? 1 : smooth(v)); this.need = true }
-    lamp (i, v) { const room = this.room, l = room.spec.lights[i]; room.light[i] = v; this.need = true; return l }
+    shut (room, v) { const { hall, panels, cores } = room, n = panels.length, on = v > .0005; room.wall = v; cores.visible = on; panels.forEach((p, i) => { const x = KE.ROOMS.along(v, i, n); hall.put(p, x, 0, 0, on ? 1 : 0); cores.material.uniforms.uX.value[i] = x }); for (const p of hall.parts) hall.seated(p, panels.includes(p) ? 1 : smooth(v)); this.need = true }
+    /** the scene settings of one room (js/scene.js). The hall and its seats share one set of values, every other room has its own */
+    tune (name, values) { KE.levels.of[name] = values; KE.levels.apply(name === 'auditorium' ? U : this.rooms[name] && this.rooms[name].own, values, name); this.need = true }
     look (k) { const room = this.room, L = room.looks[k], o = room.own; o.uSurf.value = L.now; o.uSurfB.value = L.next; o.uWipe.value = L.wipe; room.hall.use(k); room.hall.flush(); U.uCloth.value = L.cloth }
     draw () {
       const room = this.room, r = this.renderer, c = this.camera, W = this.w, H = this.h; c.fov = this.fov; c.aspect = W / H; if (this.shift) c.setViewOffset(W, H, this.shift[0], this.shift[1], W, H); c.position.copy(this.eye); c.rotation.set(this.pitch, this.yaw, 0); c.updateProjectionMatrix(); c.updateMatrixWorld(); U.uEye.value.copy(this.eye)
@@ -197,5 +198,5 @@
     place (p) { const v = this.spot = this.spot || new THREE.Vector3(); v.set(...p).project(this.camera); return v.z < 1 && v.z > -1 ? [(v.x + 1) / 2 * this.w, (1 - v.y) / 2 * this.h] : null }
   }
   const YARNS = new Set(['linen', 'strata', 'herring', 'arcs', 'velour', 'facet', 'drift', 'grid'])
-  ECO.VR = { Viewer, ROOMS, YARNS }
+  KE.VR = { Viewer, ROOMS, YARNS }
 })()

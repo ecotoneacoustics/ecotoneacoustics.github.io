@@ -1,26 +1,33 @@
 <!doctype html>
-<html lang="en" data-version="f02b9956" data-root="../" class="inner page-projects">
+<html lang="en" data-version="71b17bf4" data-root="../" class="inner page-projects">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Projects | Khushnuma Enterprise</title>
-  <meta name="description" content="Home theatres, halls, feature walls and ceilings by Khushnuma Enterprise, each with its materials and the way it is built up.">
+  <meta name="description" content="Cinemas, auditoriums, lobbies and halls by Khushnuma Enterprise, and the list of cinemas in Gujarat with their screens.">
   <meta name="theme-color" content="#20272D">
-  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="../assets/images/icon.png" sizes="180x180">
-  <link rel="apple-touch-icon" href="../assets/images/icon.png">
+  <link rel="icon" href="../assets/images/khushnuma-icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/images/khushnuma-icon.png" sizes="180x180">
+  <link rel="apple-touch-icon" href="../assets/images/khushnuma-icon.png">
   <link rel="preload" href="../assets/fonts/heading.woff2" as="font" type="font/woff2" crossorigin>
-  <script>document.documentElement.classList.add('js')</script>
+  <script>
+    // the logo forms once in a visit, on the first page that is opened (js/opening.js)
+    (function (d) { d.classList.add('js'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; try { if (sessionStorage.getItem('khushnuma-open')) return; sessionStorage.setItem('khushnuma-open', '1') } catch (e) {} d.classList.add('forming') })(document.documentElement)
+  </script>
+  <script>(function (d) { try { var l = localStorage.getItem('khushnuma-look'), c = {'studio':'#20272D','beige':'#33281F','gallery':'#2B2B2A','night':'#0D1013','saffron':'#281E58'}; if (l && c[l]) { d.dataset.theme = l; document.querySelector('meta[name=theme-color]').content = c[l] } } catch (e) {} })(document.documentElement)</script>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/pages.css">
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
+  <div class="loader" aria-hidden="true">
+    <svg viewBox="0 0 929 929"><g class="ring r1"><path pathLength="1" class="c2" d="M502.7 182.6A282.5 282.5 0 0 1 705.4 618.3"/><path pathLength="1" class="c2" d="M594.0 716.5A282.2 282.2 0 0 1 334.2 215.5"/></g><g class="ring r2"><path pathLength="1" class="c4" d="M751.9 240.2A362.4 362.4 0 0 1 540.7 819.2"/><path pathLength="1" class="c3" d="M350.6 807.3A362.0 362.0 0 0 1 569.3 117.3"/></g><g class="ring r3"><path pathLength="1" class="c3" d="M914.5 484.9A450.5 450.5 0 0 1 244.8 856.9"/><path pathLength="1" class="c1" d="M76.0 691.0A449.9 449.9 0 0 1 842.8 220.5"/></g><g class="kay"><path pathLength="1" class="c5" d="M395.9 230.7V598L600.9 393.2"/><path pathLength="1" class="c5" d="M515.5 478.7L643.9 667.7"/><path pathLength="1" class="c5" d="M457.4 345.1V451.7L517.1 392"/><path pathLength="1" class="c5" d="M507.3 569.4L550 636.2"/></g></svg>
+  </div>
   <a class="skip" href="#start">Skip to the content</a>
 
   <header class="top" data-tone="light">
     <a class="logo" href="../" aria-label="Khushnuma Enterprise, home">
-      <img src="../assets/images/logo.svg" alt="" width="180" height="62"><img src="../assets/images/logo-ink.svg" alt="" width="180" height="62">
+      <img src="../assets/images/khushnuma-logo.svg" alt="" width="200" height="53"><img src="../assets/images/khushnuma-logo-ink.svg" alt="" width="200" height="53">
     </a>
     <nav class="menu" id="menu" aria-label="Main">
       <a href="../">Home</a>
@@ -31,144 +38,207 @@
       <a href="../vr-visualisation/">VR Visualisation</a>
       <a href="../contact/" class=menu-last>Contact Us</a>
       <div class="menu-more">
-        <a href="https://wa.me/919727710701?text=Hello%20Khushnuma%2C%20I%20have%20a%20question%20about%20a%20room." target="_blank" rel="noopener">WhatsApp</a>
-        <a href="tel:+917990945511">+91 79909 45511</a>
-        <a href="mailto:marketing@ecotoneacoustics.com">marketing@ecotoneacoustics.com</a>
+        <a href="https://wa.me/917878135372?text=Hello%20Khushnuma%2C%20I%20have%20a%20question%20about%20a%20room." target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9"/><path d="M9 10a.5 .5 0 0 0 1 0v-1a.5 .5 0 0 0 -1 0v1a5 5 0 0 0 5 5h1a.5 .5 0 0 0 0 -1h-1a.5 .5 0 0 0 0 1"/></svg>WhatsApp</a>
+        <button type="button" data-looks aria-controls="looks"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25"/><path d="M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg>Colours</button>
+        <a href="tel:+919913614140"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"/></svg>+91 99136 14140</a>
+        <a href="mailto:khushnumaenterprise@gmail.com"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10"/><path d="M3 7l9 6l9 -6"/></svg>khushnumaenterprise@gmail.com</a>
       </div>
     </nav>
     <div class="reach">
-      <a class="chat" href="https://wa.me/919727710701?text=Hello%20Khushnuma%2C%20I%20have%20a%20question%20about%20a%20room." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>WhatsApp</span></a>
-      <a class="picked" href="../products/#quote" hidden><b>0</b><span>Quote</span><span class="sr"> list, products chosen</span></a>
-      <a class="talk" href="../contact/"><span>Contact Us</span><i class="dial" aria-hidden="true"><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 14 14 4M6 4h8v8"/><path d="M4 14 14 4M6 4h8v8"/></svg></i></a>
+      <a class="chat" href="https://wa.me/917878135372?text=Hello%20Khushnuma%2C%20I%20have%20a%20question%20about%20a%20room." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9"/><path d="M9 10a.5 .5 0 0 0 1 0v-1a.5 .5 0 0 0 -1 0v1a5 5 0 0 0 5 5h1a.5 .5 0 0 0 0 -1h-1a.5 .5 0 0 0 0 1"/></svg><span>WhatsApp</span></a>
+      <a class="picked" href="../contact/#enquiry"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"/><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2"/><path d="M9 12l.01 0"/><path d="M13 12l2 0"/><path d="M9 16l.01 0"/><path d="M13 16l2 0"/></svg><span>Inquiry</span><b hidden>0</b></a>
+      <button class="look-open" type="button" aria-expanded="false" aria-controls="looks" aria-label="Change the colours of the website"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25"/><path d="M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg></button>
+      <a class="button small prime talk" href="../contact/"><span>Contact Us</span><svg class="icon run" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g></svg></a>
     </div>
     <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span>Menu</span><span aria-hidden="true">Close</span></button>
   </header>
 
+  <section class="looks" id="looks" role="dialog" aria-label="Colours of the website" hidden><div class="looks-head"><h2>Colours</h2><button type="button" class="looks-shut" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button></div><div class="looks-list" role="radiogroup" aria-label="Colours of the website"><button type="button" class="look" role="radio" aria-checked="true" tabindex="0" data-to="studio"><i class="look-mini" data-theme="studio" aria-hidden="true"><b></b><u></u><u></u><s></s><em></em></i><span>Studio<small>Warm white, slate and petrol</small></span></button><button type="button" class="look" role="radio" aria-checked="false" tabindex="-1" data-to="beige"><i class="look-mini" data-theme="beige" aria-hidden="true"><b></b><u></u><u></u><s></s><em></em></i><span>Light beige<small>Sand, linen and dark coffee</small></span></button><button type="button" class="look" role="radio" aria-checked="false" tabindex="-1" data-to="gallery"><i class="look-mini" data-theme="gallery" aria-hidden="true"><b></b><u></u><u></u><s></s><em></em></i><span>Gallery<small>White and greys, the photos bring the colour</small></span></button><button type="button" class="look" role="radio" aria-checked="false" tabindex="-1" data-to="night"><i class="look-mini" data-theme="night" aria-hidden="true"><b></b><u></u><u></u><s></s><em></em></i><span>Night<small>Dark grounds, soft light</small></span></button><button type="button" class="look" role="radio" aria-checked="false" tabindex="-1" data-to="saffron"><i class="look-mini" data-theme="saffron" aria-hidden="true"><b></b><u></u><u></u><s></s><em></em></i><span>Saffron<small>The colours of our logo: indigo and saffron</small></span></button></div></section>
+
   <main id="start">
     <section class="paper p-open" data-tone="light">
       <div class="wrap p-open-head">
-        <h1>Rooms we have worked&nbsp;on.</h1>
-        <p class="lead" data-in>Home theatres, halls, feature walls and ceilings. Open one to see its materials, and what stands behind the&nbsp;panels.</p><p class="sample on-paper">Sample images. Photographs of our own rooms will take their place.</p>
+        <div class="head"><p class="eyebrow">Projects</p><h1>Rooms we have worked&nbsp;on.</h1><p class="lead" data-in>Cinemas, halls and lobbies, photographed on site. Open one to see its materials and how the ceiling or the wall is&nbsp;built.</p></div>
       </div>
-      <div class="wrap p-filter" role="group" aria-label="Show projects by category">
-        <button type="button" data-kind="" aria-pressed="true">All</button><button type="button" data-kind="Home theatres" aria-pressed="false">Home theatres <small>6</small></button><button type="button" data-kind="Walls" aria-pressed="false">Walls <small>3</small></button><button type="button" data-kind="Halls" aria-pressed="false">Halls <small>2</small></button><button type="button" data-kind="Ceilings" aria-pressed="false">Ceilings <small>1</small></button>
+      <div class="wrap p-filter chips" role="group" aria-label="Show projects by category">
+        <button type="button" class="chip" data-kind="" aria-pressed="true">All <small>18</small></button><button type="button" class="chip" data-kind="Cinemas" aria-pressed="false">Cinemas <small>8</small></button><button type="button" class="chip" data-kind="Home Theatres" aria-pressed="false">Home Theatres <small>3</small></button><button type="button" class="chip" data-kind="Auditoriums" aria-pressed="false">Auditoriums <small>2</small></button><button type="button" class="chip" data-kind="Lobbies" aria-pressed="false">Lobbies <small>3</small></button><button type="button" class="chip" data-kind="Halls" aria-pressed="false">Halls <small>1</small></button><button type="button" class="chip" data-kind="Interiors" aria-pressed="false">Interiors <small>1</small></button>
         <p class="sr" aria-live="polite"></p>
       </div>
       <ul class="folio">
-        <li class="piece w8 low" data-kind="Home theatres">
-          <a href="lines-of-light/">
-            <div class="frame" data-frame style="--r:16 / 9"><img src="../assets/images/projects/lines-1.webp" srcset="../assets/images/projects/lines-1-s.webp 760w, ../assets/images/projects/lines-1-m.webp 1280w, ../assets/images/projects/lines-1.webp 1920w" sizes="(max-width: 760px) 100vw, 67vw" alt="Home theatre with walnut wall panels, lit joints from floor to ceiling and leather recliners" width="1920" height="1080" style="object-position: 78% 50%" fetchpriority=high decoding="async"></div>
-            <h2>Theatre with lines of light</h2>
-            <p>Home theatres<span>Walnut wall panels</span></p>
+        <li class="piece w8" data-kind="Cinemas">
+          <a href="black-and-gold/">
+            <div class="frame" data-frame style="--r:16 / 10"><img src="../assets/images/projects/gold-1.webp" srcset="../assets/images/projects/gold-1-s.webp 760w, ../assets/images/projects/gold-1-m.webp 1280w, ../assets/images/projects/gold-1.webp 2000w" sizes="(max-width: 760px) 100vw, 67vw" alt="Cinema seen from the screen: black loungers, golden seats along the centre stairs and blue frames of light around the hall" width="2000" height="1332" style="object-position: 50% 60%" fetchpriority=high decoding="async"></div>
+            <h2>Black and gold</h2>
+            <p>Cinemas<span>Seats in black and golden yellow leather</span></p>
           </a>
         </li>
-        <li class="piece w4 tall" data-kind="Home theatres">
-          <a href="grey-media-room/">
-            <div class="frame" data-frame style="--r:4 / 5"><img src="../assets/images/projects/grey-1.webp" srcset="../assets/images/projects/grey-1-s.webp 760w, ../assets/images/projects/grey-1-m.webp 1280w, ../assets/images/projects/grey-1.webp 1440w" sizes="(max-width: 760px) 100vw, 33vw" alt="Living room with a screen set in front of felt panels in greys and dusty blue" width="1440" height="1800" loading=lazy decoding="async"></div>
-            <h2>Grey media room</h2>
-            <p>Home theatres<span>Felt wall panels in greys and dusty blue</span></p>
+        <li class="piece w4 low" data-kind="Home Theatres">
+          <a href="blue-velvet/">
+            <div class="frame" data-frame style="--r:1 / 1"><img src="../assets/images/projects/velvet-1.webp" srcset="../assets/images/projects/velvet-1-s.webp 760w, ../assets/images/projects/velvet-1-m.webp 1280w, ../assets/images/projects/velvet-1.webp 2000w" sizes="(max-width: 760px) 100vw, 33vw" alt="Home theatre seen from the screen: red sofas in front, four pale armchairs on a raised row, blue quilted walls and two frames of warm light" width="2000" height="1470" style="object-position: 50% 60%" loading=lazy decoding="async"></div>
+            <h2>Home theatre in blue velvet</h2>
+            <p>Home Theatres<span>Quilted panels in deep blue</span></p>
           </a>
         </li>
-        <li class="piece w5" data-kind="Walls">
-          <a href="felt-maze/">
-            <div class="frame" data-frame style="--r:5 / 4"><img src="../assets/images/projects/maze-1.webp" srcset="../assets/images/projects/maze-1-s.webp 760w, ../assets/images/projects/maze-1-m.webp 1280w, ../assets/images/projects/maze-1.webp 1920w" sizes="(max-width: 760px) 100vw, 42vw" alt="Wall of interlocking felt panels in navy and pale grey behind a timber bench" width="1920" height="1440" style="object-position: 40% 50%" loading=lazy decoding="async"></div>
-            <h2>Maze in felt</h2>
-            <p>Walls<span>Felt panels in navy and pale grey</span></p>
+        <li class="piece w7" data-kind="Cinemas">
+          <a href="deco-panels/">
+            <div class="frame" data-frame style="--r:4 / 3"><img src="../assets/images/projects/deco-1.webp" srcset="../assets/images/projects/deco-1-s.webp 760w, ../assets/images/projects/deco-1-m.webp 1280w, ../assets/images/projects/deco-1.webp 2000w" sizes="(max-width: 760px) 100vw, 58vw" alt="Cinema with cognac leather seats, tall black and gold panels along the wall and a round ornamented ceiling with chandeliers" width="2000" height="1418" style="object-position: 60% 50%" loading=lazy decoding="async"></div>
+            <h2>Cinema with Art Deco panels</h2>
+            <p>Cinemas<span>Tall panels with a gold line drawing</span></p>
           </a>
         </li>
-        <li class="piece w7 drop" data-kind="Walls">
-          <a href="crossed-light/">
-            <div class="frame" data-frame style="--r:4 / 3"><img src="../assets/images/projects/crossed-1.webp" srcset="../assets/images/projects/crossed-1-s.webp 760w, ../assets/images/projects/crossed-1-m.webp 1280w, ../assets/images/projects/crossed-1.webp 1920w" sizes="(max-width: 760px) 100vw, 58vw" alt="Dark blue wall with crossing oak strips and a line of warm light above a leather bench" width="1920" height="1440" loading=lazy decoding="async"></div>
-            <h2>Crossed lines of light</h2>
-            <p>Walls<span>Dark blue soft panels</span></p>
+        <li class="piece w5 drop" data-kind="Auditoriums">
+          <a href="auditorium-with-balcony/">
+            <div class="frame" data-frame style="--r:1 / 1"><img src="../assets/images/projects/balcony-1.webp" srcset="../assets/images/projects/balcony-1-s.webp 760w, ../assets/images/projects/balcony-1-m.webp 1280w, ../assets/images/projects/balcony-1.webp 2000w" sizes="(max-width: 760px) 100vw, 42vw" alt="Auditorium with coloured, overlapping wall panels, a white ceiling full of small lamps and rows of seats up to a curved balcony" width="2000" height="1500" style="object-position: 50% 40%" loading=lazy decoding="async"></div>
+            <h2>Auditorium with a curved balcony</h2>
+            <p>Auditoriums<span>Overlapping fabric panels in red, orange, yellow, navy and cream</span></p>
           </a>
         </li>
-        <li class="piece w9 right" data-kind="Home theatres">
-          <a href="set-in-lights/">
-            <div class="frame" data-frame style="--r:2 / 1"><img src="../assets/images/projects/openings-1.webp" srcset="../assets/images/projects/openings-1-s.webp 760w, ../assets/images/projects/openings-1-m.webp 1280w, ../assets/images/projects/openings-1.webp 1920w" sizes="(max-width: 760px) 100vw, 75vw" alt="Home theatre with a textured terracotta wall, small lit openings and rows of dark recliners" width="1920" height="960" style="object-position: 70% 50%" loading=lazy decoding="async"></div>
-            <h2>Theatre with set-in lights</h2>
-            <p>Home theatres<span>Textured terracotta wall</span></p>
+        <li class="piece w8" data-kind="Lobbies">
+          <a href="flowing-ceiling/">
+            <div class="frame" data-frame style="--r:16 / 9"><img src="../assets/images/projects/flow-1.webp" srcset="../assets/images/projects/flow-1-s.webp 760w, ../assets/images/projects/flow-1-m.webp 1280w, ../assets/images/projects/flow-1.webp 2000w" sizes="(max-width: 760px) 100vw, 67vw" alt="Lobby ceiling with sweeping white curves on two levels and warm light hidden along the edges" width="2000" height="1132" style="object-position: 50% 50%" loading=lazy decoding="async"></div>
+            <h2>A ceiling that flows</h2>
+            <p>Lobbies<span>Curved plaster edges in two levels</span></p>
           </a>
         </li>
-        <li class="piece w7" data-kind="Halls">
-          <a href="lecture-hall/">
-            <div class="frame" data-frame style="--r:16 / 9"><img src="../assets/images/projects/hall-1.webp" srcset="../assets/images/projects/hall-1-s.webp 760w, ../assets/images/projects/hall-1-m.webp 1280w, ../assets/images/projects/hall-1.webp 1920w" sizes="(max-width: 760px) 100vw, 58vw" alt="Lecture hall with rows of petrol blue seats, sand colored walls, a blue band and oak below" width="1920" height="1080" loading=lazy decoding="async"></div>
-            <h2>Hall with a blue band</h2>
-            <p>Halls<span>Sand colored wall panels</span></p>
+        <li class="piece w4 low" data-kind="Cinemas">
+          <a href="arches-of-light/">
+            <div class="frame" data-frame style="--r:4 / 5"><img src="../assets/images/projects/arches-1.webp" srcset="../assets/images/projects/arches-1-s.webp 760w, ../assets/images/projects/arches-1-m.webp 1280w, ../assets/images/projects/arches-1.webp 2000w" sizes="(max-width: 760px) 100vw, 33vw" alt="Cinema with burgundy recliners, green walls with painted panels and double arches of light from the wall to the ceiling" width="2000" height="1500" style="object-position: 62% 50%" loading=lazy decoding="async"></div>
+            <h2>Arches and murals</h2>
+            <p>Cinemas<span>Double arches of light over wall and ceiling</span></p>
           </a>
         </li>
-        <li class="piece w5 drop" data-kind="Home theatres">
-          <a href="wedge-of-light/">
-            <div class="frame" data-frame style="--r:4 / 5"><img src="../assets/images/projects/velvet-1.webp" srcset="../assets/images/projects/velvet-1-s.webp 760w, ../assets/images/projects/velvet-1-m.webp 1280w, ../assets/images/projects/velvet-1.webp 1440w" sizes="(max-width: 760px) 100vw, 42vw" alt="Padded velvet panels in rust and dark green with an oak ledge that glows along its lower edge" width="1440" height="1800" loading=lazy decoding="async"></div>
-            <h2>Velvet and a line of light</h2>
-            <p>Home theatres<span>Padded velvet panels in rust and dark green</span></p>
+        <li class="piece w6" data-kind="Cinemas">
+          <a href="teal-loungers/">
+            <div class="frame" data-frame style="--r:3 / 2"><img src="../assets/images/projects/teal-1.webp" srcset="../assets/images/projects/teal-1-s.webp 760w, ../assets/images/projects/teal-1-m.webp 1280w, ../assets/images/projects/teal-1.webp 2000w" sizes="(max-width: 760px) 100vw, 50vw" alt="Dark cinema with wide teal loungers and fine blue lines of light that run from the ceiling into the wall" width="2000" height="1334" loading=lazy decoding="async"></div>
+            <h2>Loungers in teal</h2>
+            <p>Cinemas<span>Loungers in teal leather</span></p>
           </a>
         </li>
-        <li class="piece w6" data-kind="Walls">
-          <a href="white-frame/">
-            <div class="frame" data-frame style="--r:16 / 10"><img src="../assets/images/projects/frame-1.webp" srcset="../assets/images/projects/frame-1-s.webp 760w, ../assets/images/projects/frame-1-m.webp 1280w, ../assets/images/projects/frame-1.webp 1920w" sizes="(max-width: 760px) 100vw, 50vw" alt="Meeting room with dark blue walls, a white frame, a timber wall and a screen" width="1920" height="1080" loading=lazy decoding="async"></div>
-            <h2>Dark blue room, white frame</h2>
-            <p>Walls<span>Dark blue wall covering</span></p>
+        <li class="piece w6 drop" data-kind="Home Theatres">
+          <a href="crimson-home-theatre/">
+            <div class="frame" data-frame style="--r:1 / 1"><img src="../assets/images/projects/crimson-1.webp" srcset="../assets/images/projects/crimson-1-s.webp 760w, ../assets/images/projects/crimson-1-m.webp 1280w, ../assets/images/projects/crimson-1.webp 2000w" sizes="(max-width: 760px) 100vw, 50vw" alt="Small home theatre with crimson wall panels, bands of warm light and four dark armchairs on a raised row" width="2000" height="2000" loading=lazy decoding="async"></div>
+            <h2>Home theatre in crimson</h2>
+            <p>Home Theatres<span>Crimson wall panels between two bands of light</span></p>
           </a>
         </li>
-        <li class="piece w6 drop" data-kind="Home theatres">
-          <a href="tall-panels/">
-            <div class="frame" data-frame style="--r:16 / 10"><img src="../assets/images/projects/tall-1.webp" srcset="../assets/images/projects/tall-1-s.webp 760w, ../assets/images/projects/tall-1-m.webp 1280w, ../assets/images/projects/tall-1.webp 1920w" sizes="(max-width: 760px) 100vw, 50vw" alt="Tall pale fabric panels with dark and lit joints beside a sofa in a home theatre" width="1920" height="1080" loading=lazy decoding="async"></div>
-            <h2>Tall panels, light between</h2>
-            <p>Home theatres<span>Pale fabric wall panels</span></p>
+        <li class="piece w7" data-kind="Cinemas">
+          <a href="red-loops/">
+            <div class="frame" data-frame style="--r:3 / 2"><img src="../assets/images/projects/loops-1.webp" srcset="../assets/images/projects/loops-1-s.webp 760w, ../assets/images/projects/loops-1-m.webp 1280w, ../assets/images/projects/loops-1.webp 2000w" sizes="(max-width: 760px) 100vw, 58vw" alt="Red cinema with free loops of light in the ceiling, black seats and steps with red light" width="2000" height="1349" loading=lazy decoding="async"></div>
+            <h2>Loops of light on red</h2>
+            <p>Cinemas<span>Red walls and ceiling</span></p>
           </a>
         </li>
-        <li class="piece w5" data-kind="Home theatres">
-          <a href="cream-curves/">
-            <div class="frame" data-frame style="--r:8 / 7"><img src="../assets/images/projects/curve-1.webp" srcset="../assets/images/projects/curve-1-s.webp 760w, ../assets/images/projects/curve-1-m.webp 1280w, ../assets/images/projects/curve-1.webp 1920w" sizes="(max-width: 760px) 100vw, 42vw" alt="Curved wall in warm brown with one long cream line above a leather sofa" width="1920" height="1440" loading=lazy decoding="async"></div>
-            <h2>Theatre with a drawn curve</h2>
-            <p>Home theatres<span>Warm brown wall covering</span></p>
+        <li class="piece w5 drop" data-kind="Auditoriums">
+          <a href="timber-stage/">
+            <div class="frame" data-frame style="--r:5 / 4"><img src="../assets/images/projects/stage-1.webp" srcset="../assets/images/projects/stage-1-s.webp 760w, ../assets/images/projects/stage-1-m.webp 1280w, ../assets/images/projects/stage-1.webp 2000w" sizes="(max-width: 760px) 100vw, 42vw" alt="Auditorium seen from its timber stage: rows of black leather seats below a folded ceiling with long lines of light" width="2000" height="1604" style="object-position: 50% 60%" loading=lazy decoding="async"></div>
+            <h2>Auditorium with a timber stage</h2>
+            <p>Auditoriums<span>Ceiling in folded fields with lines of light</span></p>
           </a>
         </li>
-        <li class="piece w7 drop" data-kind="Halls">
-          <a href="wall-facets/">
-            <div class="frame" data-frame style="--r:4 / 3"><img src="../assets/images/projects/facets-1.webp" srcset="../assets/images/projects/facets-1-s.webp 760w, ../assets/images/projects/facets-1-m.webp 1280w, ../assets/images/projects/facets-1.webp 1920w" sizes="(max-width: 760px) 100vw, 58vw" alt="Side wall of a small hall with tall triangular panels in oak and petrol blue" width="1920" height="1440" style="object-position: 35% 50%" loading=lazy decoding="async"></div>
-            <h2>Facets in oak and blue</h2>
-            <p>Halls<span>Triangular panels in oak and petrol blue</span></p>
+        <li class="piece w9 right" data-kind="Lobbies">
+          <a href="luminous-ceiling/">
+            <div class="frame" data-frame style="--r:2 / 1"><img src="../assets/images/projects/checks-1.webp" srcset="../assets/images/projects/checks-1-s.webp 760w, ../assets/images/projects/checks-1-m.webp 1280w, ../assets/images/projects/checks-1.webp 2000w" sizes="(max-width: 760px) 100vw, 75vw" alt="Cinema lobby with a checkered ceiling of luminous and dark fields and dark blue walls" width="2000" height="938" style="object-position: 60% 40%" loading=lazy decoding="async"></div>
+            <h2>Lobby with a checkered ceiling</h2>
+            <p>Lobbies<span>Ceiling grid with luminous and dark fields</span></p>
           </a>
         </li>
-        <li class="piece w12" data-kind="Ceilings">
-          <a href="blue-ceiling/">
-            <div class="frame" data-frame style="--r:21 / 9"><img src="../assets/images/projects/blue-1.webp" srcset="../assets/images/projects/blue-1-s.webp 760w, ../assets/images/projects/blue-1-m.webp 1280w, ../assets/images/projects/blue-1.webp 1920w" sizes="(max-width: 760px) 100vw, 100vw" alt="Dark blue ceiling panels in a white grid with round lights, seen from below" width="1920" height="960" loading=lazy decoding="async"></div>
-            <h2>A ceiling in blue</h2>
-            <p>Ceilings<span>Dark blue ceiling panels</span></p>
+        <li class="piece w7" data-kind="Cinemas">
+          <a href="golden-wings/">
+            <div class="frame" data-frame style="--r:3 / 2"><img src="../assets/images/projects/wings-1.webp" srcset="../assets/images/projects/wings-1-s.webp 760w, ../assets/images/projects/wings-1-m.webp 1280w, ../assets/images/projects/wings-1.webp 2000w" sizes="(max-width: 760px) 100vw, 58vw" alt="Cinema with golden and black loungers and folded wall lamps that light slanted panels on both sides" width="2000" height="1333" loading=lazy decoding="async"></div>
+            <h2>Lamps like folded wings</h2>
+            <p>Cinemas<span>Slanted wall panels in gold and dark grey</span></p>
+          </a>
+        </li>
+        <li class="piece w5 drop" data-kind="Cinemas">
+          <a href="lit-columns/">
+            <div class="frame" data-frame style="--r:4 / 3"><img src="../assets/images/projects/columns-1.webp" srcset="../assets/images/projects/columns-1-s.webp 760w, ../assets/images/projects/columns-1-m.webp 1280w, ../assets/images/projects/columns-1.webp 2000w" sizes="(max-width: 760px) 100vw, 42vw" alt="Cinema with rows of blue grey seats between tall dark columns that are lit from behind" width="2000" height="988" loading=lazy decoding="async"></div>
+            <h2>Hall between lit columns</h2>
+            <p>Cinemas<span>Tall dark columns with light behind them</span></p>
+          </a>
+        </li>
+        <li class="piece w8" data-kind="Halls">
+          <a href="marble-hall/">
+            <div class="frame" data-frame style="--r:16 / 10"><img src="../assets/images/projects/marble-1.webp" srcset="../assets/images/projects/marble-1-s.webp 760w, ../assets/images/projects/marble-1-m.webp 1280w, ../assets/images/projects/marble-1.webp 2000w" sizes="(max-width: 760px) 100vw, 67vw" alt="Large bright hall with a white coffered ceiling, striped wall panels and a polished stone floor" width="2000" height="1500" loading=lazy decoding="async"></div>
+            <h2>Hall with a coffered ceiling</h2>
+            <p>Halls<span>White ceiling in deep fields</span></p>
+          </a>
+        </li>
+        <li class="piece w4 low" data-kind="Interiors">
+          <a href="lines-on-timber/">
+            <div class="frame" data-frame style="--r:4 / 3"><img src="../assets/images/projects/lines-1.webp" srcset="../assets/images/projects/lines-1-s.webp 760w, ../assets/images/projects/lines-1-m.webp 1280w, ../assets/images/projects/lines-1.webp 2000w" sizes="(max-width: 760px) 100vw, 33vw" alt="Room with a timber floor and a dark wall on which lines of white light form angles and squares" width="2000" height="1497" loading=lazy decoding="async"></div>
+            <h2>A wall drawn in light</h2>
+            <p>Interiors<span>Dark wall with grooves and lines of light</span></p>
+          </a>
+        </li>
+        <li class="piece w7" data-kind="Cinemas">
+          <a href="tan-and-blue/">
+            <div class="frame" data-frame style="--r:16 / 9"><img src="../assets/images/projects/tan-1.webp" srcset="../assets/images/projects/tan-1-s.webp 760w, ../assets/images/projects/tan-1-m.webp 1280w, ../assets/images/projects/tan-1.webp 2000w" sizes="(max-width: 760px) 100vw, 58vw" alt="Cinema with tan loungers in front, blue seats behind and broad bands of light along the dark ceiling" width="2000" height="1125" style="object-position: 50% 70%" loading=lazy decoding="async"></div>
+            <h2>Tan leather, blue rows</h2>
+            <p>Cinemas<span>Loungers in tan leather, seats in blue</span></p>
+          </a>
+        </li>
+        <li class="piece w5 drop" data-kind="Home Theatres">
+          <a href="gold-arches/">
+            <div class="frame" data-frame style="--r:4 / 3"><img src="../assets/images/projects/arches-gold-1.webp" srcset="../assets/images/projects/arches-gold-1-s.webp 760w, ../assets/images/projects/arches-gold-1-m.webp 1280w, ../assets/images/projects/arches-gold-1.webp 2000w" sizes="(max-width: 760px) 100vw, 42vw" alt="Private cinema with golden arches on red walls, quilted armchairs and a dark red curtain" width="2000" height="1418" loading=lazy decoding="async"></div>
+            <h2>Private cinema with gold arches</h2>
+            <p>Home Theatres<span>Red plaster walls between golden arches</span></p>
+          </a>
+        </li>
+        <li class="piece w12" data-kind="Lobbies">
+          <a href="cinema-lobby/">
+            <div class="frame" data-frame style="--r:2 / 1"><img src="../assets/images/projects/counter-1.webp" srcset="../assets/images/projects/counter-1-s.webp 760w, ../assets/images/projects/counter-1-m.webp 1280w, ../assets/images/projects/counter-1.webp 2000w" sizes="(max-width: 760px) 100vw, 100vw" alt="Concession counter in dark timber under a white ceiling with crossing lines of light" width="2000" height="972" style="object-position: 50% 60%" loading=lazy decoding="async"></div>
+            <h2>Lobby under crossing lines</h2>
+            <p>Lobbies<span>White ceiling with crossing channels of light</span></p>
           </a>
         </li>
       </ul>
     </section>
 
+    <section class="slate sec p-cinemas" id="cinemas" data-tone="dark">
+      <div class="wrap">
+        <header class="head side"><p class="eyebrow">Cinemas</p><h2 data-lines>85 screens across&nbsp;Gujarat.</h2><p class="lead" data-in>The cinemas on our list so far, with their towns. There are many&nbsp;more.</p></header>
+        <ul class="cinema-list">
+          <li><b>Time Cinemas</b><span>Surat, Sanand, Anand, Ahmedabad, Patan, Himatnagar</span><i>20 screens</i></li>
+          <li><b>AB Miniplex</b><span></span><i>15 screens</i></li>
+          <li><b>Cosmoplex</b><span>Rajkot</span><i>5 screens</i></li>
+          <li><b>Vijay Cinema</b><span>Bavla, Tharad, Bhildi, Patan</span><i>5 screens</i></li>
+          <li><b>Apple Multiplex</b><span>Ahmedabad</span><i>5 screens</i></li>
+          <li><b>I.R.K Cinema</b><span></span><i>5 screens</i></li>
+          <li><b>Wow Multiplex</b><span></span><i>5 screens</i></li>
+          <li><b>Suraj Multiplex</b><span>Junagadh</span><i>5 screens</i></li>
+          <li><b>Revolution</b><span>Ahmedabad</span><i>4 screens</i></li>
+          <li><b>Conn Plex</b><span></span><i>3 screens</i></li>
+          <li><b>Novelo Multiplex</b><span>Petlad</span><i>3 screens</i></li>
+          <li><b>SKY Multiplex</b><span>Morbi</span><i>3 screens</i></li>
+          <li><b>Mehul Cinemex</b><span>Jamnagar</span><i>3 screens</i></li>
+          <li><b>A World</b><span>Botad</span><i>2 screens</i></li>
+          <li><b>Bohra Cinemas</b><span>Siddhpur</span><i>2 screens</i></li>
+          <li><b>Coconut Cinema</b><span>Ahmedabad</span><i></i></li>
+        </ul>
+      </div>
+    </section>
+
     <section class="mist p-behind" data-tone="mist">
       <div class="p-behind-text">
-        <h2 data-lines>What a picture does not&nbsp;show</h2>
-        <p class="lead" data-in>Behind the panels in these pictures stand battens, wool and fleece. Pull the wall apart, or give it another&nbsp;face.</p>
+        <div class="head"><p class="eyebrow">Construction</p><h2 data-lines>What a picture does not&nbsp;show.</h2><p class="lead" data-in>Behind a wall of panels stand battens, wool and fleece. Pull the wall apart, or give it another&nbsp;face.</p></div>
         <div class="bench-faces" data-for="behind" role="group" aria-label="Face of the wall panel"><button type="button" data-face="timber" aria-pressed="false"><i class="face-timber"></i>Grooved timber</button><button type="button" data-face="holes" aria-pressed="false"><i class="face-holes"></i>Perforated timber</button><button type="button" data-face="fabric" aria-pressed="true"><i class="face-fabric"></i>Fabric</button><button type="button" data-face="woodwool" aria-pressed="false"><i class="face-woodwool"></i>Woodwool</button><button type="button" data-face="felt" aria-pressed="false"><i class="face-felt"></i>Felt</button></div>
         <ol class="bench-parts " data-for="behind"><li><button type="button" data-part="0" aria-pressed="false"><b>1</b>Wall</button></li><li><button type="button" data-part="1" aria-pressed="false"><b>2</b>Battens</button></li><li><button type="button" data-part="2" aria-pressed="false"><b>3</b>Mineral wool</button></li><li><button type="button" data-part="3" aria-pressed="false"><b>4</b>Black fleece</button></li><li hidden><button type="button" data-part="4" aria-pressed="false"><b>5</b>Grooved timber</button></li><li hidden><button type="button" data-part="5" aria-pressed="false"><b>5</b>Perforated timber</button></li><li><button type="button" data-part="6" aria-pressed="false"><b>5</b>Fabric panels</button></li><li hidden><button type="button" data-part="7" aria-pressed="false"><b>5</b>Woodwool boards</button></li><li hidden><button type="button" data-part="8" aria-pressed="false"><b>5</b>Polyester felt</button></li></ol>
-        <a class="button line" href="../services/#panelling">More about panelling</a>
+        <a class="button" href="../services/#panelling">More about panelling</a>
       </div>
       <div class="bench behind-bench" id="behind" data-model="panel" data-face="fabric" data-span=".3 .62"><img class="bench-still" src="../assets/images/bench/panel-fabric.webp" alt="A wall with fabric panels taken apart: wall, battens, mineral wool, black fleece and panels" width="1200" height="900" loading=lazy decoding="async"><canvas class="bench-view" aria-hidden="true"></canvas><div class="bench-dots" aria-hidden="true"></div><label class="bench-way"><span>As you see it</span><input type="range" min="0" max="100" value="100" aria-label="Take the wall apart"><span>What is behind it</span></label></div>
     </section>
 
-    <section class="slate closing" data-tone="dark">
-      <div class="wrap closing-grid">
-        <h2 data-lines>Do you have a room like one of&nbsp;these?</h2>
-        <div class="closing-side"><p>Send us a few words and, if you like, the name of the project that comes&nbsp;closest.</p><div class="actions"><a class="button" href="../contact/"><span>Start a project</span></a><a class="button line" href="../services/">See our services</a></div></div>
-      </div>
+    <section class="paper sec closing" data-tone="light">
+      <div class="wrap"><header class="head side"><p class="eyebrow">Your project</p><h2 data-lines>Do you have a room like one of&nbsp;these?</h2><div><p class="lead">Send us a few words and, if you like, the name of the project that comes&nbsp;closest.</p><div class="actions"><a class="button prime" href="../contact/"><span>Start a New Project</span><svg class="icon run" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g></svg></a><a class="button line" href="../services/">See our services</a></div></div></header></div>
     </section>
   </main>
 
 
   <footer class="end slate" data-tone="dark">
+    <div class="seats" aria-hidden="true"><svg viewBox="0 0 1600 560" preserveAspectRatio="xMidYMin slice"><path class="seats-stage" pathLength="1" d="M330 6C470 104 640 122 800 122S1130 104 1270 6"/><g class="seats-rows"><path style="--r:0" stroke-dasharray="24.25 6.79" d="M226.1 -2.6A800 800 0 0 0 560.5 203.3"/><path style="--r:0" stroke-dasharray="24.31 6.81" d="M588.2 211.4A800 800 0 0 0 1011.8 211.4"/><path style="--r:0" stroke-dasharray="24.25 6.79" d="M1039.5 203.3A800 800 0 0 0 1373.9 -2.6"/><path style="--r:1" stroke-dasharray="25.26 7.07" d="M200.2 36.7A846 846 0 0 0 550.4 248.4"/><path style="--r:1" stroke-dasharray="25.32 7.09" d="M579.3 256.7A846 846 0 0 0 1020.7 256.7"/><path style="--r:1" stroke-dasharray="25.26 7.07" d="M1049.6 248.4A846 846 0 0 0 1399.8 36.7"/><path style="--r:2" stroke-dasharray="24.33 6.81" d="M175.2 76.6A892 892 0 0 0 540.8 293.5"/><path style="--r:2" stroke-dasharray="24.51 6.86" d="M570.7 302.0A892 892 0 0 0 1029.3 302.0"/><path style="--r:2" stroke-dasharray="24.33 6.81" d="M1059.2 293.5A892 892 0 0 0 1424.8 76.6"/><path style="--r:3" stroke-dasharray="25.19 7.05" d="M151.1 117.3A938 938 0 0 0 531.5 338.7"/><path style="--r:3" stroke-dasharray="25.38 7.11" d="M562.5 347.4A938 938 0 0 0 1037.5 347.4"/><path style="--r:3" stroke-dasharray="25.19 7.05" d="M1068.5 338.7A938 938 0 0 0 1448.9 117.3"/><path style="--r:4" stroke-dasharray="24.25 6.79" d="M127.8 158.6A984 984 0 0 0 522.6 384.1"/><path style="--r:4" stroke-dasharray="24.54 6.87" d="M554.7 392.9A984 984 0 0 0 1045.3 392.9"/><path style="--r:4" stroke-dasharray="24.25 6.79" d="M1077.4 384.1A984 984 0 0 0 1472.2 158.6"/><path style="--r:5" stroke-dasharray="24.98 6.99" d="M105.5 200.6A1030 1030 0 0 0 514.2 429.5"/><path style="--r:5" stroke-dasharray="25.28 7.08" d="M547.3 438.5A1030 1030 0 0 0 1052.7 438.5"/><path style="--r:5" stroke-dasharray="24.98 6.99" d="M1085.8 429.5A1030 1030 0 0 0 1494.5 200.6"/><path style="--r:6" stroke-dasharray="25.67 7.19" d="M84.1 243.2A1076 1076 0 0 0 506.1 475.1"/><path style="--r:6" stroke-dasharray="24.43 6.84" d="M540.2 484.2A1076 1076 0 0 0 1059.8 484.2"/><path style="--r:6" stroke-dasharray="25.67 7.19" d="M1093.9 475.1A1076 1076 0 0 0 1515.9 243.2"/></g><g class="seats-rows seats-lit"><path style="--r:0" stroke-dasharray="24.25 6.79" d="M226.1 -2.6A800 800 0 0 0 560.5 203.3"/><path style="--r:0" stroke-dasharray="24.31 6.81" d="M588.2 211.4A800 800 0 0 0 1011.8 211.4"/><path style="--r:0" stroke-dasharray="24.25 6.79" d="M1039.5 203.3A800 800 0 0 0 1373.9 -2.6"/><path style="--r:1" stroke-dasharray="25.26 7.07" d="M200.2 36.7A846 846 0 0 0 550.4 248.4"/><path style="--r:1" stroke-dasharray="25.32 7.09" d="M579.3 256.7A846 846 0 0 0 1020.7 256.7"/><path style="--r:1" stroke-dasharray="25.26 7.07" d="M1049.6 248.4A846 846 0 0 0 1399.8 36.7"/><path style="--r:2" stroke-dasharray="24.33 6.81" d="M175.2 76.6A892 892 0 0 0 540.8 293.5"/><path style="--r:2" stroke-dasharray="24.51 6.86" d="M570.7 302.0A892 892 0 0 0 1029.3 302.0"/><path style="--r:2" stroke-dasharray="24.33 6.81" d="M1059.2 293.5A892 892 0 0 0 1424.8 76.6"/><path style="--r:3" stroke-dasharray="25.19 7.05" d="M151.1 117.3A938 938 0 0 0 531.5 338.7"/><path style="--r:3" stroke-dasharray="25.38 7.11" d="M562.5 347.4A938 938 0 0 0 1037.5 347.4"/><path style="--r:3" stroke-dasharray="25.19 7.05" d="M1068.5 338.7A938 938 0 0 0 1448.9 117.3"/><path style="--r:4" stroke-dasharray="24.25 6.79" d="M127.8 158.6A984 984 0 0 0 522.6 384.1"/><path style="--r:4" stroke-dasharray="24.54 6.87" d="M554.7 392.9A984 984 0 0 0 1045.3 392.9"/><path style="--r:4" stroke-dasharray="24.25 6.79" d="M1077.4 384.1A984 984 0 0 0 1472.2 158.6"/><path style="--r:5" stroke-dasharray="24.98 6.99" d="M105.5 200.6A1030 1030 0 0 0 514.2 429.5"/><path style="--r:5" stroke-dasharray="25.28 7.08" d="M547.3 438.5A1030 1030 0 0 0 1052.7 438.5"/><path style="--r:5" stroke-dasharray="24.98 6.99" d="M1085.8 429.5A1030 1030 0 0 0 1494.5 200.6"/><path style="--r:6" stroke-dasharray="25.67 7.19" d="M84.1 243.2A1076 1076 0 0 0 506.1 475.1"/><path style="--r:6" stroke-dasharray="24.43 6.84" d="M540.2 484.2A1076 1076 0 0 0 1059.8 484.2"/><path style="--r:6" stroke-dasharray="25.67 7.19" d="M1093.9 475.1A1076 1076 0 0 0 1515.9 243.2"/></g></svg></div>
     <div class="wrap end-top">
-      <div class="end-name">
-        <a href="../" aria-label="Khushnuma Enterprise, home"><img src="../assets/images/logo.svg" alt="" width="260" height="90" loading="lazy"></a>
-        <p>Acoustics, interiors and construction, planned and built by one&nbsp;team.</p>
-      </div>
-      <div>
+      <a class="end-mark" href="../" aria-label="Khushnuma Enterprise, home"><img src="../assets/images/khushnuma-mark.svg" alt="" width="112" height="112" loading="lazy"></a>
+      <nav aria-label="Pages">
         <h2>Pages</h2>
         <ul class="two">
           <li><a href="../about/">About Us</a></li>
@@ -176,42 +246,36 @@
           <li><a href="../services/">Services</a></li>
           <li><a href="../vr-visualisation/">VR Visualisation</a></li>
           <li><a href="../products/">Products</a></li>
-          <li><a href="https://www.ecotoneacoustics.com/career.html">Career</a></li>
+          <li><a href="../contact/">Contact Us</a></li>
         </ul>
-      </div>
+      </nav>
       <div>
         <h2>Talk to us</h2>
         <ul>
-          <li><a href="tel:+917990945511">+91 79909 45511</a></li>
-          <li><a href="https://wa.me/919727710701?text=Hello%20Khushnuma%2C%20I%20have%20a%20question%20about%20a%20room." target="_blank" rel="noopener">WhatsApp</a></li>
-          <li><a class="whole" href="mailto:marketing@ecotoneacoustics.com">marketing@ecotoneacoustics.com</a></li>
+          <li><a href="tel:+919913614140">+91 99136 14140</a></li>
+          <li><a href="tel:+919724171914">+91 97241 71914</a></li>
+          <li><a href="https://wa.me/917878135372" target="_blank" rel="noopener">+91 78781 35372 <small>WhatsApp</small></a></li>
+          <li><a class="whole" href="mailto:khushnumaenterprise@gmail.com">khushnumaenterprise@gmail.com</a></li>
         </ul>
       </div>
-      <address>
-        <h2>Visit us</h2>
-        912/913, Aron Spectra, behind Rajpath Rangoli Road, Bodakdev, Ahmedabad 380054
-        <a href="https://maps.app.goo.gl/gnHGGCwpEhJojNfs9">Open in Maps</a>
-      </address>
+      <address><h2>Office</h2>GF, 19, Lal Bibi Chowk, near Faruke Azam School, Fatehwadi, Sarkhej, Ahmedabad 380055, Gujarat<a href="https://www.google.com/maps/search/?api=1&query=Lal+Bibi+Chowk+Fatehwadi+Sarkhej+Ahmedabad+380055">Open in Maps</a></address>
+      <address><h2>Godown</h2>Plot No. 4, Sharif Park, Survey No. 23, near Masjid E Husain, opp. Sangam Cinema, Sarkhej, Ahmedabad 380055<a href="https://www.google.com/maps/search/?api=1&query=Sharif+Park+Sarkhej+Ahmedabad+380055">Open in Maps</a></address>
     </div>
-    <div class="end-hall">
-      <picture>
-        <source media="(max-width: 760px)" srcset="../assets/images/footer/hall-tall-s.webp 800w, ../assets/images/footer/hall-tall.webp 1200w" sizes="100vw" width="1200" height="960">
-        <img src="../assets/images/footer/hall-wide.webp" srcset="../assets/images/footer/hall-wide-m.webp 1440w, ../assets/images/footer/hall-wide.webp 2400w" sizes="100vw" alt="An auditorium seen from the last row: the seats, the stage with its projection screen, oak walls and a ceiling of timber fins" width="2400" height="1104" loading="lazy" decoding="async">
-      </picture>
-      <i></i><i></i>
-    </div>
-    <div class="wrap end-line"><p>Khushnuma Enterprise</p><p class="end-social"><a href="https://www.instagram.com/ecotone.acoustics">Instagram</a><a href="https://www.facebook.com/ecotone222?mibextid=ZbWKwL">Facebook</a><a href="https://in.linkedin.com/in/kalpesh-patel-jitu-ecotone-acoustics-606a5055">LinkedIn</a></p><p class="end-legal"><a href="../privacy-policy/">Privacy Policy</a><a href="../terms/">Terms &amp; Conditions</a></p><a class="end-up" href="#start">Back to top</a></div>
+    <div class="wrap end-line"><p class="end-legal"><a href="../privacy-policy/">Privacy Policy</a><a href="../terms/">Terms &amp; Conditions</a></p><a class="end-up" href="#start">Back to top <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l0 14"/><path d="M18 11l-6 -6"/><path d="M6 11l6 -6"/></svg></a></div>
   </footer>
 
   <script src="../js/config.js" defer></script>
+  <script src="../js/opening.js" defer></script>
   <script src="../vendor/gsap.min.js" defer></script>
   <script src="../vendor/ScrollTrigger.min.js" defer></script>
   <script src="../vendor/SplitText.min.js" defer></script>
   <script src="../vendor/lenis.min.js" defer></script>
   <script src="../js/quote.js" defer></script>
   <script src="../js/header.js" defer></script>
+  <script src="../js/looks.js" defer></script>
   <script src="../js/motion.js" defer></script>
   <script src="../js/cursor.js" defer></script>
+  <script src="../js/icons.js" defer></script>
   <script src="../js/bench.js" defer></script>
   <script src="../js/form.js" defer></script>
   <script src="../js/inner.js" defer></script>

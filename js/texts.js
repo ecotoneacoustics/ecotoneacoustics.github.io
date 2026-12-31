@@ -30,12 +30,13 @@
       }
     }
   }
-  ECO.filmTexts = {
+  KE.filmTexts = {
     opening (tl) {
-      const W = (t) => ECO.film(t, 1), { set, chapter, line } = words(tl, 'opening'), foot = $('.veil-opening .shade-foot')
+      const W = (t) => KE.film(t, 1), { set, chapter, line } = words(tl, 'opening'), foot = $('.veil-opening .shade-foot')
       // the headline leaves upwards, the row below it downwards, and the camera begins to show the hall
       tl.to('.hint', { autoAlpha: 0, duration: .22 }, .06); tl.to('.tune', { autoAlpha: 0, duration: .2 }, .06)
       tl.to('.hero-head', { y: () => -innerHeight * .2, duration: .95, ease: 'power1.in' }, .08); tl.to('.hero-head', { opacity: 0, duration: .5, ease: 'power1.in' }, .36)
+      tl.to('.hero-shots', { y: () => -innerHeight * .1, autoAlpha: 0, duration: .5, ease: 'power1.in' }, .1)
       tl.to('.hero-base', { y: () => innerHeight * .1, opacity: 0, duration: .5, ease: 'power1.in' }, .06); tl.set('.hero', { visibility: 'hidden' }, 1.24)
       // names of the building stages
       set('.steps', { visibility: 'visible' }, 1.05); tl.fromTo('.steps', { opacity: 0 }, { opacity: 1, duration: .3, immediateRender: true }, 1.05); tl.to('.steps', { opacity: 0, duration: .3 }, 7.15); tl.fromTo(foot, { opacity: 0 }, { opacity: .55, duration: .5, immediateRender: true }, 1.6); tl.to(foot, { opacity: 0, duration: .4 }, 7.05); set('.steps', { visibility: 'hidden' }, 7.46)
@@ -49,11 +50,11 @@
       line('listening', '.copy > *', W(20.95), W(21.75), '.shade-corner', 1)
     },
     office (tl) {
-      const W = (t) => ECO.film(t, 2), { chapter, line } = words(tl, 'office')
+      const W = (t) => KE.film(t, 2), { chapter, line } = words(tl, 'office')
       line('office-bare', '.copy > *', .02, 1.0, '.shade-corner', .85); chapter('office-ceiling', 1.3, 2.08, '.shade-foot', 1); chapter('partition', W(3.35), W(4.75), '.shade-left', 1); line('office-calm', '.copy > *', W(6.42), W(7.08), '.shade-corner', 1)
     },
     classroom (tl) {
-      const W = (t) => ECO.film(t, 3), { line } = words(tl, 'classroom')
+      const W = (t) => KE.film(t, 3), { line } = words(tl, 'classroom')
       line('class-bare', '.copy > *', .02, .98, '.shade-corner', .85); line('class-ceiling', '.copy > *', 1.25, 2.08, '.shade-corner', .9); line('last-row', '.copy > *', W(3.45), W(4.38), '.shade-corner', 1)
     }
   }

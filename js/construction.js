@@ -2,7 +2,7 @@
    It has no memory: the same numbers always give the same picture, so scrolling back plays the film backwards. */
 (function () {
   'use strict'
-  const { clamp, smooth, smoother, out, stagger, lerp } = ECO
+  const { clamp, smooth, smoother, out, stagger, lerp } = KE
   class Construction {
     constructor (hall, seats, drawing) {
       this.h = hall; this.seats = seats; this.drawing = drawing; this.keys = []
@@ -83,12 +83,12 @@
     level (i) { return .17 + .34 * i }
   }
   const along = (z) => clamp((13.6 + z) / 22.6)
-  ECO.Construction = Construction
+  KE.Construction = Construction
 })()
 /* Pointing at the ceiling: the slat under the pointer lights up. */
 ;(function () {
   'use strict'
-  const P = ECO.Construction.prototype
+  const P = KE.Construction.prototype
   /** the line of points along a slat, taken from its own geometry */
   P.line = function (p) {
     if (p.line) return p.line

@@ -33,7 +33,7 @@
       const li = document.createElement('li'), a = document.createElement('a'), t = document.createElement('span'), s = document.createElement('small'), m = document.createElement('input'), x = document.createElement('button'), root = document.documentElement.dataset.root || '../'
       if (q.image && /^[\w/.-]+$/.test(q.image)) { const i = new Image(); i.src = root + q.image; i.alt = ''; i.width = 72; i.height = 54; a.append(i) } a.href = root + 'products/#' + encodeURIComponent(q.product || ''); t.textContent = q.name; s.textContent = q.choice || ''; t.append(s); a.append(t)
       m.type = 'text'; m.placeholder = 'Amount, m²'; m.value = q.amount || ''; m.maxLength = 40; m.setAttribute('aria-label', `Amount of ${q.name}`); m.addEventListener('input', () => Q.amount(q.id, m.value))
-      x.type = 'button'; x.setAttribute('aria-label', `Take ${q.name} off the list`); x.innerHTML = '<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="m4 4 10 10M14 4 4 14"/></svg>'; x.addEventListener('click', () => Q.drop(q.id)); li.append(a, m, x); return li
+      x.type = 'button'; x.setAttribute('aria-label', `Take ${q.name} off the list`); x.innerHTML = ICON.x; x.addEventListener('click', () => Q.drop(q.id)); li.append(a, m, x); return li
     }
     Q.on((list) => { chosen.hidden = !list.length; count = list.length; if (count <= FEW) all = false; const y = L.scrollTop; L.replaceChildren(...list.map(line)); L.scrollTop = y; $('[data-count]', chosen).textContent = `(${count})`; cut() })
     if (Q.list().length) field('about').placeholder = 'For example: a meeting room, about 5 by 7 m, needed in March'
@@ -47,7 +47,7 @@
 
   function row (p, fixed) {
     const li = document.createElement('li'), a = document.createElement('i'), n = document.createElement('span'), s = document.createElement('small'); a.textContent = kind(p.file).slice(0, 4); a.setAttribute('aria-hidden', 'true'); n.textContent = p.file.name; s.textContent = size(p.file.size); li.append(a, n, s)
-    if (!fixed) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Remove ${p.file.name}`); b.innerHTML = '<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="m4 4 10 10M14 4 4 14"/></svg>'; b.addEventListener('click', () => { const i = papers.indexOf(p); papers.splice(i, 1); note.textContent = ''; draw(); ($$('button', list)[Math.min(i, papers.length - 1)] || pick).focus() }); li.append(b) }
+    if (!fixed) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Remove ${p.file.name}`); b.innerHTML = ICON.x; b.addEventListener('click', () => { const i = papers.indexOf(p); papers.splice(i, 1); note.textContent = ''; draw(); ($$('button', list)[Math.min(i, papers.length - 1)] || pick).focus() }); li.append(b) }
     return li
   }
   const draw = () => { list.replaceChildren(...papers.map(p => row(p))); list.hidden = !papers.length }

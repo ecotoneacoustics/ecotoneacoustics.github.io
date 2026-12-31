@@ -3,7 +3,7 @@
    the hanging ceilings and the bars of the window are made new for every size, with real panel widths and distances. */
 (function () {
   'use strict'
-  const V = ECO.VR, { ROOMS } = V, { clamp } = ECO, BASE = [5.2, 4.8, 2.8]
+  const V = KE.VR, { ROOMS } = V, { clamp } = KE, BASE = [5.2, 4.8, 2.8]
   // the lines in the middle size, metres. x: along the room, y: from the window to the feature wall, z: up. Between some of them the room stretches
   const X = [-2.6, -1.9, 1.9, 2.6], Y = [-2.4, -1.6, -1.15, 1.05, 1.25, 2.4], Z = [0, 2.25, 2.65, 2.8]
   const LIMIT = [[4, 12], [4.3, 10], [2.5, 4.5]]
@@ -19,7 +19,7 @@
       { id: 'ceiling', name: 'Ceiling', from: ['mineral-tile', 'felt-baffle', 'slatted-timber', 'woodwool-board', 'metal-tile'], pieces: { 'mineral-tile': /^New_tiles/, 'metal-tile': /^New_tiles/, 'woodwool-board': /^New_tiles/, 'felt-baffle': /^New_baffles/, 'slatted-timber': /^New_slats/ }, surfaces: [['Top_New', 0], ['Top_New_B', 1], ['Top_D', 0], ['Top_Timber', 0, .45]] },
       { id: 'paint', name: 'Wall colour', surfaces: [['Paint_White', 0]], from: ['paint'] }],
     looks: [['Calm', { floor: 'linen sand', walls: 'felt-panel mist', ceiling: 'mineral-tile white', paint: 'paint chalk' }], ['Boardroom', { floor: 'arcs petrol', walls: 'slatted-timber walnut', ceiling: 'felt-baffle graphite', paint: 'paint linen' }], ['Warm', { floor: 'laminate-floor oak', walls: 'fabric-panel sand', ceiling: 'slatted-timber oak', paint: 'paint chalk' }]] }
-  ECO.ROOMS.ROOMS.own = { kb: [0, 90], box: [[-2.6, 0, -2.4], [2.6, 2.8, 2.4]], shine: [0, 1.45, 0], picture: 'trees', view: [13.6, -21, 42, 1], height: [-3.3, 13.4] }
+  KE.ROOMS.ROOMS.own = { kb: [0, 90], box: [[-2.6, 0, -2.4], [2.6, 2.8, 2.4]], shine: [0, 1.45, 0], picture: 'trees', view: [13.6, -21, 42, 1], height: [-3.3, 13.4] }
 
   const own = V.own = {
     /** puts the pieces of the file into the hall, and a place for each covering */
@@ -59,7 +59,7 @@
     area (room, id) { const [L, W, H] = room.spec.size; return { floor: L * W, ceiling: L * W, walls: L * H }[id] || 0 },
     /** what is made new for every size */
     make (room, [L, W, H], N) {
-      const P = [], T = [], B = [], G = [], A = [], I = [], { hall } = room, part = (n) => hall.part(n).index, surf = (n) => ECO.surfaces[n].id
+      const P = [], T = [], B = [], G = [], A = [], I = [], { hall } = room, part = (n) => hall.part(n).index, surf = (n) => KE.surfaces[n].id
       const wall = (x, y) => own.wall(clamp(move(x, N.X, FROM.X), -2.59, 2.59), clamp(move(y, N.Z, FROM.Z), .01, 2.79)), top = (x, z) => own.top(clamp(move(x, N.X, FROM.X), -2.59, 2.59), clamp(-move(-z, N.Y, FROM.Y), -2.39, 2.39))
       /** a block from a to b. faces: which of its sides, each with its surface; light: where its light comes from; c: a small slope at the edges of the front */
       const side = (p, n, s, q, light) => { const k = P.length / 3; for (const [x, y, z] of p) { P.push(x, y, z); T.push(n[0] * 127, n[1] * 127, n[2] * 127, 0); G.push(0, 0); B.push(...light(x, y, z)); A.push(q, s, .5) } I.push(k, k + 1, k + 2, k, k + 2, k + 3) }

@@ -94,7 +94,7 @@ vec3 finish(vec3 n) {
   /** takes the shader of the website and lets every point look its material up by itself, so a new one can spread over the old one */
   function shaders () {
     const swap = (s, a, b) => { if (s.split(a).length !== 2) throw new Error('vr shader: ' + a.slice(0, 50)); return s.split(a).join(b) }
-    let v = ECO.glsl.PART_VERT, f = ECO.glsl.PART_FRAG
+    let v = KE.glsl.PART_VERT, f = KE.glsl.PART_FRAG
     v = swap(v, 'flat out vec4 vA, vB, vC; ', 'flat out int vM; '); v = swap(v, ' flat out vec2 vSoak;', ''); v = swap(v, v.slice(v.indexOf('  vA = texelFetch'), v.indexOf('.xy;\n', v.indexOf('  vA = texelFetch')) + 5), '  vM = m;\n')
     f = swap(f, 'flat in vec4 vA, vB, vC; ', 'flat in int vM; '); f = swap(f, ' flat in vec2 vSoak;', '\nuniform sampler2D uSurf, uSurfB; uniform vec4 uWipe; vec4 sA, sB, sC, sD;')
     f = f.replace(/\bvA\b/g, 'sA').replace(/\bvB\b/g, 'sB').replace(/\bvC\b/g, 'sC').replace(/\bvSoak\b/g, 'sD')
@@ -109,5 +109,5 @@ vec3 finish(vec3 n) {
     f = swap(f, '  if (uRaw > .5) { o =', '  if (uRaw > 1.5) { o = vec4(sD.x / 255., 0., 0., 1.); return; }\n  if (uRaw > .5) { o =')
     return [v, f]
   }
-  ECO.finish = { row: finish, weave, shaders, EXTRA, N, patterned, lin }
+  KE.finish = { row: finish, weave, shaders, EXTRA, N, patterned, lin, glsl: FINISH }
 })()

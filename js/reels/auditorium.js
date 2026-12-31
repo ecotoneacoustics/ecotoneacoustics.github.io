@@ -2,11 +2,11 @@
    The lights go down, a line of light opens the double door beside the stage, and the lamps of the passage run ahead of the visitor to the mini theatre, where they come on in the dark. From there the camera rises to the model of all rooms (js/zoom.js).
    Times are walk time: 1 = one step of scrolling. Where the walk stops, single components are told (js/stories.js). What moves then is written with story(): its name, and steps after its beginning. What opens when an annotation is clicked is not here but in `inside` in js/stories.js.
    Sound is drawn in this reel only: in the hall and in the mini theatre, and in both it is gone before the way out opens. */
-ECO.reel('opening', 0, ECO.after(ECO.film(21.8, 1)), [[.72, 'ready'], [ECO.film(9.4, 1), 'shell'], [ECO.film(14.3, 1), 'rooms'], [ECO.film(14.4, 1), 'ways']], {
+KE.reel('opening', 0, KE.after(KE.film(21.8, 1)), [[.72, 'ready'], [KE.film(9.4, 1), 'shell'], [KE.film(14.3, 1), 'rooms'], [KE.film(14.4, 1), 'ways']], {
   // what is different in the second half of the picture: the finished hall beside the bare one
   B: { strip: 0, shell: 0, house: .5, wallLamps: .85, ceilLamps: .85, stageLamps: .9, calm: 1 }
 }, (film) => {
-  const { E } = film, walk = (t) => ECO.film(t, 1), to = (v, at, d, ease) => film.to(v, walk(at), d, ease), set = (v, at) => film.set(v, walk(at)), story = (id, build, shot) => { const at = ECO.beat(id, shot); build({ to: (v, more, d, ease) => film.to(v, at + more, d, ease), set: (v, more) => film.set(v, at + more) }) }
+  const { E } = film, walk = (t) => KE.film(t, 1), to = (v, at, d, ease) => film.to(v, walk(at), d, ease), set = (v, at) => film.set(v, walk(at)), story = (id, build, shot) => { const at = KE.beat(id, shot); build({ to: (v, more, d, ease) => film.to(v, at + more, d, ease), set: (v, more) => film.set(v, at + more) }) }
   // ---- opening to foundation
   to({ lines: 1 }, .1, .9, 'power1.in'); to({ floor: 1 }, .75, 1.15, 'power1.inOut'); to({ house: .20 }, .8, .9); to({ stage: 1 }, 1.25, .85); to({ stageLamps: .9 }, 1.85, .5)
   // ---- walls
@@ -38,5 +38,5 @@ ECO.reel('opening', 0, ECO.after(ECO.film(21.8, 1)), [[.72, 'ready'], [ECO.film(
   set({ theatre: 1, theatreLamps: 1, row: 0, screen: 0 }, 16.35); to({ screen: 1 }, 18.35, .6, 'power1.inOut'); to({ row: 1 }, 18.8, 1.15, 'sine.inOut')
 
   // ---- out through the open ceiling: all rooms from outside
-  ECO.wayOut(film, 1, walk(21.8), { place: 0, doors: 0 })
+  KE.wayOut(film, 1, walk(21.8), { place: 0, doors: 0 })
 })

@@ -1,13 +1,13 @@
 /* The annotation of a component can be opened. The camera goes close, the component comes apart, and the list in the annotation names its layers. Each line of the list is a button: it leads to its own part.
-   Nothing here is moved by the scroll bar. What opens lies over the numbers of the film (ECO.state) and goes back again when the annotation is closed or the visitor scrolls on.
+   Nothing here is moved by the scroll bar. What opens lies over the numbers of the film (KE.state) and goes back again when the annotation is closed or the visitor scrolls on.
    Which numbers, and where the camera goes: `inside` in js/stories.js. How the camera gets there: Rig.inside() in js/camera.js. */
 (function () {
   'use strict'
   const AWAY = .32                                       // steps of scrolling after which an open annotation closes by itself
-  ECO.Legend = class {
+  KE.Legend = class {
     constructor (say = () => {}) {
       this.say = say; this.near = { v: 0 }; this.own = {}; this.on = null; this.beat = null; this.part = 0; this.since = 0
-      for (const b of ECO.BEATS) {
+      for (const b of KE.BEATS) {
         const el = document.querySelector(`[data-beat="${b.id}"]`); if (!el || !b.inside) continue
         const knob = el.querySelector('.inside-open'), rows = [...el.querySelectorAll('.inside-list button')], pull = el.querySelector('.inside-pull input'); b.legend = { el, knob, rows, pull }; knob.hidden = false
         knob.addEventListener('click', () => this.on === b ? this.close() : this.open(b)); rows.forEach((r, i) => r.addEventListener('click', () => this.pick(i)))
@@ -30,7 +30,7 @@
       const b = this.beat, v = this.near.v; if (!b) return
       if (this.on) { if (this.since === null) this.since = now; if (s.reel !== b.reel || Math.abs(now - this.since) > AWAY || now > b.last + .02 || now < b.start) this.close(true) }
       if (s.reel !== b.reel || (!this.on && v < 1e-4)) { if (s.reel !== b.reel) { gsap.killTweensOf(this.near); this.near.v = 0; if (this.on) { this.shut(this.on); this.on = null } } this.beat = null; return }
-      for (const k in this.own) s[k] = ECO.lerp(s[k], this.own[k], v); s.near = v; s.nearOf = b.i; s.part = this.part
+      for (const k in this.own) s[k] = KE.lerp(s[k], this.own[k], v); s.near = v; s.nearOf = b.i; s.part = this.part
     }
   }
 })()

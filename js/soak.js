@@ -6,7 +6,7 @@
   // from: where the sound comes from, y: height of the sheet, half: half the width of the panel, wide: half the width of the sound in front of it, step: metres between two fronts, start: where they begin to be seen
   const PLACES = { hall: { from: [21.6, 2.42, -4.035], half: .47, wide: 1.25, step: .26, start: 24.9, end: 28 }, theatre: { from: [43.8, 1.0, -16.62], half: .62, wide: .95, step: .19, start: 46.0, end: 48 } }
   /* The sound is drawn as it would look on still water: a level sheet through the middle of the panel, with one bright line for every front */
-  ECO.Soak = class {
+  KE.Soak = class {
     constructor (name) {
       const o = this.o = PLACES[name], g = new THREE.BufferGeometry(), x0 = o.start, x1 = o.end, z0 = o.from[2] - o.wide, z1 = o.from[2] + o.wide, y = o.from[1]; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(...o.from), 9)
       g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z0, x1, y, z1, x0, y, z1], 3)); this.u = { uLayer: { value: new THREE.Vector3() }, uRun: { value: 0 }, uOn: { value: 0 } }
@@ -34,7 +34,7 @@ void main () {
 /* The double door between the hall and the passage. Before it opens, light shows in the joint of its two leaves: a thin line that grows from the middle, gets brighter and spreads as the leaves move apart. */
 ;(function () {
   'use strict'
-  ECO.Seam = class {
+  KE.Seam = class {
     constructor () {
       const g = new THREE.BufferGeometry(); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(27.74, 1.78, -8.58), 4); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1], 2)); this.u = { uSeam: { value: new THREE.Vector3() } }
       this.mesh = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: 203, uniforms: this.u,
@@ -45,6 +45,6 @@ void main () {                                                                  
   float edge = smoothstep(2.6, 1.4, abs(vAt.x)) * smoothstep(2.7, 1.9, abs(vAt.y)); o = vec4((vec3(1., .86, .66) * core + vec3(1., .62, .30) * halo) * uSeam.x * edge * (vAt.y < -1.77 ? .35 : 1.), 1.);
 }` })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 10; this.mesh.visible = false; this.mesh.name = 'Seam'
     }
-    set (s) { const on = s.reel === 1 && s.hallOn ? s.seam : 0; this.mesh.visible = on > .003; const open = ECO.smoother(s.doors) * .955; this.u.uSeam.value.set(on * (1 - ECO.smooth(s.doors * 1.15)) * 1.3, open, ECO.smooth(s.seam * 1.1)) }
+    set (s) { const on = s.reel === 1 && s.hallOn ? s.seam : 0; this.mesh.visible = on > .003; const open = KE.smoother(s.doors) * .955; this.u.uSeam.value.set(on * (1 - KE.smooth(s.doors * 1.15)) * 1.3, open, KE.smooth(s.seam * 1.1)) }
   }
 })()

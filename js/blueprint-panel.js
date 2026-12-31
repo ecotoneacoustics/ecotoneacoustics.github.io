@@ -1,8 +1,8 @@
 /* The settings panel of the blueprint. It is only loaded when somebody presses the small settings button in the opening.
-   Every control changes the drawing at once. Changes are remembered in this browser; "Save for everyone" downloads js/blueprint-settings.js. */
+   Every control changes the drawing at once. Changes are remembered in this browser; "Save as a file" downloads js/blueprint-settings.js. */
 ;(function () {
   'use strict'
-  const { base } = ECO.look
+  const { base } = KE.look
   // label, key, kind or [least, most, step, unit]
   const GROUPS = [
     ['Blueprint visibility', [['Show blueprint', 'visible'], ['Overall opacity', 'opacity', [0, 200, 1, '%']], ['Main structure', 'mainOpacity', [0, 200, 1, '%']], ['Construction lines', 'secondaryOpacity', [0, 300, 1, '%']]]],
@@ -28,7 +28,7 @@
       const i = el('input', { id, type: 'color' }), code = el('output', { htmlFor: id }); i.addEventListener('input', () => change({ [key]: i.value })); line.append(code, i); shown[key] = (v) => { i.value = v; code.value = v.toUpperCase() }
     } else {
       const [min, max, step, unit] = kind, i = el('input', { id, type: 'range', min, max, step }), n = el('output', { htmlFor: id }); line.classList.add('tuner-range'); line.append(n, i)
-      i.addEventListener('input', () => change({ [key]: +i.value })); if (key === 'drawSpeed') i.addEventListener('change', () => ECO.look.draw())
+      i.addEventListener('input', () => change({ [key]: +i.value })); if (key === 'drawSpeed') i.addEventListener('change', () => KE.look.draw())
       i.addEventListener('dblclick', () => change({ [key]: base[key] }))
       shown[key] = (v) => { i.value = v; n.value = `${+(+v).toFixed(1)}${unit}`; i.style.setProperty('--at', (v - min) / (max - min)); i.setAttribute('aria-valuetext', n.value) }
     }
@@ -36,22 +36,22 @@
   }
   const picks = Object.entries(PRESETS).map(([name, values]) => { const b = el('button', { type: 'button', textContent: name }); b.addEventListener('click', () => change(values)); return [b, values] })
   const close = el('button', { type: 'button', className: 'tuner-close' }, el('span', { className: 'sr', textContent: 'Close settings' })), head = el('div', { className: 'tuner-head' }, el('p', { textContent: 'Blueprint' }), close)
-  const again = el('button', { type: 'button', className: 'tuner-text', textContent: 'Draw again' }), reset = el('button', { type: 'button', className: 'tuner-text', textContent: 'Reset to default' }), save = el('button', { type: 'button', className: 'tuner-save', textContent: 'Save for everyone' }), note = el('p', { className: 'tuner-note' }); note.setAttribute('role', 'status')
+  const again = el('button', { type: 'button', className: 'tuner-text', textContent: 'Draw again' }), reset = el('button', { type: 'button', className: 'tuner-text', textContent: 'Reset to default' }), save = el('button', { type: 'button', className: 'tuner-save', textContent: 'Save as a file' }), note = el('p', { className: 'tuner-note' }); note.setAttribute('role', 'status')
   const body = el('div', { className: 'tuner-body' }, ...GROUPS.map(([title, rows], i) => { const d = el('details', { open: i === 0, name: 'blueprint' }, el('summary', { textContent: title }), ...rows.map(row)); if (title === 'Animation') d.append(again); return d }))
   const presets = el('div', { className: 'tuner-presets' }, ...picks.map(p => p[0])); presets.setAttribute('role', 'group'); presets.setAttribute('aria-label', 'Presets')
   box.append(head, presets, body, el('div', { className: 'tuner-foot' }, reset, save), note)
 
-  function show () { for (const k in shown) shown[k](ECO.look.now[k]); for (const [b, v] of picks) b.setAttribute('aria-pressed', Object.keys(v).every(k => v[k] === ECO.look.now[k])) }
-  function change (values) { note.textContent = ''; ECO.look.set(values); show() }
-  again.addEventListener('click', () => ECO.look.draw())
-  reset.addEventListener('click', () => { ECO.look.reset(); show(); note.textContent = 'Back to the default look.' })
+  function show () { for (const k in shown) shown[k](KE.look.now[k]); for (const [b, v] of picks) b.setAttribute('aria-pressed', Object.keys(v).every(k => v[k] === KE.look.now[k])) }
+  function change (values) { note.textContent = ''; KE.look.set(values); show() }
+  again.addEventListener('click', () => KE.look.draw())
+  reset.addEventListener('click', () => { KE.look.reset(); show(); note.textContent = 'Back to the default look.' })
   save.addEventListener('click', () => {
-    const v = ECO.look.now, q = (k) => `  ${k}: ${typeof v[k] === 'string' ? `'${v[k]}'` : v[k]}`
+    const v = KE.look.now, q = (k) => `  ${k}: ${typeof v[k] === 'string' ? `'${v[k]}'` : v[k]}`
     const part = (title, ...keys) => `\n  // ${title}\n` + keys.map(k => q(k) + ',').join('\n') + '\n'
     const text = `/* Look of the blueprint in the opening, for every visitor.
-   Tune it on the page with the small settings button, press "Save for everyone" and put the downloaded file here in place of this one.
+   Tune it on the page with the small settings button, press "Save as a file" and put the downloaded file here in place of this one.
    100 always means "as designed". */
-self.ECO_BLUEPRINT = {
+self.KE_BLUEPRINT = {
   button: ${base.button},             // false hides the settings button from visitors; it still opens with ?tune at the end of the address
 ${part('visibility: all lines, main structure, construction lines (%)', 'visible', 'opacity', 'mainOpacity', 'secondaryOpacity')}${part('lines: thickness in pixels, soft light around the lines (%), ivory in the head of a light trail (%)', 'thickness', 'mainColor', 'secondaryColor', 'glow', 'highlight')}${part('movement: speeds and brightness in %, trails at the same time, their length in metres of the hall', 'trails', 'speed', 'count', 'length', 'brightness', 'drawSpeed', 'pointer', 'drift')}${part('parts of the hall (%)', 'ceiling', 'seating', 'stage', 'walls', 'stairs', 'grid')}${part('place in the picture: right and up in % of the picture, size and strength of the perspective in %', 'x', 'y', 'scale', 'depth')}}
 `.replace(/,\n}\n$/, '\n}\n')
@@ -74,7 +74,7 @@ ${part('visibility: all lines, main structure, construction lines (%)', 'visible
     box.classList.toggle('open', on); box.inert = !on; button.setAttribute('aria-expanded', on); if (on) { show(); if (focus) close.focus({ preventScroll: true }) } else if (focus) button.focus({ preventScroll: true })
   }
   close.addEventListener('click', () => open(false)); box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); open(false) } })
-  gsap.ticker.add(() => { if (ECO.state.t > .3) open(false, false) })                 // it belongs to the opening
+  gsap.ticker.add(() => { if (KE.state.t > .3) open(false, false) })                 // it belongs to the opening
   box.inert = true; document.querySelector('.view').append(box); show()
-  ECO.look.panel = () => open(!box.classList.contains('open')); ECO.look.presets = PRESETS
+  KE.look.panel = () => open(!box.classList.contains('open')); KE.look.presets = PRESETS
 })()

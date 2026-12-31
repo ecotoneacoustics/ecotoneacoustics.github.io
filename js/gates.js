@@ -2,14 +2,14 @@
    this file puts a clickable area over each of them and the name beside it, joined by a thin line like the annotations in the rooms. The part below the pointer keeps its light, its ceiling comes in, and the other two step back. */
 (function () {
   'use strict'
-  const { clamp, smooth } = ECO, DIM = .38
+  const { clamp, smooth } = KE, DIM = .38
   /** the outline around some points: x, y, x, y … */
   const hull = (n) => {
     const p = []; for (let i = 0; i < n.length; i += 2) p.push([n[i], n[i + 1]]); p.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const turn = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
     const half = (p) => { const h = []; for (const q of p) { while (h.length > 1 && turn(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop(); h.push(q) } h.pop(); return h }; return [...half(p), ...half(p.reverse())]
   }
   const bounds = (h) => ({ left: Math.min(...h.map(p => p[0])), right: Math.max(...h.map(p => p[0])), top: h.reduce((a, p) => p[1] < a[1] ? p : a), foot: h.reduce((a, p) => p[1] > a[1] ? p : a) })
-  ECO.Gates = class {
+  KE.Gates = class {
     constructor (box) {
       this.box = box; this.now = 1; this.says = [...box.querySelectorAll('h2, .gates-cue')].map(e => [...e.querySelectorAll('span')]); this.items = [...box.querySelectorAll('.gate')].map((a, i) => ({ a, i, area: a.querySelector('.gate-area'), tag: a.querySelector('.gate-tag'), line: box.querySelectorAll('polyline')[i] })); this.on = -1; this.held = false; this.shown = -1; this.numbers = { lit0: 1, lit1: 1, lit2: 1, up0: 0, roof2: 0, up2: 1.1, roof3: 0, up3: 1 }
       for (const it of this.items) {
@@ -47,8 +47,8 @@
         const h = all[i][0], b = bounds(h), [x, y] = it.at, [w] = this.sizes[i], rule = y + it.tag.querySelector('.gate-rule').offsetTop + .5; let q
         if (tall) { const right = i !== 1, from = right ? x + w : x, to = i === 0 ? bounds(all[0][1]).left + 6 : right ? b.left + 6 : b.right - 6; q = [[from, rule], [to, rule]]; if (right ? to < from : to > from) q = [] }
         else if (i === 0) { const end = [b.right - 4, h.reduce((a, p) => Math.abs(p[0] - b.right) < 3 ? Math.min(a, p[1]) : a, 1e9) + 16]; q = [[x, rule], [Math.max(end[0] + 10, x - Math.abs(end[1] - rule)), rule], end] }
-        else { // up to the lowest corner of the part, never through the name or the dial
-          const f = b.foot, u = f[0], name = this.wide[i], dial = it.tag.querySelector('.dial').offsetWidth, over = u > x - 6 && u < x + Math.min(name, w - dial) + 8 || u > x + w - dial - 8 && u < x + w + 8, up = Math.min(rule, f[1] + 6)
+        else { // up to the lowest corner of the part, never through the name or the arrow
+          const f = b.foot, u = f[0], name = this.wide[i], dial = it.tag.querySelector('.run').getBoundingClientRect().width, over = u > x - 6 && u < x + Math.min(name, w - dial) + 8 || u > x + w - dial - 8 && u < x + w + 8, up = Math.min(rule, f[1] + 6)
           q = over ? y - 6 > up ? [[u, y - 6], [u, up]] : [] : u < x ? [[x, rule], [u, rule], [u, up]] : u > x + w ? [[x + w, rule], [u, rule], [u, up]] : [[u, rule], [u, up]]
         }
         it.line.setAttribute('points', q.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')); const long = q.length > 1 ? q.slice(1).reduce((a, p, k) => a + Math.hypot(p[0] - q[k][0], p[1] - q[k][1]), 0) : 0; it.line.style.strokeDasharray = `${(long * smooth(clamp(p * 1.6 - .5))).toFixed(1)} ${(long + 9).toFixed(1)}`

@@ -5,14 +5,14 @@
   const HALL_FILES = { structure: 30, stage: 134, seating: 66, staircases: 56, 'acoustic-wall': 16, 'wood-paneling': 22, ceiling: 202, audio: 62 }   // KB, for the loading number
   const HALL_ATLAS = ['floor', 'stage', 'wall', 'ceiling', 'audio']
   const growth = (group, name, x, y, z) => {
-    if (name.startsWith('Lid_')) return ECO.clamp((z + 18.3) / 6.2)            // pieces that are cut open in a story: the ceiling of the home theatre along the room, the slats of the office from below
-    if (name.startsWith('Baffle')) return ECO.clamp((60.6 - x) / 6.9)          // the felt baffles of the office, across the room
-    if (name.startsWith('Wall_Slat')) return ECO.clamp((y + .3) / 2.95)
-    if (group === 'Shell') return ECO.clamp((18.6 + z) / 27.6)
-    if (group.startsWith('05') || group.startsWith('04') || name === 'Ceiling_Void') return ECO.clamp((13.6 + z) / 22.6)
-    if (group.startsWith('03')) return ECO.clamp(1 - y / 7.45)
-    if (group.startsWith('01') && name.startsWith('Floor')) return ECO.clamp(Math.hypot(x - 14, z + 12) / 17)
-    if (group.startsWith('01') || group.startsWith('06') || group.startsWith('07') || group.startsWith('08') || name.startsWith('Left_Dado')) return ECO.clamp(y / 11.3)
+    if (name.startsWith('Lid_')) return KE.clamp((z + 18.3) / 6.2)            // pieces that are cut open in a story: the ceiling of the home theatre along the room, the slats of the office from below
+    if (name.startsWith('Baffle')) return KE.clamp((60.6 - x) / 6.9)          // the felt baffles of the office, across the room
+    if (name.startsWith('Wall_Slat')) return KE.clamp((y + .3) / 2.95)
+    if (group === 'Shell') return KE.clamp((18.6 + z) / 27.6)
+    if (group.startsWith('05') || group.startsWith('04') || name === 'Ceiling_Void') return KE.clamp((13.6 + z) / 22.6)
+    if (group.startsWith('03')) return KE.clamp(1 - y / 7.45)
+    if (group.startsWith('01') && name.startsWith('Floor')) return KE.clamp(Math.hypot(x - 14, z + 12) / 17)
+    if (group.startsWith('01') || group.startsWith('06') || group.startsWith('07') || group.startsWith('08') || name.startsWith('Left_Dado')) return KE.clamp(y / 11.3)
     return 0
   }
   class Hall {
@@ -20,7 +20,7 @@
     part (n) { return this.byName.get(n) }
     match (re) { return this.parts.filter(p => re.test(p.name)) }
     add (name, group, atlas, geo, surface, matrix) {
-      const part = this.piece(name, group), bin = this.bins[atlas] || (this.bins[atlas] = []); bin.push({ part, geo, surface: ECO.surfaces[surface].id, matrix })
+      const part = this.piece(name, group), bin = this.bins[atlas] || (this.bins[atlas] = []); bin.push({ part, geo, surface: KE.surfaces[surface].id, matrix })
     }
     /** a plain block that is not in the model: what lies inside a component and only shows when the component is taken apart. a, b: two corners in metres */
     slab (name, group, atlas, surface, a, b) {
@@ -33,7 +33,7 @@
     }
     /** a flat piece cut out of a floor, with the light and the pattern of the floor at this place, so nobody sees it until it is lifted. from: the object, was: the surface of the floor there, surface: what the piece is made of, a, b: its corners, floor: about how high the floor lies */
     sheet (name, from, was, surface, a, b, floor = 0) {
-      const v = new THREE.Vector3(), id = ECO.surfaces[was].id, x = (a[0] + b[0]) / 2, z = (a[2] + b[2]) / 2; let hit = null, atlas = null
+      const v = new THREE.Vector3(), id = KE.surfaces[was].id, x = (a[0] + b[0]) / 2, z = (a[2] + b[2]) / 2; let hit = null, atlas = null
       for (const k in this.bins) for (const q of this.bins[k]) if (q.part.name === from && q.surface === id && !hit) {
         const { position, normal, uv, uv1 } = q.geo.attributes, I = q.geo.index, at = (i) => v.fromBufferAttribute(position, i).applyMatrix4(q.matrix).toArray()
         for (let i = 0; i < I.count && !hit; i += 3) {
@@ -57,16 +57,16 @@
     /** a floor opens: the upper layer is cut back and lifts off, the one below it a little less, so all three can be seen. on: 0 to 1 */
     leaves (on) {
       const q = this.leaf || (this.leaf = new THREE.Quaternion()), X = this.leafAxis || (this.leafAxis = new THREE.Vector3(1, 0, 0)), at = this.leafAt || (this.leafAt = new THREE.Vector3()); for (let i = 0; i < 3; i++) {
-        const p = this.part('Leaf_' + (i + 1)); if (!p) return; const t = ECO.smoother(ECO.clamp(on * 1.35 - .17 * i)); this.put(p, 0, [.15, .05, .0015][i] * (i < 2 ? t : 1) + (i < 2 ? .003 - .001 * i : 0), 0, on > .0005 ? ECO.lerp(1, [.54, .78, 1][i], ECO.smooth(t * 1.3)) : 0); this.turn(p, q.setFromAxisAngle(X, [.30, .11, 0][i] * t), at.set(0, p.box.min.y, p.grow[1]))
+        const p = this.part('Leaf_' + (i + 1)); if (!p) return; const t = KE.smoother(KE.clamp(on * 1.35 - .17 * i)); this.put(p, 0, [.15, .05, .0015][i] * (i < 2 ? t : 1) + (i < 2 ? .003 - .001 * i : 0), 0, on > .0005 ? KE.lerp(1, [.54, .78, 1][i], KE.smooth(t * 1.3)) : 0); this.turn(p, q.setFromAxisAngle(X, [.30, .11, 0][i] * t), at.set(0, p.box.min.y, p.grow[1]))
       }
     }
     /** gives pieces of a large object a name of their own, so they can move. from: the object, a, b: the box they lie in, surface: what they are made of; axis, first, pitch, n: for a row of equal pieces; as: { surface: surface }, another material for them */
-    cut (c) { this.cuts.push(c); const p = this.byName.get(c.from); c.id = Object.values(ECO.surfaces).filter((m, i) => c.surface.test(Object.keys(ECO.surfaces)[i])).map(m => m.id); c.index = Array.from({ length: c.n || 1 }, (_, i) => this.piece(c.n ? `${c.name}_${i}` : c.name, p.group).index) }
+    cut (c) { this.cuts.push(c); const p = this.byName.get(c.from); c.id = Object.values(KE.surfaces).filter((m, i) => c.surface.test(Object.keys(KE.surfaces)[i])).map(m => m.id); c.index = Array.from({ length: c.n || 1 }, (_, i) => this.piece(c.n ? `${c.name}_${i}` : c.name, p.group).index) }
     /** flat pieces that were only made to be seen from below get an upper side: the same faces again, turned over. surface: what they are made of; from, to: heights where the lower side is; up: height of the upper one */
-    twin (surface, from, to, up) { this.twins = { id: Object.keys(ECO.surfaces).filter(n => surface.test(n)).map(n => ECO.surfaces[n].id), from, to, up } }
+    twin (surface, from, to, up) { this.twins = { id: Object.keys(KE.surfaces).filter(n => surface.test(n)).map(n => KE.surfaces[n].id), from, to, up } }
     piece (name, group) { let part = this.byName.get(name); if (!part) { part = { name, group, index: this.parts.length, box: new THREE.Box3() }; this.parts.push(part); this.byName.set(name, part) } return part }
     async load () {
-      const list = await Promise.all(Object.keys(this.files).map(f => ECO.assets.model(`assets/models/${f}.glb`, this.files[f] * 1024)))
+      const list = await Promise.all(Object.keys(this.files).map(f => KE.assets.model(`assets/models/${f}.glb`, this.files[f] * 1024)))
       for (const g of list) {
         g.scene.updateMatrixWorld(true)
         g.scene.traverse(m => {
@@ -74,7 +74,7 @@
           const node = m.userData.atlas ? m : m.parent
           this.add(node.name, node.userData.group, node.userData.atlas, m.geometry, m.material.name, m.matrixWorld)
         })
-        await ECO.assets.breathe()
+        await KE.assets.breathe()
       }
     }
     async build (light) {
@@ -85,28 +85,28 @@
         for (const b of bin) { nv += b.geo.attributes.position.count; ni += b.geo.index.count }
         const P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), T = new Float32Array(nv * 2), L = new Float32Array(nv * 2), A = new Float32Array(nv * 3), I = new Uint32Array(ni); let k = 0, j = 0
         for (const b of bin) {
-          const { position, normal, uv, uv1 } = b.geo.attributes, ix = b.geo.index, c = position.count, cuts = this.cuts.filter(q => q.from === b.part.name && q.id.includes(b.surface)), steps = /^Stair_.*_Step/.test(b.part.name) && b.surface === ECO.surfaces.Carpet.id; const made = Object.keys(ECO.surfaces)[b.surface]; nm.extractRotation(b.matrix)
+          const { position, normal, uv, uv1 } = b.geo.attributes, ix = b.geo.index, c = position.count, cuts = this.cuts.filter(q => q.from === b.part.name && q.id.includes(b.surface)), steps = /^Stair_.*_Step/.test(b.part.name) && b.surface === KE.surfaces.Carpet.id; const made = Object.keys(KE.surfaces)[b.surface]; nm.extractRotation(b.matrix)
           for (let i = 0; i < c; i++) {
             v.fromBufferAttribute(position, i).applyMatrix4(b.matrix); n.fromBufferAttribute(normal, i).transformDirection(nm); const q = k + i
             P[q * 3] = v.x; P[q * 3 + 1] = v.y; P[q * 3 + 2] = v.z; N[q * 4] = n.x * 127; N[q * 4 + 1] = n.y * 127; N[q * 4 + 2] = n.z * 127
             T[q * 2] = uv ? uv.getX(i) : 0; T[q * 2 + 1] = uv ? uv.getY(i) : 0; L[q * 2] = uv1 ? uv1.getX(i) : -1; L[q * 2 + 1] = uv1 ? uv1.getY(i) : -1
             if (steps) { T[q * 2] = (v.z - v.y) * .62; T[q * 2 + 1] = v.x * .62 }   // short pile runs up the stairs
-            let part = b.part, own = b.surface; for (const o of cuts) if (v.x > o.a[0] && v.x < o.b[0] && v.y > o.a[1] && v.y < o.b[1] && v.z > o.a[2] && v.z < o.b[2]) { part = this.parts[o.index[o.n ? ECO.clamp(Math.round((v.getComponent(o.axis) - o.first) / o.pitch), 0, o.n - 1) : 0]]; if (o.as && o.as[made]) own = ECO.surfaces[o.as[made]].id; break }
-            A[q * 3] = part.index; A[q * 3 + 1] = own; A[q * 3 + 2] = part.grow ? ECO.clamp((v.getComponent(part.grow[0]) - part.grow[1]) / (part.grow[2] - part.grow[1])) : growth(part.group, part.name, v.x, v.y, v.z); part.box.expandByPoint(v)
+            let part = b.part, own = b.surface; for (const o of cuts) if (v.x > o.a[0] && v.x < o.b[0] && v.y > o.a[1] && v.y < o.b[1] && v.z > o.a[2] && v.z < o.b[2]) { part = this.parts[o.index[o.n ? KE.clamp(Math.round((v.getComponent(o.axis) - o.first) / o.pitch), 0, o.n - 1) : 0]]; if (o.as && o.as[made]) own = KE.surfaces[o.as[made]].id; break }
+            A[q * 3] = part.index; A[q * 3 + 1] = own; A[q * 3 + 2] = part.grow ? KE.clamp((v.getComponent(part.grow[0]) - part.grow[1]) / (part.grow[2] - part.grow[1])) : growth(part.group, part.name, v.x, v.y, v.z); part.box.expandByPoint(v)
           }
           for (let i = 0; i < ix.count; i++) I[j++] = ix.getX(i) + k
           k += c; b.geo.dispose()
         }
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(T, 2)); g.setAttribute('uv1', new THREE.BufferAttribute(L, 2)); g.setAttribute('aId', new THREE.BufferAttribute(A, 3)); g.setIndex(new THREE.BufferAttribute(I, 1))
         this.batches[atlas] = { geometry: g }
-        await ECO.assets.breathe()
+        await KE.assets.breathe()
       }
       this.bins = null
       this.table = new THREE.DataTexture(this.state, 4, this.parts.length, THREE.RGBAFormat, THREE.FloatType); this.set = 0; this.sets = [{ state: this.state, table: this.table }]
-      const surf = this.surf = ECO.surfaceTable()
+      const surf = this.surf = KE.surfaceTable()
       for (const atlas of this.atlases) {
         const b = this.batches[atlas]
-        b.material = (atlas === 'clear' ? ECO.clearMaterial : ECO.partMaterial)(Object.assign({ uParts: { value: this.table }, uSurf: { value: surf }, uLight: { value: light[atlas].all }, uWhich: { value: light[atlas].which }, uLightBare: { value: light[atlas].bare || light[atlas].all }, uBare: { value: light[atlas].bare ? 1 : 0 }, uExit: ECO.uniforms.uExit }, this.own))
+        b.material = (atlas === 'clear' ? KE.clearMaterial : KE.partMaterial)(Object.assign({ uParts: { value: this.table }, uSurf: { value: surf }, uLight: { value: light[atlas].all }, uWhich: { value: light[atlas].which }, uLightBare: { value: light[atlas].bare || light[atlas].all }, uBare: { value: light[atlas].bare ? 1 : 0 }, uExit: KE.uniforms.uExit }, this.own))
         const m = b.mesh = new THREE.Mesh(b.geometry, b.material); m.frustumCulled = false; if (atlas === 'clear') m.renderOrder = 4; m.name = 'Parts_' + atlas; m.matrixAutoUpdate = false; this.group.add(m)
       }
       for (const p of this.parts) { p.center = p.box.getCenter(new THREE.Vector3()); p.size = p.box.getSize(new THREE.Vector3()); this.put(p, 0, 0, 0, 1); this.turn(p, null); this.state[p.index * 16 + 13] = 1 }
@@ -142,12 +142,12 @@
 
   // ---------------------------------------------------------------- seats
   class Seats {
-    async load () { this.gltf = await ECO.assets.model('assets/models/seat.glb', 31 * 1024); this.probe = new Float32Array(await ECO.assets.packed('assets/light/seats.bin', 82 * 1024)) }
+    async load () { this.gltf = await KE.assets.model('assets/models/seat.glb', 31 * 1024); this.probe = new Float32Array(await KE.assets.packed('assets/light/seats.bin', 82 * 1024)) }
     build (list, shade) {
       this.group = new THREE.Group(); const n = this.n = list.length, rows = 13
       this.uCube = { value: null }; this.sets = []; this.use(0)
       // finer seats close to the places where the camera stops, simple ones elsewhere
-      const near = (x, z) => { const a = Math.hypot(x - 0, z - 0); return a < (ECO.small ? 0 : 8.5) }
+      const near = (x, z) => { const a = Math.hypot(x - 0, z - 0); return a < (KE.small ? 0 : 8.5) }
       const sets = { SeatHigh: [], SeatLow: [] }
       list.forEach((s, i) => { sets[near(s[2], s[4]) ? 'SeatHigh' : 'SeatLow'].push([s, i]) })
       this.uSeats = { value: 0 }; this.meshes = []
@@ -161,7 +161,7 @@
         const at = new Float32Array(set.length * 4), id = new Float32Array(set.length * 4)
         set.forEach(([s, i], k) => { const [row, seat, x, y, z, a] = s; at.set([x, y, z, a], k * 4); const order = (rows - row) / rows, side = Math.abs(seat - 21) / 20; id.set([(order * .84 + side * .16) * .999, i, row, seat], k * 4) })
         g.setAttribute('iAt', new THREE.InstancedBufferAttribute(at, 4)); g.setAttribute('iId', new THREE.InstancedBufferAttribute(id, 4)); g.instanceCount = set.length
-        const mat = ECO.seatMaterial({ uCube: this.uCube, uShade: { value: shade[name] }, uFrame: { value: /Frame/.test(m.material.name) ? 1 : 0 }, uSeats: this.uSeats })
+        const mat = KE.seatMaterial({ uCube: this.uCube, uShade: { value: shade[name] }, uFrame: { value: /Frame/.test(m.material.name) ? 1 : 0 }, uSeats: this.uSeats })
         const mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; this.group.add(mesh); this.meshes.push(mesh)
       })
       this.gltf = null
@@ -172,7 +172,7 @@
     }
     /** new light for all seats, only when a lamp level has changed */
     relight (lamps) {
-      const l = [lamps.x, lamps.y, lamps.z, lamps.w]; let same = true; for (let i = 0; i < 4; i++) if (Math.abs(l[i] - this.now.level[i]) > .002) same = false
+      const q = KE.uniforms.uLevel.value, l = [lamps.x * q.x, lamps.y * q.y, lamps.z * q.z, lamps.w * q.w]; let same = true; for (let i = 0; i < 4; i++) if (Math.abs(l[i] - this.now.level[i]) > .002) same = false
       if (same) return
       this.now.level = l; const m = this.now.mix, p = this.probe, c = this.n * 6
       for (let i = 0; i < c; i++) for (let k = 0; k < 3; k++) m[i * 4 + k] = p[i * 3 + k] * l[0] + p[(c + i) * 3 + k] * l[1] + p[(2 * c + i) * 3 + k] * l[2] + p[(3 * c + i) * 3 + k] * l[3]
@@ -180,5 +180,5 @@
     }
     set (p) { this.uSeats.value = p; this.group.visible = p > 0 }
   }
-  ECO.Hall = Hall; ECO.Seats = Seats
+  KE.Hall = Hall; KE.Seats = Seats
 })()

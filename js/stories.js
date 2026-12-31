@@ -1,6 +1,6 @@
 /* The stories of the components, and the clocks of the three rooms: 1 auditorium and mini theatre, 2 office, 3 classroom.
    Each walk has a clock of its own (walk time: 1 = one step of scrolling). At some places the walk stops and one component is told: there is one annotation for each of them, never more.
-   ECO.film(t, reel) turns walk time into film time, which is walk time and all the stories told before. So a story can get longer or shorter here and everything after it moves along.
+   KE.film(t, reel) turns walk time into film time, which is walk time and all the stories told before. So a story can get longer or shorter here and everything after it moves along.
 
    A story: id, reel = its room, at = walk time where the walk stops, beats = its steps. A beat is one picture:
      long   its length on the clock. The camera needs GO of it to get there, for the rest the words stay on screen
@@ -22,14 +22,14 @@
 (function () {
   'use strict'
   const P = (s, y, h) => [28.36 + s, h, -8.58 - y], T = (x, y, z) => [44.66 + x, z - .3, -11.48 - y], O = (x, y, z) => [53.38 + y, z - .3, -28.08 + x], C = (x, y, z) => [75.375 - x, z - .3, -19.3 + y]
-  ECO.PLACES = { passage: P, theatre: T, office: O, classroom: C }
+  KE.PLACES = { passage: P, theatre: T, office: O, classroom: C }
   const box = (a, b) => [[0, 1, 2].map(i => (a[i] + b[i]) / 2), [0, 1, 2].map(i => Math.abs(a[i] - b[i]) / 2)]
   const ARRAY = box([5.1, 4.9, -10.1], [6.2, 7.1, -9]), CEILING = box([-3, 5.6, -13], [28, 12, 9]), WALL = box([27.2, 0, -7.4], [28.2, 12, 9]), ROWS = box([-2, 0, -6.5], [27.4, 6.2, 9])
   const T_WALL = box(T(3.1, 7.9, -.1), T(3.4, 0, 3)), T_CEILING = box(T(-2.4, 7, 2.6), T(2.4, .6, 3.2)), T_SEATS = box(T(-2.6, 5.4, -.1), T(2.6, .6, 1.45))
   const O_GLASS = box(O(-.2, 7.2, 0), O(5.4, 9.7, 3)), O_CEILING = box(O(.3, .2, 2.85), O(10.6, 7.3, 3.5)), O_FELT = box(O(10.7, .3, .1), O(11.1, 7.5, 2.9)), O_SLATS = box(O(5.1, 7.3, .2), O(11, 7.6, 3))
   const C_DISCS = box(C(.8, 1.2, 3.1), C(10, 9.4, 3.7)), C_FELT = box(C(-.2, .2, .7), C(.15, 9.6, 3)), C_FLOOR = box(C(0, 0, -.1), C(10.4, 10.6, .06)), C_SLATS = box(C(.2, 10.4, 0), C(10.4, 10.7, 3.6))
   const GO = .42
-  const STORIES = ECO.STORIES = [
+  const STORIES = KE.STORIES = [
     // ---- the hall. The sound starts at the loudspeakers and is on its way while the other parts are told
     { id: 'hall-speakers', reel: 1, at: 8.6, beats: [
       { long: 1.15, easy: .2, eye: [9.6, 3.9, -3.4], to: [6.2, 5.3, -9.2], fov: 46, side: 'left', point: [5.75, 6.0, -9.3], box: ARRAY, dim: .75 },
@@ -133,30 +133,30 @@
   const stops = STORIES.filter(s => s.beats), sum = {}
   for (const s of stops) { const before = sum[s.reel] || 0; for (const b of s.beats) { b.easy = b.easy || 0; b.long += b.easy; b.go = (b.go || GO) + b.easy } s.long = s.beats.reduce((a, b) => a + b.long, s.back || 0); s.from = s.at + before; sum[s.reel] = before + s.long; s.to = s.at + sum[s.reel] }
   /** walk time of a room to film time. A time where the walk stops means the moment before the stories */
-  ECO.film = (t, reel) => { let more = 0; for (const s of stops) if (s.reel === reel && t > s.at + 1e-6) more += s.long; return t + more }
+  KE.film = (t, reel) => { let more = 0; for (const s of stops) if (s.reel === reel && t > s.at + 1e-6) more += s.long; return t + more }
   // ---- every beat with its place on the film clock: start and end, first and last = from when to when its words are there
-  const BEATS = ECO.BEATS = []
+  const BEATS = KE.BEATS = []
   for (const s of STORIES) {
-    if (!s.beats) { const f = (t) => ECO.film(t, s.reel); BEATS.push({ id: s.id, story: s, reel: s.reel, start: f(s.from) - .1, end: f(s.to), first: f(s.from), last: f(s.to), side: s.side, point: s.point, tall: s.tall || {} }); continue }
+    if (!s.beats) { const f = (t) => KE.film(t, s.reel); BEATS.push({ id: s.id, story: s, reel: s.reel, start: f(s.from) - .1, end: f(s.to), first: f(s.from), last: f(s.to), side: s.side, point: s.point, tall: s.tall || {} }); continue }
     let t = s.from
     for (const b of s.beats) { BEATS.push(Object.assign(b, { id: b.shot ? s.id + '-shot' : s.id, story: s, reel: s.reel, start: t, end: t + b.long, first: t + b.go - .06, last: t + b.long, point: b.point || b.to, tall: b.tall || {}, inside: b.shot ? null : s.inside })); t += b.long }
     // the camera of each part: its own, or that of the part before. The words stay where they are, so the picture is moved to the other side like that of the beat
     let k = null; for (const p of s.inside ? s.inside.parts : []) { const left = s.beats[0].side === 'left' ? -1 : 1; if (p.eye) k = { wide: [...p.eye, ...p.to, p.fov, p.sx ?? .15 * left, p.sy || 0], tall: [...((p.tall || {}).eye || p.eye), ...((p.tall || {}).to || p.to), (p.tall || {}).fov || Math.min(80, p.fov * 1.32), 0, (p.tall || {}).sy ?? -.22] }; p.view = k }
   }
   BEATS.forEach((b, i) => { b.i = i })
-  /** film time where a story begins (without its `easy`), for example ECO.beat('hall-walls'). shot: its picture without words */
-  ECO.beat = (id, shot) => { const b = BEATS.find(b => b.id === (shot ? id + '-shot' : id)); return b.start + b.easy }
+  /** film time where a story begins (without its `easy`), for example KE.beat('hall-walls'). shot: its picture without words */
+  KE.beat = (id, shot) => { const b = BEATS.find(b => b.id === (shot ? id + '-shot' : id)); return b.start + b.easy }
   /** the beat that is on at a moment, if there is one */
-  ECO.beatAt = (reel, t) => { for (const b of BEATS) if (b.reel === reel && t >= b.start && t < b.end) return b; return null }
+  KE.beatAt = (reel, t) => { for (const b of BEATS) if (b.reel === reel && t >= b.start && t < b.end) return b; return null }
   /** which component is looked at: how much darker everything else is, and the box around it */
   const none = { much: 0, box: null }, now = { much: 0, box: null }
-  ECO.focus = (reel, t) => {
-    const b = ECO.beatAt(reel, t); if (!b || !b.box) return none
+  KE.focus = (reel, t) => {
+    const b = KE.beatAt(reel, t); if (!b || !b.box) return none
     const before = BEATS[b.i - 1], after = BEATS[b.i + 1], own = b.dim ?? 1, was = before && before.box === b.box ? before.dim ?? 1 : 0, stays = after && after.box === b.box
-    now.box = b.box; now.much = ECO.lerp(was, own, ECO.smooth((t - b.start - .06) / .34)) * (stays ? 1 : 1 - ECO.smooth((t - b.end + .16) / .16)); return now
+    now.box = b.box; now.much = KE.lerp(was, own, KE.smooth((t - b.start - .06) / .34)) * (stays ? 1 : 1 - KE.smooth((t - b.end + .16) / .16)); return now
   }
   /** the camera places of all stories of a room, for js/camera.js: the wide picture and the upright one */
-  ECO.storyKeys = (reel) => {
+  KE.storyKeys = (reel) => {
     const wide = [], tall = []
     for (const s of stops) if (s.reel === reel) for (const b of s.beats) {
       const left = b.side === 'left' ? -1 : 1, near = b.near ?? .05, on = b.start + b.go, go = (k) => k.eye.map((v, i) => v + (k.to[i] - v) * near)

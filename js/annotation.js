@@ -2,11 +2,11 @@
    Words: li data-beat in index.html. Clicked, it opens: js/legend.js. When and where: js/stories.js. How far it has come out follows from the film time alone, so it goes back in when you scroll back. There is never more than one. */
 (function () {
   'use strict'
-  const { clamp, smooth } = ECO
-  ECO.Annotation = class {
+  const { clamp, smooth } = KE
+  KE.Annotation = class {
     constructor (box) {
       this.box = box; this.lines = [...box.querySelectorAll('polyline')]; this.ring = box.querySelector('.told-end'); this.numbers = [...box.querySelectorAll('.told-number')]; this.sides = { left: box.querySelector('.told-left'), right: box.querySelector('.told-right') }
-      this.items = ECO.BEATS.map(b => { const el = document.querySelector(`[data-beat="${b.id}"]`); if (el && b.side === 'right') el.classList.add('right'); return el && { b, el, rule: el.querySelector('.rule'), parts: [...el.children].filter(e => !e.classList.contains('rule')) } }); this.on = null; this.near = 0; this.size()
+      this.items = KE.BEATS.map(b => { const el = document.querySelector(`[data-beat="${b.id}"]`); if (el && b.side === 'right') el.classList.add('right'); return el && { b, el, rule: el.querySelector('.rule'), parts: [...el.children].filter(e => !e.classList.contains('rule')) } }); this.on = null; this.near = 0; this.size()
       // the end of the line and the numbers can be pressed too: buttons without a picture over them, a second way for mouse and finger (the list in the annotation is the one for the keyboard)
       this.press = null; this.hits = [this.ring, ...this.numbers].map((e, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'told-hit'; h.tabIndex = -1; h.setAttribute('aria-hidden', 'true'); h.addEventListener('click', () => this.on && this.press && this.press(this.on.b, i - 1)); document.body.appendChild(h); return h })
     }

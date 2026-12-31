@@ -9,7 +9,7 @@
    paths (a few straight ways of the sound as thin lines) g1, g2, g3 (the groups of loudspeakers) and gap (1, less when the camera is close to a loudspeaker, so more than one front fits into the picture) */
 (function () {
   'use strict'
-  const RAD = Math.PI / 180, U = ECO.uniforms, MOST = U.uMouth.value.length
+  const RAD = Math.PI / 180, U = KE.uniforms, MOST = U.uMouth.value.length
   /* A place. step: metres between two fronts, speed: metres in a second, unit: size of small things (1 = a hall). room: x0 x1 y0 y1 z0 z1. top: height of the ceiling as GLSL, p = a point.
      mouths: the loudspeakers. at = where the sound starts, look = where the grille looks, wide = how far it covers to the side and up and down (degrees from the middle), group 1 to 3,
              gain, far = metres until it has faded, wait = metres the main sound has come when this one joins in (loudspeakers further back are delayed, so everything arrives together)
@@ -66,7 +66,7 @@ void main() {
 }`
   class Acoustics {
     constructor (place = HALL) {
-      const o = this.o = place, small = ECO.small, unit = (v) => { const l = Math.hypot(...v); return v.map(q => q / l) }
+      const o = this.o = place, small = KE.small, unit = (v) => { const l = Math.hypot(...v); return v.map(q => q / l) }
       const heard = o.mouths.map(m => ({ ...m, bare: 1, done: 1, spread: [0, 0], turns: 0 })), back = o.echoes.slice(0, small ? 4 : 99).map(([i, ...names]) => mirrored(o, o.mouths[i], names)), all = [...heard, ...back].map(m => ({ wait: 0, least: 0, ...m, look: unit(m.look) }))
       // ---- fronts in the air: one curved piece, drawn once for every front
       const RINGS = small ? 10 : 12, TURNS = small ? 32 : 40, P = [0, 0], I = []; for (let r = 1; r <= RINGS; r++) for (let t = 0; t <= TURNS; t++) P.push(r / RINGS, t / TURNS)
@@ -100,5 +100,5 @@ void main() {
       M.list.forEach((m, i) => { const gain = m.gain * (m.bare + (m.done - m.bare) * s.calm) * g[m.group - 1] * (m.turns ? s.echoes : 1); if (gain < .01) return; U.uMouth.value[k].copy(M.at[i]); U.uMouthLook.value[k].copy(M.look[i]); U.uMouthSide.value[k].copy(M.side[i]).w = gain; U.uMouthUp.value[k++].copy(M.up[i]); if (!m.turns) direct = k }); U.uMouths.value.set(k, direct)      // only those that are heard now
     }
   }
-  ECO.Acoustics = Acoustics
+  KE.Acoustics = Acoustics
 })()

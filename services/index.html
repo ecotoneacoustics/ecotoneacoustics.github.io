@@ -1,26 +1,33 @@
 <!doctype html>
-<html lang="en" data-version="f02b9956" data-root="../" class="inner page-services">
+<html lang="en" data-version="71b17bf4" data-root="../" class="inner page-services">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Services | Khushnuma Enterprise</title>
-  <meta name="description" content="Interior architecture, civil construction, acoustics, panelling, ceilings, carpets, partitions, insulation, doors, auditoriums and turnkey execution by Khushnuma Enterprise.">
+  <meta name="description" content="Cinema and auditorium acoustics, false ceilings, plaster of Paris, drywall partitions, wall panelling, acoustic and thermal insulation, access flooring and more by Khushnuma Enterprise.">
   <meta name="theme-color" content="#20272D">
-  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="../assets/images/icon.png" sizes="180x180">
-  <link rel="apple-touch-icon" href="../assets/images/icon.png">
+  <link rel="icon" href="../assets/images/khushnuma-icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/images/khushnuma-icon.png" sizes="180x180">
+  <link rel="apple-touch-icon" href="../assets/images/khushnuma-icon.png">
   <link rel="preload" href="../assets/fonts/heading.woff2" as="font" type="font/woff2" crossorigin>
-  <script>document.documentElement.classList.add('js')</script>
+  <script>
+    // the logo forms once in a visit, on the first page that is opened (js/opening.js)
+    (function (d) { d.classList.add('js'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; try { if (sessionStorage.getItem('khushnuma-open')) return; sessionStorage.setItem('khushnuma-open', '1') } catch (e) {} d.classList.add('forming') })(document.documentElement)
+  </script>
+  <script>(function (d) { try { var l = localStorage.getItem('khushnuma-look'), c = {'studio':'#20272D','beige':'#33281F','gallery':'#2B2B2A','night':'#0D1013','saffron':'#281E58'}; if (l && c[l]) { d.dataset.theme = l; document.querySelector('meta[name=theme-color]').content = c[l] } } catch (e) {} })(document.documentElement)</script>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/pages.css">
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
+  <div class="loader" aria-hidden="true">
+    <svg viewBox="0 0 929 929"><g class="ring r1"><path pathLength="1" class="c2" d="M502.7 182.6A282.5 282.5 0 0 1 705.4 618.3"/><path pathLength="1" class="c2" d="M594.0 716.5A282.2 282.2 0 0 1 334.2 215.5"/></g><g class="ring r2"><path pathLength="1" class="c4" d="M751.9 240.2A362.4 362.4 0 0 1 540.7 819.2"/><path pathLength="1" class="c3" d="M350.6 807.3A362.0 362.0 0 0 1 569.3 117.3"/></g><g class="ring r3"><path pathLength="1" class="c3" d="M914.5 484.9A450.5 450.5 0 0 1 244.8 856.9"/><path pathLength="1" class="c1" d="M76.0 691.0A449.9 449.9 0 0 1 842.8 220.5"/></g><g class="kay"><path pathLength="1" class="c5" d="M395.9 230.7V598L600.9 393.2"/><path pathLength="1" class="c5" d="M515.5 478.7L643.9 667.7"/><path pathLength="1" class="c5" d="M457.4 345.1V451.7L517.1 392"/><path pathLength="1" class="c5" d="M507.3 569.4L550 636.2"/></g></svg>
+  </div>
   <a class="skip" href="#start">Skip to the content</a>
 
   <header class="top" data-tone="light">
     <a class="logo" href="../" aria-label="Khushnuma Enterprise, home">
-      <img src="../assets/images/logo.svg" alt="" width="180" height="62"><img src="../assets/images/logo-ink.svg" alt="" width="180" height="62">
+      <img src="../assets/images/khushnuma-logo.svg" alt="" width="200" height="53"><img src="../assets/images/khushnuma-logo-ink.svg" alt="" width="200" height="53">
     </a>
     <nav class="menu" id="menu" aria-label="Main">
       <a href="../">Home</a>
@@ -31,270 +38,185 @@
       <a href="../vr-visualisation/">VR Visualisation</a>
       <a href="../contact/" class=menu-last>Contact Us</a>
       <div class="menu-more">
-        <a href="https://wa.me/919727710701?text=Hello%20Khushnuma%2C%20I%20have%20a%20question%20about%20a%20room." target="_blank" rel="noopener">WhatsApp</a>
-        <a href="tel:+917990945511">+91 79909 45511</a>
-        <a href="mailto:marketing@ecotoneacoustics.com">marketing@ecotoneacoustics.com</a>
+        <a href="https://wa.me/917878135372?text=Hello%20Khushnuma%2C%20I%20have%20a%20question%20about%20a%20room." target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9"/><path d="M9 10a.5 .5 0 0 0 1 0v-1a.5 .5 0 0 0 -1 0v1a5 5 0 0 0 5 5h1a.5 .5 0 0 0 0 -1h-1a.5 .5 0 0 0 0 1"/></svg>WhatsApp</a>
+        <button type="button" data-looks aria-controls="looks"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25"/><path d="M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg>Colours</button>
+        <a href="tel:+919913614140"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"/></svg>+91 99136 14140</a>
+        <a href="mailto:khushnumaenterprise@gmail.com"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10"/><path d="M3 7l9 6l9 -6"/></svg>khushnumaenterprise@gmail.com</a>
       </div>
     </nav>
     <div class="reach">
-      <a class="chat" href="https://wa.me/919727710701?text=Hello%20Khushnuma%2C%20I%20have%20a%20question%20about%20a%20room." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>WhatsApp</span></a>
-      <a class="picked" href="../products/#quote" hidden><b>0</b><span>Quote</span><span class="sr"> list, products chosen</span></a>
-      <a class="talk" href="../contact/"><span>Contact Us</span><i class="dial" aria-hidden="true"><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 14 14 4M6 4h8v8"/><path d="M4 14 14 4M6 4h8v8"/></svg></i></a>
+      <a class="chat" href="https://wa.me/917878135372?text=Hello%20Khushnuma%2C%20I%20have%20a%20question%20about%20a%20room." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9"/><path d="M9 10a.5 .5 0 0 0 1 0v-1a.5 .5 0 0 0 -1 0v1a5 5 0 0 0 5 5h1a.5 .5 0 0 0 0 -1h-1a.5 .5 0 0 0 0 1"/></svg><span>WhatsApp</span></a>
+      <a class="picked" href="../contact/#enquiry"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"/><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2"/><path d="M9 12l.01 0"/><path d="M13 12l2 0"/><path d="M9 16l.01 0"/><path d="M13 16l2 0"/></svg><span>Inquiry</span><b hidden>0</b></a>
+      <button class="look-open" type="button" aria-expanded="false" aria-controls="looks" aria-label="Change the colours of the website"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25"/><path d="M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg></button>
+      <a class="button small prime talk" href="../contact/"><span>Contact Us</span><svg class="icon run" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g></svg></a>
     </div>
     <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span>Menu</span><span aria-hidden="true">Close</span></button>
   </header>
 
+  <section class="looks" id="looks" role="dialog" aria-label="Colours of the website" hidden><div class="looks-head"><h2>Colours</h2><button type="button" class="looks-shut" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button></div><div class="looks-list" role="radiogroup" aria-label="Colours of the website"><button type="button" class="look" role="radio" aria-checked="true" tabindex="0" data-to="studio"><i class="look-mini" data-theme="studio" aria-hidden="true"><b></b><u></u><u></u><s></s><em></em></i><span>Studio<small>Warm white, slate and petrol</small></span></button><button type="button" class="look" role="radio" aria-checked="false" tabindex="-1" data-to="beige"><i class="look-mini" data-theme="beige" aria-hidden="true"><b></b><u></u><u></u><s></s><em></em></i><span>Light beige<small>Sand, linen and dark coffee</small></span></button><button type="button" class="look" role="radio" aria-checked="false" tabindex="-1" data-to="gallery"><i class="look-mini" data-theme="gallery" aria-hidden="true"><b></b><u></u><u></u><s></s><em></em></i><span>Gallery<small>White and greys, the photos bring the colour</small></span></button><button type="button" class="look" role="radio" aria-checked="false" tabindex="-1" data-to="night"><i class="look-mini" data-theme="night" aria-hidden="true"><b></b><u></u><u></u><s></s><em></em></i><span>Night<small>Dark grounds, soft light</small></span></button><button type="button" class="look" role="radio" aria-checked="false" tabindex="-1" data-to="saffron"><i class="look-mini" data-theme="saffron" aria-hidden="true"><b></b><u></u><u></u><s></s><em></em></i><span>Saffron<small>The colours of our logo: indigo and saffron</small></span></button></div></section>
+
   <div class="where" data-tone="dark">
     <button type="button" aria-expanded="false" aria-controls="where-list"><span>Services</span><i></i></button>
-    <div class="where-list" id="where-list"><div><ul><li><a href="#interiors">Interior Architecture</a></li><li><a href="#construction">Civil Construction</a></li><li><a href="#acoustics">Acoustic Solutions</a></li><li><a href="#panelling">Acoustic Panelling</a></li><li><a href="#ceilings">Ceiling Systems</a></li><li><a href="#flooring">Carpet &amp; Flooring</a></li><li><a href="#partitions">Partitions</a></li><li><a href="#insulation">Acoustic Insulation</a></li><li><a href="#doors">Acoustic Doors</a></li><li><a href="#auditoriums">Auditorium Solutions</a></li><li><a href="#turnkey">Turnkey Execution</a></li></ul></div></div>
+    <div class="where-list" id="where-list"><div><ul><li><a href="#cinemas">Cinemas &amp; Multiplexes</a></li><li><a href="#auditoriums">Auditorium Acoustics</a></li><li><a href="#ceilings">False Ceilings</a></li><li><a href="#plaster">Plaster of Paris</a></li><li><a href="#partitions">Drywall &amp; Partitions</a></li><li><a href="#panelling">Acoustic Wall Panelling</a></li><li><a href="#insulation">Acoustic Insulation</a></li><li><a href="#thermal">Thermal Insulation</a></li><li><a href="#access">Access Flooring</a></li><li><a href="#flooring">Carpet</a></li><li><a href="#interiors">Interior Architecture</a></li><li><a href="#construction">Civil Construction</a></li></ul></div></div>
   </div>
 
   <main id="start">
     <section class="paper sv-open" data-tone="light">
       <div class="sv-open-text">
-        <h1>The whole room, from one&nbsp;team.</h1>
-        <p class="lead">Eleven services, from the bare shell to the last carpet edge. Take one of them, or all of&nbsp;them.</p>
-        <ol class="sv-index"><li><a href="#interiors">Interior Architecture</a></li><li><a href="#construction">Civil Construction</a></li><li><a href="#acoustics">Acoustic Solutions</a></li><li><a href="#panelling">Acoustic Panelling</a></li><li><a href="#ceilings">Ceiling Systems</a></li><li><a href="#flooring">Carpet &amp; Flooring</a></li><li><a href="#partitions">Partitions</a></li><li><a href="#insulation">Acoustic Insulation</a></li><li><a href="#doors">Acoustic Doors</a></li><li><a href="#auditoriums">Auditorium Solutions</a></li><li><a href="#turnkey">Turnkey Execution</a></li></ol>
+        <div class="head"><p class="eyebrow">Services</p><h1>Ceilings, walls, insulation and&nbsp;floors.</h1><p class="lead">Everything that stands between the bare shell and a finished room. Take one trade from us, or all of&nbsp;them.</p></div>
+        <ol class="sv-index"><li><a href="#cinemas">Cinemas &amp; Multiplexes</a></li><li><a href="#auditoriums">Auditorium Acoustics</a></li><li><a href="#ceilings">False Ceilings</a></li><li><a href="#plaster">Plaster of Paris</a></li><li><a href="#partitions">Drywall &amp; Partitions</a></li><li><a href="#panelling">Acoustic Wall Panelling</a></li><li><a href="#insulation">Acoustic Insulation</a></li><li><a href="#thermal">Thermal Insulation</a></li><li><a href="#access">Access Flooring</a></li><li><a href="#flooring">Carpet</a></li><li><a href="#interiors">Interior Architecture</a></li><li><a href="#construction">Civil Construction</a></li></ol>
       </div>
-      <div class="sv-open-pic"><img src="../assets/images/projects/curve-1.webp" srcset="../assets/images/projects/curve-1-m.webp 960w, ../assets/images/projects/curve-1.webp 1920w" sizes="(max-width: 900px) 100vw, 58vw" alt="Lounge with a curved acoustic wall in warm felt, a white wave running across it and a dark sofa in front" width="1920" height="1440" fetchpriority="high" decoding="async"></div>
+      <div class="sv-open-pic"><img src="../assets/images/projects/crimson-1.webp" srcset="../assets/images/projects/crimson-1-m.webp 1280w, ../assets/images/projects/crimson-1.webp 2000w" sizes="(max-width: 900px) 100vw, 58vw" alt="Home theatre with red wall panels between lines of light, a dark tiled ceiling and four leather armchairs on a raised step" width="2000" height="2000" fetchpriority="high" decoding="async"></div>
     </section>
 
-    <section class="scene" id="interiors" data-tone="dark" data-name="Interior Architecture" style="--focus: 72% 50%"><div class="scene-stay">
-      <div class="scene-pic"><img src="../assets/images/services/scene/interiors.webp" srcset="../assets/images/services/scene/interiors-m.webp 1100w, ../assets/images/services/scene/interiors.webp 1600w" sizes="100vw" alt="Office with green chairs, felt baffles under the ceiling, a wall of oak slats and a glass front to a garden" width="1600" height="900" loading=lazy decoding="async"></div>
-      <article class="card" aria-labelledby="interiors-title">
-        <div class="card-face">
-          <p class="card-top"><span>Interior Architecture</span><span>01 / 11</span></p>
-          <div class="card-pic"><img src="../assets/images/services/card/interiors.webp" alt="" width="880" height="620" loading="lazy" decoding="async"></div>
-          <h2 id="interiors-title">Rooms drawn as one piece</h2>
-          <p class="card-line">Layout, surfaces, light and furniture, planned together and built the way they were drawn.</p>
-          <button type="button" class="button" data-open aria-expanded="false" aria-controls="interiors-more"><span>Read More</span></button>
-        </div>
-        <div class="card-more" id="interiors-more"><div class="card-in">
-          <p class="card-lead">A room feels right when nothing in it was added later. We start with how people enter, sit, speak and look, and then draw the walls, the ceiling, the light and the furniture as one plan.</p>
-          <ul class="card-does"><li><h3>Plan and layout</h3><p>Ways through the room, places to sit and what each of them looks at.</p></li><li><h3>Surfaces and color</h3><p>Timber, fabric, paint and carpet, chosen side by side from real samples.</p></li><li><h3>Light</h3><p>Daylight first, then lamps for work, for guests and for the evening.</p></li><li><h3>Joinery and furniture</h3><p>Tables, wall units and seats made to the drawing.</p></li></ul>
-          <p class="card-used"><span>Used in</span>Offices, lobbies, classrooms, home theatres</p>
-          <div class="actions"><a class="button prime" href="../services/interiors/"><span>View this service</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a class="button line" href="../contact/?for=interiors">Ask about interiors</a></div>
-        </div></div>
-        <button type="button" class="card-shut" data-shut aria-label="Close the details of Interior Architecture"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
-      </article>
-    </div></section>
+    <section class="slate deeds" data-tone="dark" aria-label="All services">
+        <article class="deed" id="cinemas" data-name="Cinemas &amp; Multiplexes" aria-labelledby="cinemas-title">
+          <div class="deed-back" style="--focus: 50% 50%"><img src="../assets/images/services/scene/photo-deco.webp" srcset="../assets/images/services/scene/photo-deco-m.webp 1100w, ../assets/images/services/scene/photo-deco.webp 2000w" sizes="100vw" alt="Cinema with cognac leather seats, tall black and gold panels along the wall and a round ornamented ceiling" width="2000" height="1125" loading=lazy decoding="async"></div>
+          <div class="deed-pic"><img src="../assets/images/services/card/photo-gold.webp" alt="" width="880" height="620" loading=lazy decoding="async"></div>
+          <div class="deed-words"><h2 id="cinemas-title">Cinemas &amp; Multiplexes</h2><p>Walls, ceilings and lines of light for cinemas and multiplexes.</p></div>
+          <div class="deed-more" id="cinemas-more"><div>
+            <p class="deed-lead">In a cinema the picture is only half of it. The side walls have to take the sound in, the ceiling has to disappear, and nothing may rattle or shine once the film starts. It is the work we do most: our list of cinemas in Gujarat names 85 screens.</p>
+            <ul class="deed-does"><li><h3>Side walls</h3><p>Fabric and panels on battens, with wool behind them.</p></li><li><h3>Ceiling</h3><p>Dark, flat and quiet, with lights and air outlets in their place.</p></li><li><h3>Lines of light</h3><p>Channels planned with the wall, so the light sits inside it.</p></li><li><h3>Lobby and counter</h3><p>Ceilings, columns and lighting for the rooms before the film.</p></li></ul>
+            <p class="deed-used"><span>Used in</span>Cinemas, multiplexes, miniplexes</p>
+            <div class="actions"><a class="button prime" href="../services/cinemas/"><span>View this service</span><svg class="icon run" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g></svg></a><a class="button line" href="../contact/?for=cinemas">Ask about a cinema</a></div>
+          </div></div>
+        </article>
+        <article class="deed" id="auditoriums" data-name="Auditorium Acoustics" aria-labelledby="auditoriums-title">
+          <div class="deed-back" style="--focus: 50% 60%"><img src="../assets/images/services/scene/photo-stage.webp" srcset="../assets/images/services/scene/photo-stage-m.webp 1100w, ../assets/images/services/scene/photo-stage.webp 2000w" sizes="100vw" alt="Auditorium seen from its timber stage, with rows of black leather seats below a folded ceiling and long lines of light" width="2000" height="1125" loading=lazy decoding="async"></div>
+          <div class="deed-pic"><img src="../assets/images/services/card/photo-balcony.webp" alt="" width="880" height="620" loading=lazy decoding="async"></div>
+          <div class="deed-words"><h2 id="auditoriums-title">Auditorium Acoustics</h2><p>Walls, ceiling, balcony front and light, planned as one hall.</p></div>
+          <div class="deed-more" id="auditoriums-more"><div>
+            <p class="deed-lead">In a hall, nothing works alone. The shape of the walls carries the voice, the ceiling passes it on, and carpet and seats keep it from coming back. We build the acoustic walls and the ceiling as one job, so the two work together.</p>
+            <ul class="deed-does"><li><h3>Side walls</h3><p>Fabric panels, slats or folded boards, chosen for how they treat the voice.</p></li><li><h3>Ceiling</h3><p>Steps, waves or flat fields, with every lamp in its place.</p></li><li><h3>Balcony and columns</h3><p>Curved fronts and claddings, closed to the last joint.</p></li><li><h3>Insulation</h3><p>The hall stays quiet when the street is not.</p></li></ul>
+            <p class="deed-used"><span>Used for</span>Auditoriums, lecture halls, conference halls</p>
+            <div class="actions"><a class="button prime" href="../services/auditoriums/"><span>View this service</span><svg class="icon run" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g></svg></a><a class="button line" href="../contact/?for=auditoriums">Ask about an auditorium</a></div>
+          </div></div>
+        </article>
+        <article class="deed" id="ceilings" data-name="False Ceilings" aria-labelledby="ceilings-title">
+          <div class="deed-back" style="--focus: 50% 40%"><img src="../assets/images/services/scene/photo-flow.webp" srcset="../assets/images/services/scene/photo-flow-m.webp 1100w, ../assets/images/services/scene/photo-flow.webp 2000w" sizes="100vw" alt="Lobby ceiling with sweeping white curves on two levels and warm light hidden along the edges" width="2000" height="1125" loading=lazy decoding="async"></div>
+          <div class="deed-pic"><img src="../assets/images/services/card/photo-checks.webp" alt="" width="880" height="620" loading=lazy decoding="async"></div>
+          <div class="deed-words"><h2 id="ceilings-title">False Ceilings</h2><p>All types of false ceiling: gypsum, tiles, metal, fibre cement, plaster, with light and air built in.</p></div>
+          <div class="deed-more" id="ceilings-more"><div>
+            <p class="deed-lead">Above a calm ceiling hangs everything the room needs and nobody wants to see: cables, pipes, ducts, wool. A good ceiling hides them, takes in sound and can still be opened.</p>
+            <ul class="deed-does"><li><h3>Gypsum board</h3><p>Flat fields, steps and curves without a visible joint.</p></li><li><h3>Tiles in a grid</h3><p>Mineral, metal, calcium silicate or fibre cement. Each tile lifts out again.</p></li><li><h3>Perforated boards</h3><p>A fine pattern of holes with fleece behind it, against the echo.</p></li><li><h3>Light and air</h3><p>Lamps, channels and air outlets, set before the ceiling closes.</p></li></ul>
+            <p class="deed-used"><span>Used in</span>Cinemas, halls, offices, hotels, plants and cold storages</p>
+            <div class="actions"><a class="button prime" href="../services/ceilings/"><span>View this service</span><svg class="icon run" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g></svg></a><a class="button line" href="../contact/?for=ceilings">Ask about ceilings</a></div>
+          </div></div>
+        </article>
+        <article class="deed" id="plaster" data-name="Plaster of Paris" aria-labelledby="plaster-title">
+          <div class="deed-back" style="--focus: 50% 50%"><img src="../assets/images/services/scene/photo-curve.webp" srcset="../assets/images/services/scene/photo-curve-m.webp 1100w, ../assets/images/services/scene/photo-curve.webp 2000w" sizes="100vw" alt="Curved plaster ceiling that turns down into a wall, with warm light hidden along the edges" width="2000" height="1125" loading=lazy decoding="async"></div>
+          <div class="deed-pic"><img src="../assets/images/services/card/photo-coffers.webp" alt="" width="880" height="620" loading=lazy decoding="async"></div>
+          <div class="deed-words"><h2 id="plaster-title">Plaster of Paris</h2><p>Plaster of Paris for ceilings, cornices and coves that no board can follow.</p></div>
+          <div class="deed-more" id="plaster-more"><div>
+            <p class="deed-lead">Plaster of Paris goes where a board cannot: around a dome, along a cornice, into a cove that hides the light. It is mixed on site, drawn with a profile and finished by hand, so the curve and the wall meet without a joint.</p>
+            <ul class="deed-does"><li><h3>Ceilings</h3><p>Stepped, coved or domed, finished ready for paint.</p></li><li><h3>Cornices and mouldings</h3><p>Drawn along the wall in one length, or cast and joined on site.</p></li><li><h3>Light coves</h3><p>An edge that hides the lamp and lets the light run over the ceiling.</p></li><li><h3>Repairs</h3><p>Old profiles copied and completed.</p></li></ul>
+            <p class="deed-used"><span>Used in</span>Homes, hotels, halls, offices</p>
+            <div class="actions"><a class="button prime" href="../services/plaster/"><span>View this service</span><svg class="icon run" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g></svg></a><a class="button line" href="../contact/?for=plaster">Ask about plaster work</a></div>
+          </div></div>
+        </article>
+        <article class="deed" id="partitions" data-name="Drywall &amp; Partitions" aria-labelledby="partitions-title">
+          <div class="deed-back" style="--focus: 30% 50%"><img src="../assets/images/services/scene/drywall.webp" srcset="../assets/images/services/scene/drywall-m.webp 1100w, ../assets/images/services/scene/drywall.webp 1920w" sizes="100vw" alt="Office floor under construction: steel studs on the left with sun falling through them, finished white boards on the right" width="1920" height="1080" loading=lazy decoding="async"></div>
+          <div class="deed-pic"><img src="../assets/images/services/card/drywall.webp" alt="" width="880" height="620" loading=lazy decoding="async"></div>
+          <div class="deed-words"><h2 id="partitions-title">Drywall &amp; Partitions</h2><p>Drywall and partitions on steel studs: light, straight and quiet, without water on the site.</p></div>
+          <div class="deed-more" id="partitions-more"><div>
+            <p class="deed-lead">A drywall stands on a steel frame. Boards close both sides, cables run inside, and wool fills the space between the studs. It is lighter than masonry, and it can move again when the plan of the office changes.</p>
+            <ul class="deed-does"><li><h3>Steel frame</h3><p>Floor and ceiling channels, studs at a fixed distance, everything plumb.</p></li><li><h3>Boards</h3><p>Gypsum, calcium silicate or fibre cement, in one layer or two.</p></li><li><h3>Inside the wall</h3><p>Wool against the sound, and space for cables and pipes.</p></li><li><h3>Wall lining</h3><p>The same boards in front of an old wall, to make it straight, warm or quiet.</p></li></ul>
+            <p class="deed-used"><span>Used in</span>Offices, hotels, cinemas, plants</p>
+            <div class="actions"><a class="button prime" href="../services/partitions/"><span>View this service</span><svg class="icon run" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g></svg></a><a class="button line" href="../contact/?for=partitions">Ask about partitions</a></div>
+          </div></div>
+        </article>
+        <article class="deed" id="panelling" data-name="Acoustic Wall Panelling" aria-labelledby="panelling-title">
+          <div class="deed-back" style="--focus: 50% 62%"><img src="../assets/images/services/scene/photo-velvet.webp" srcset="../assets/images/services/scene/photo-velvet-m.webp 1100w, ../assets/images/services/scene/photo-velvet.webp 2000w" sizes="100vw" alt="Home theatre with quilted blue wall panels, two frames of warm light and red sofas" width="2000" height="1125" loading=lazy decoding="async"></div>
+          <div class="deed-pic"><img src="../assets/images/services/card/photo-slats.webp" alt="" width="880" height="620" loading=lazy decoding="async"></div>
+          <div class="deed-words"><h2 id="panelling-title">Acoustic Wall Panelling</h2><p>Timber, fabric, woodwool and felt. Walls that look good and take the echo out.</p></div>
+          <div class="deed-more" id="panelling-more"><div>
+            <p class="deed-lead">From the front you see timber, fabric or felt. Behind it every acoustic wall is built the same way: battens keep the panel away from the wall, wool fills the space, and a black fleece closes it.</p>
+            <ul class="deed-does"><li><h3>Fabric panels</h3><p>A soft core in the size, shape and colour of the drawing.</p></li><li><h3>Slatted and grooved timber</h3><p>Reads as a calm wooden wall from a few steps away.</p></li><li><h3>Perforated boards</h3><p>Holes in front, wool behind. The pattern can run on into the ceiling.</p></li><li><h3>Wood wool and felt</h3><p>Hard-wearing boards and soft sheets that can be cut to a pattern.</p></li></ul>
+            <p class="deed-used"><span>Used in</span>Cinemas, auditoriums, home theatres, offices, lobbies</p>
+            <div class="actions"><a class="button prime" href="../services/panelling/"><span>View this service</span><svg class="icon run" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g></svg></a><a class="button line" href="../contact/?for=panelling">Ask about wall panels</a></div>
+          </div></div>
+        </article>
+        <article class="deed" id="insulation" data-name="Acoustic Insulation" aria-labelledby="insulation-title">
+          <div class="deed-back" style="--focus: 30% 50%"><img src="../assets/images/services/scene/insulation.webp" srcset="../assets/images/services/scene/insulation-m.webp 1100w, ../assets/images/services/scene/insulation.webp 2000w" sizes="100vw" alt="Wall under construction with its layers side by side: steel studs, glass wool, a dark membrane, white boards and oak slats" width="2000" height="1125" loading=lazy decoding="async"></div>
+          <div class="deed-pic"><img src="../assets/images/services/card/insulation.webp" alt="" width="880" height="620" loading=lazy decoding="async"></div>
+          <div class="deed-words"><h2 id="insulation-title">Acoustic Insulation</h2><p>Wool, boards and foam behind the surface. You see the wall and hear the quiet.</p></div>
+          <div class="deed-more" id="insulation-more"><div>
+            <p class="deed-lead">Weight stops sound, softness swallows it, and a gap keeps one side of the wall from shaking the other. An insulated wall uses all three at once.</p>
+            <ul class="deed-does"><li><h3>Glass wool and stone wool</h3><p>Fills the space between the studs and takes the strength out of the sound.</p></li><li><h3>Aerofoam</h3><p>Closed-cell foam against sound and vibration on ducts and pipes.</p></li><li><h3>Boards</h3><p>Two layers with joints that do not meet, closed at every edge.</p></li><li><h3>Edges and gaps</h3><p>Sound finds the smallest opening. We close them all.</p></li></ul>
+            <p class="deed-used"><span>Used in</span>Cinemas, studios, meeting rooms, plant rooms</p>
+            <div class="actions"><a class="button prime" href="../services/insulation/"><span>View this service</span><svg class="icon run" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g></svg></a><a class="button line" href="../contact/?for=insulation">Ask about insulation</a></div>
+          </div></div>
+        </article>
+        <article class="deed" id="thermal" data-name="Thermal Insulation" aria-labelledby="thermal-title">
+          <div class="deed-back" style="--focus: 50% 50%"><img src="../assets/images/services/scene/thermal.webp" srcset="../assets/images/services/scene/thermal-m.webp 1100w, ../assets/images/services/scene/thermal.webp 1920w" sizes="100vw" alt="Plant room with clad pipes, a duct wrapped in foil faced insulation and one pipe opened to show its layers" width="1920" height="1080" loading=lazy decoding="async"></div>
+          <div class="deed-pic"><img src="../assets/images/services/card/thermal.webp" alt="" width="880" height="620" loading=lazy decoding="async"></div>
+          <div class="deed-words"><h2 id="thermal-title">Thermal Insulation</h2><p>Thermal insulation for roofs, ducts, pipes and cold rooms.</p></div>
+          <div class="deed-more" id="thermal-more"><div>
+            <p class="deed-lead">Every cold pipe draws water from the air, and every hot roof makes the machine work longer. We insulate roofs, walls, ducts and pipes with foam, glass wool and stone wool, and close the joints so that no moisture gets behind them.</p>
+            <ul class="deed-does"><li><h3>Pipes and ducts</h3><p>Tubes and sheets of closed-cell foam, joints glued and taped.</p></li><li><h3>Roofs and walls</h3><p>Wool with foil facing under metal roofs and behind linings.</p></li><li><h3>Cold storages</h3><p>Insulated walls and ceilings for dairies, food and medicine.</p></li><li><h3>Cladding</h3><p>A clean metal skin where the insulation is touched or washed.</p></li></ul>
+            <p class="deed-used"><span>Used in</span>Chemical and pharmaceutical plants, dairies, cold storages, textile and cement works</p>
+            <div class="actions"><a class="button prime" href="../services/thermal/"><span>View this service</span><svg class="icon run" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g></svg></a><a class="button line" href="../contact/?for=thermal">Ask about insulation</a></div>
+          </div></div>
+        </article>
+        <article class="deed" id="access" data-name="Access Flooring" aria-labelledby="access-title">
+          <div class="deed-back" style="--focus: 40% 60%"><img src="../assets/images/services/scene/access.webp" srcset="../assets/images/services/scene/access-m.webp 1100w, ../assets/images/services/scene/access.webp 1920w" sizes="100vw" alt="Office with a raised access floor, some panels lifted beside the desks so that pedestals and cables can be seen" width="1920" height="1080" loading=lazy decoding="async"></div>
+          <div class="deed-pic"><img src="../assets/images/services/card/access.webp" alt="" width="880" height="620" loading=lazy decoding="async"></div>
+          <div class="deed-words"><h2 id="access-title">Access Flooring</h2><p>Raised access flooring for rooms full of cables, from offices to control rooms.</p></div>
+          <div class="deed-more" id="access-more"><div>
+            <p class="deed-lead">The panels lie on steel pedestals, and everything the room needs runs below them: power, data, air. When something changes, one panel is lifted and closed again. The floor stays level, and nobody drills.</p>
+            <ul class="deed-does"><li><h3>Pedestals</h3><p>Steel feet set to one level across the whole room.</p></li><li><h3>Panels</h3><p>Square panels that can be lifted one by one.</p></li><li><h3>Openings</h3><p>Outlets for power, data and air where the desks stand.</p></li><li><h3>Finish</h3><p>Bare, laminated, or with carpet tiles on top.</p></li></ul>
+            <p class="deed-used"><span>Used in</span>Offices, control rooms, server rooms, electronics</p>
+            <div class="actions"><a class="button prime" href="../services/access/"><span>View this service</span><svg class="icon run" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g></svg></a><a class="button line" href="../contact/?for=access">Ask about access floors</a></div>
+          </div></div>
+        </article>
+        <article class="deed" id="flooring" data-name="Carpet" aria-labelledby="flooring-title">
+          <div class="deed-back" style="--focus: 62% 60%"><img src="../assets/images/services/scene/flooring.webp" srcset="../assets/images/services/scene/flooring-m.webp 1100w, ../assets/images/services/scene/flooring.webp 2000w" sizes="100vw" alt="Long room with tall windows where a patterned carpet is being laid: one length lies, the next still ends in its roll" width="2000" height="1125" loading=lazy decoding="async"></div>
+          <div class="deed-pic"><img src="../assets/images/services/card/photo-carpet.webp" alt="" width="880" height="620" loading=lazy decoding="async"></div>
+          <div class="deed-words"><h2 id="flooring-title">Carpet</h2><p>Patterns, piles and colors for halls, offices and homes. Soft to walk on, quiet to be in.</p></div>
+          <div class="deed-more" id="flooring-more"><div>
+            <p class="deed-lead">Steps, chairs, a pen that drops: much of the noise in a room is made by its floor. Carpet stops it where it starts, and a soft underlay keeps it from the room below.</p>
+            <ul class="deed-does"><li><h3>Carpet from the roll</h3><p>Cut or looped, plain or patterned, laid from wall to wall.</p></li><li><h3>Carpet tiles</h3><p>Easy to exchange, and right for a raised access floor.</p></li><li><h3>Underlay</h3><p>The soft layer that keeps steps out of the room below.</p></li><li><h3>Steps and edges</h3><p>Stairs, stage fronts and the row ends of a hall.</p></li></ul>
+            <p class="deed-used"><span>Used in</span>Cinemas, halls, home theatres, offices</p>
+            <div class="actions"><a class="button prime" href="../services/flooring/"><span>View this service</span><svg class="icon run" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g></svg></a><a class="button line" href="../contact/?for=flooring">Ask about carpets</a></div>
+          </div></div>
+        </article>
+        <article class="deed" id="interiors" data-name="Interior Architecture" aria-labelledby="interiors-title">
+          <div class="deed-back" style="--focus: 50% 40%"><img src="../assets/images/services/scene/photo-arches.webp" srcset="../assets/images/services/scene/photo-arches-m.webp 1100w, ../assets/images/services/scene/photo-arches.webp 2000w" sizes="100vw" alt="Cinema with burgundy recliners, green walls with painted panels and double arches of light" width="2000" height="1125" loading=lazy decoding="async"></div>
+          <div class="deed-pic"><img src="../assets/images/services/card/photo-lines.webp" alt="" width="880" height="620" loading=lazy decoding="async"></div>
+          <div class="deed-words"><h2 id="interiors-title">Interior Architecture</h2><p>Layout, surfaces, light and furniture, planned together and built the way they were drawn.</p></div>
+          <div class="deed-more" id="interiors-more"><div>
+            <p class="deed-lead">A room feels right when nothing in it was added later. We start with how people enter, sit, speak and look, and then draw the walls, the ceiling, the light and the furniture as one plan.</p>
+            <ul class="deed-does"><li><h3>Plan and layout</h3><p>Ways through the room, places to sit and what each of them looks at.</p></li><li><h3>Surfaces and colour</h3><p>Panels, plaster, paint and carpet, chosen side by side from real samples.</p></li><li><h3>Light</h3><p>Daylight first, then lamps for work, for guests and for the evening.</p></li><li><h3>Drawings</h3><p>Plans and views of every wall and ceiling, before anything is built.</p></li></ul>
+            <p class="deed-used"><span>Used in</span>Cinema lobbies, offices, halls, hotels</p>
+            <div class="actions"><a class="button prime" href="../services/interiors/"><span>View this service</span><svg class="icon run" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g></svg></a><a class="button line" href="../contact/?for=interiors">Ask about interiors</a></div>
+          </div></div>
+        </article>
+        <article class="deed" id="construction" data-name="Civil Construction" aria-labelledby="construction-title">
+          <div class="deed-back" style="--focus: 58% 50%"><img src="../assets/images/services/scene/construction.webp" srcset="../assets/images/services/scene/construction-m.webp 1100w, ../assets/images/services/scene/construction.webp 1920w" sizes="100vw" alt="Building in raw concrete with columns, slabs and a free standing stair in low sun" width="1920" height="1080" loading=lazy decoding="async"></div>
+          <div class="deed-pic"><img src="../assets/images/services/card/construction.webp" alt="" width="880" height="620" loading=lazy decoding="async"></div>
+          <div class="deed-words"><h2 id="construction-title">Civil Construction</h2><p>Structure, walls, floors and finishes, so that the building is ready for its interior.</p></div>
+          <div class="deed-more" id="construction-more"><div>
+            <p class="deed-lead">An interior is only as good as the shell it stands in. We build the structure, the walls and the floors with the finished room in mind, so openings, levels and ducts are where the interior needs them.</p>
+            <ul class="deed-does"><li><h3>Structure</h3><p>Columns, slabs, stairs and steps for seating.</p></li><li><h3>Walls and floors</h3><p>Masonry, plaster, screed and levels that are true.</p></li><li><h3>Openings</h3><p>Places for doors, ducts, cables and light, left open from the start.</p></li><li><h3>Handover to the interior</h3><p>One team for both, so no trade waits for the next.</p></li></ul>
+            <p class="deed-used"><span>Used for</span>New rooms, extensions, conversions</p>
+            <div class="actions"><a class="button prime" href="../services/construction/"><span>View this service</span><svg class="icon run" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g></svg></a><a class="button line" href="../contact/?for=construction">Ask about construction</a></div>
+          </div></div>
+        </article>
+    </section>
 
-    <section class="scene" id="construction" data-tone="dark" data-name="Civil Construction" style="--focus: 58% 50%"><div class="scene-stay">
-      <div class="scene-pic"><img src="../assets/images/services/scene/construction.webp" srcset="../assets/images/services/scene/construction-m.webp 1100w, ../assets/images/services/scene/construction.webp 1920w" sizes="100vw" alt="Building in raw concrete with columns, slabs and a free standing stair in low sun" width="1920" height="1080" loading=lazy decoding="async"></div>
-      <article class="card" aria-labelledby="construction-title">
-        <div class="card-face">
-          <p class="card-top"><span>Civil Construction</span><span>02 / 11</span></p>
-          <div class="card-pic"><img src="../assets/images/services/card/construction.webp" alt="" width="880" height="620" loading="lazy" decoding="async"></div>
-          <h2 id="construction-title">The building behind the room</h2>
-          <p class="card-line">Structure, walls, floors and finishes, so that the building is ready for its interior.</p>
-          <button type="button" class="button" data-open aria-expanded="false" aria-controls="construction-more"><span>Read More</span></button>
-        </div>
-        <div class="card-more" id="construction-more"><div class="card-in">
-          <p class="card-lead">An interior is only as good as the shell it stands in. We build the structure, the walls and the floors with the finished room in mind, so openings, levels and ducts are where the interior needs them.</p>
-          <ul class="card-does"><li><h3>Structure</h3><p>Columns, slabs, stairs and steps for seating.</p></li><li><h3>Walls and floors</h3><p>Masonry, plaster, screed and levels that are true.</p></li><li><h3>Openings</h3><p>Places for doors, ducts, cables and light, left open from the start.</p></li><li><h3>Handover to the interior</h3><p>One team for both, so no trade waits for the next.</p></li></ul>
-          <p class="card-used"><span>Used for</span>New buildings, extensions, conversions</p>
-          <div class="actions"><a class="button prime" href="../services/construction/"><span>View this service</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a class="button line" href="../contact/?for=construction">Ask about construction</a></div>
-        </div></div>
-        <button type="button" class="card-shut" data-shut aria-label="Close the details of Civil Construction"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
-      </article>
-    </div></section>
-
-    <section class="scene" id="acoustics" data-tone="dark" data-name="Acoustic Solutions" style="--focus: 30% 50%"><div class="scene-stay">
-      <div class="scene-pic"><img src="../assets/images/services/scene/acoustics.webp" srcset="../assets/images/services/scene/acoustics-m.webp 1100w, ../assets/images/services/scene/acoustics.webp 1920w" sizes="100vw" alt="Lecture hall with dark green seats, steps with small lights and a wall of timber and blue facets" width="1920" height="1097" loading=lazy decoding="async"></div>
-      <article class="card" aria-labelledby="acoustics-title">
-        <div class="card-face">
-          <p class="card-top"><span>Acoustic Solutions</span><span>03 / 11</span></p>
-          <div class="card-pic"><img src="../assets/images/services/card/acoustics.webp" alt="" width="880" height="620" loading="lazy" decoding="async"></div>
-          <h2 id="acoustics-title">Rooms that carry the voice</h2>
-          <p class="card-line">Halls that reach the last row, and rooms that keep the sound inside.</p>
-          <button type="button" class="button" data-open aria-expanded="false" aria-controls="acoustics-more"><span>Read More</span></button>
-        </div>
-        <div class="card-more" id="acoustics-more"><div class="card-in">
-          <p class="card-lead">Every room answers when you speak. A hall has to carry a voice to the last row, a classroom has to keep the words apart, a meeting room has to keep them inside. We look at the room first and then decide what each surface should do.</p>
-          <ul class="card-does"><li><h3>Take it in</h3><p>Soft, open materials hold on to the sound. The echo gets shorter and speech gets clear.</p></li><li><h3>Spread it</h3><p>Slats and steps send sound back in many directions, without one hard echo.</p></li><li><h3>Keep it out</h3><p>Weight on both sides, wool in the middle and a heavy membrane between them.</p></li></ul>
-          <p class="card-used"><span>Used in</span>Auditoriums, conference halls, home theatres, classrooms, offices</p>
-          <div class="actions"><a class="button prime" href="../services/acoustics/"><span>View this service</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a class="button line" href="../contact/?for=acoustics">Ask about acoustics</a></div>
-        </div></div>
-        <button type="button" class="card-shut" data-shut aria-label="Close the details of Acoustic Solutions"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
-      </article>
-    </div></section>
-
-    <section class="scene" id="panelling" data-tone="dark" data-name="Acoustic Panelling" style="--focus: 78% 50%"><div class="scene-stay">
-      <div class="scene-pic"><img src="../assets/images/services/scene/panelling.webp" srcset="../assets/images/services/scene/panelling-m.webp 1100w, ../assets/images/services/scene/panelling.webp 1920w" sizes="100vw" alt="Home theatre with walnut wall panels, lit joints from floor to ceiling and leather recliners" width="1920" height="1080" loading=lazy decoding="async"></div>
-      <article class="card" aria-labelledby="panelling-title">
-        <div class="card-face">
-          <p class="card-top"><span>Acoustic Panelling</span><span>04 / 11</span></p>
-          <div class="card-pic"><img src="../assets/images/services/card/panelling.webp" alt="" width="880" height="620" loading="lazy" decoding="async"></div>
-          <h2 id="panelling-title">One wall, many faces</h2>
-          <p class="card-line">Timber, fabric, woodwool and felt. Walls that look good and take the echo out.</p>
-          <button type="button" class="button" data-open aria-expanded="false" aria-controls="panelling-more"><span>Read More</span></button>
-        </div>
-        <div class="card-more" id="panelling-more"><div class="card-in">
-          <p class="card-lead">From the front you see timber, fabric or felt. Behind it every acoustic wall is built the same way: battens keep the panel away from the wall, wool fills the space, and a black fleece closes it.</p>
-          <ul class="card-does"><li><h3>Grooved and slatted timber</h3><p>Reads as a calm wooden wall from a few steps away.</p></li><li><h3>Perforated boards</h3><p>The same idea with round holes. The pattern can run on into the ceiling.</p></li><li><h3>Fabric panels</h3><p>A soft core in the size, shape and color of the drawing.</p></li><li><h3>Woodwool and felt</h3><p>Hard-wearing boards and soft sheets that can be cut to a pattern.</p></li></ul>
-          <p class="card-used"><span>Used in</span>Home theatres, halls, offices, lobbies, living rooms</p>
-          <div class="actions"><a class="button prime" href="../services/panelling/"><span>View this service</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a class="button line" href="../contact/?for=panelling">Ask about panelling</a></div>
-        </div></div>
-        <button type="button" class="card-shut" data-shut aria-label="Close the details of Acoustic Panelling"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
-      </article>
-    </div></section>
-
-    <section class="scene" id="ceilings" data-tone="dark" data-name="Ceiling Systems" style="--focus: 50% 40%"><div class="scene-stay">
-      <div class="scene-pic"><img src="../assets/images/services/scene/ceilings.webp" srcset="../assets/images/services/scene/ceilings-m.webp 1100w, ../assets/images/services/scene/ceilings.webp 1920w" sizes="100vw" alt="Deep blue ceiling in a fine white grid above a bright room" width="1920" height="960" loading=lazy decoding="async"></div>
-      <article class="card" aria-labelledby="ceilings-title">
-        <div class="card-face">
-          <p class="card-top"><span>Ceiling Systems</span><span>05 / 11</span></p>
-          <div class="card-pic"><img src="../assets/images/services/card/ceilings.webp" alt="" width="880" height="620" loading="lazy" decoding="async"></div>
-          <h2 id="ceilings-title">A calm sky over the room</h2>
-          <p class="card-line">Tiles, gypsum, metal, slats and baffles, with light and air built in.</p>
-          <button type="button" class="button" data-open aria-expanded="false" aria-controls="ceilings-more"><span>Read More</span></button>
-        </div>
-        <div class="card-more" id="ceilings-more"><div class="card-in">
-          <p class="card-lead">Above a calm ceiling hangs everything the room needs and nobody wants to see: cables, pipes, ducts, wool. A good ceiling hides them, takes in sound and can still be opened.</p>
-          <ul class="card-does"><li><h3>Mineral and metal tiles</h3><p>Quick to exchange, with straight edges and clean lines.</p></li><li><h3>Perforated gypsum</h3><p>A fine pattern of holes with white fleece behind it.</p></li><li><h3>Stretch ceilings</h3><p>A membrane pulled tight from wall to wall, without a joint.</p></li><li><h3>Fins and baffles</h3><p>Panels that hang upright and leave the height of the room open.</p></li></ul>
-          <p class="card-used"><span>Used in</span>Offices, classrooms, halls, shops, home theatres</p>
-          <div class="actions"><a class="button prime" href="../services/ceilings/"><span>View this service</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a class="button line" href="../contact/?for=ceilings">Ask about ceilings</a></div>
-        </div></div>
-        <button type="button" class="card-shut" data-shut aria-label="Close the details of Ceiling Systems"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
-      </article>
-    </div></section>
-
-    <section class="scene" id="flooring" data-tone="dark" data-name="Carpet &amp; Flooring" style="--focus: 62% 60%"><div class="scene-stay">
-      <div class="scene-pic"><img src="../assets/images/services/scene/flooring.webp" srcset="../assets/images/services/scene/flooring-m.webp 1100w, ../assets/images/services/scene/flooring.webp 2000w" sizes="100vw" alt="Long room with tall windows where a patterned carpet is being laid: one length lies, the next still ends in its roll" width="2000" height="1125" loading=lazy decoding="async"></div>
-      <article class="card" aria-labelledby="flooring-title">
-        <div class="card-face">
-          <p class="card-top"><span>Carpet &amp; Flooring</span><span>06 / 11</span></p>
-          <div class="card-pic"><img src="../assets/images/services/card/flooring.webp" alt="" width="880" height="620" loading="lazy" decoding="async"></div>
-          <h2 id="flooring-title">The quiet starts underfoot</h2>
-          <p class="card-line">Patterns, piles and colors for halls, offices and homes. Soft to walk on, quiet to be in.</p>
-          <button type="button" class="button" data-open aria-expanded="false" aria-controls="flooring-more"><span>Read More</span></button>
-        </div>
-        <div class="card-more" id="flooring-more"><div class="card-in">
-          <p class="card-lead">Steps, chairs, a pen that drops: much of the noise in a room is made by its floor. Carpet stops it where it starts, and a soft underlay keeps it from the room below.</p>
-          <ul class="card-does"><li><h3>Carpet from the roll</h3><p>Cut or looped, plain or patterned, laid from wall to wall.</p></li><li><h3>Laminate boards</h3><p>Tongue and groove, warm to look at and easy to clean.</p></li><li><h3>Underlay</h3><p>The soft layer that keeps steps out of the room below.</p></li><li><h3>Steps and edges</h3><p>Stairs, stage fronts and the row ends of a hall.</p></li></ul>
-          <p class="card-used"><span>Used in</span>Halls, home theatres, offices, classrooms</p>
-          <div class="actions"><a class="button prime" href="../services/flooring/"><span>View this service</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a class="button line" href="../contact/?for=flooring">Ask about carpets</a></div>
-        </div></div>
-        <button type="button" class="card-shut" data-shut aria-label="Close the details of Carpet &amp; Flooring"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
-      </article>
-    </div></section>
-
-    <section class="scene" id="partitions" data-tone="dark" data-name="Partitions" style="--focus: 66% 50%"><div class="scene-stay">
-      <div class="scene-pic"><img src="../assets/images/services/scene/partitions.webp" srcset="../assets/images/services/scene/partitions-m.webp 1100w, ../assets/images/services/scene/partitions.webp 2000w" sizes="100vw" alt="Sliding wall of walnut, green and sand colored panels, half open to a second room with a table and a view of a garden" width="2000" height="1125" loading=lazy decoding="async"></div>
-      <article class="card" aria-labelledby="partitions-title">
-        <div class="card-face">
-          <p class="card-top"><span>Partitions</span><span>07 / 11</span></p>
-          <div class="card-pic"><img src="../assets/images/services/card/partitions.webp" alt="" width="880" height="620" loading="lazy" decoding="async"></div>
-          <h2 id="partitions-title">One room in the morning, two after lunch</h2>
-          <p class="card-line">Sliding walls that turn one room into two, and fixed ones that keep them apart.</p>
-          <button type="button" class="button" data-open aria-expanded="false" aria-controls="partitions-more"><span>Read More</span></button>
-        </div>
-        <div class="card-more" id="partitions-more"><div class="card-in">
-          <p class="card-lead">The panels hang from a track in the ceiling, and there is no rail in the floor. Once they stand in line, seals press against floor and ceiling and hold the wall in place.</p>
-          <ul class="card-does"><li><h3>Sliding walls</h3><p>Panels in timber, fabric or color, parked in a corner when the wall is open.</p></li><li><h3>Drywall partitions</h3><p>Boards on steel studs with wool between them, for walls that stay.</p></li><li><h3>Seals</h3><p>Rubber and a magnetic strip between the panels, so the wall also closes for sound.</p></li></ul>
-          <p class="card-used"><span>Used in</span>Conference halls, meeting rooms, classrooms, offices</p>
-          <div class="actions"><a class="button prime" href="../services/partitions/"><span>View this service</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a class="button line" href="../contact/?for=partitions">Ask about partitions</a></div>
-        </div></div>
-        <button type="button" class="card-shut" data-shut aria-label="Close the details of Partitions"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
-      </article>
-    </div></section>
-
-    <section class="scene" id="insulation" data-tone="dark" data-name="Acoustic Insulation" style="--focus: 30% 50%"><div class="scene-stay">
-      <div class="scene-pic"><img src="../assets/images/services/scene/insulation.webp" srcset="../assets/images/services/scene/insulation-m.webp 1100w, ../assets/images/services/scene/insulation.webp 2000w" sizes="100vw" alt="Wall under construction with its layers side by side: steel studs, glass wool, a dark membrane, white boards and oak slats" width="2000" height="1125" loading=lazy decoding="async"></div>
-      <article class="card" aria-labelledby="insulation-title">
-        <div class="card-face">
-          <p class="card-top"><span>Acoustic Insulation</span><span>08 / 11</span></p>
-          <div class="card-pic"><img src="../assets/images/services/card/insulation.webp" alt="" width="880" height="620" loading="lazy" decoding="async"></div>
-          <h2 id="insulation-title">Quiet is built in layers</h2>
-          <p class="card-line">Wool and heavy membranes behind the surface. You see the wall and hear the quiet.</p>
-          <button type="button" class="button" data-open aria-expanded="false" aria-controls="insulation-more"><span>Read More</span></button>
-        </div>
-        <div class="card-more" id="insulation-more"><div class="card-in">
-          <p class="card-lead">Weight stops sound, softness swallows it, and a gap keeps one side of the wall from shaking the other. An insulated wall uses all three at once.</p>
-          <ul class="card-does"><li><h3>Glass wool</h3><p>Fills the space between the studs and takes the strength out of the sound.</p></li><li><h3>Heavy membrane</h3><p>A thin, dense sheet that stops what the wool lets through.</p></li><li><h3>Polyester fiber</h3><p>Soft boards made largely from recycled bottles.</p></li><li><h3>Boards</h3><p>Two layers with joints that do not meet, closed at every edge.</p></li></ul>
-          <p class="card-used"><span>Used in</span>Walls, ceilings and floors around studios, theatres, meeting rooms, bedrooms</p>
-          <div class="actions"><a class="button prime" href="../services/insulation/"><span>View this service</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a class="button line" href="../contact/?for=insulation">Ask about insulation</a></div>
-        </div></div>
-        <button type="button" class="card-shut" data-shut aria-label="Close the details of Acoustic Insulation"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
-      </article>
-    </div></section>
-
-    <section class="scene" id="doors" data-tone="dark" data-name="Acoustic Doors" style="--focus: 20% 50%"><div class="scene-stay">
-      <div class="scene-pic"><img src="../assets/images/services/scene/doors.webp" srcset="../assets/images/services/scene/doors-m.webp 1100w, ../assets/images/services/scene/doors.webp 2000w" sizes="100vw" alt="Lobby with a wall of walnut slats and two double doors in oak with brass handles, one of them ajar" width="2000" height="1125" loading=lazy decoding="async"></div>
-      <article class="card" aria-labelledby="doors-title">
-        <div class="card-face">
-          <p class="card-top"><span>Acoustic Doors</span><span>09 / 11</span></p>
-          <div class="card-pic"><img src="../assets/images/services/card/doors.webp" alt="" width="880" height="620" loading="lazy" decoding="async"></div>
-          <h2 id="doors-title">A wall is only as quiet as its door</h2>
-          <p class="card-line">Heavy, sealed and calm. When it closes, it closes on the sound as well.</p>
-          <button type="button" class="button" data-open aria-expanded="false" aria-controls="doors-more"><span>Read More</span></button>
-        </div>
-        <div class="card-more" id="doors-more"><div class="card-in">
-          <p class="card-lead">Sound finds the smallest gap. That is why this door is heavy, has several layers that work against each other, and closes against soft seals on all sides.</p>
-          <ul class="card-does"><li><h3>Door leaf</h3><p>Veneer, board, membrane and wool in one heavy leaf.</p></li><li><h3>Frame and seals</h3><p>Soft seals on all sides, and one that drops to the floor.</p></li><li><h3>Surface</h3><p>Laminate or veneer, to match the wall around it.</p></li></ul>
-          <p class="card-used"><span>Used in</span>Auditoriums, home theatres, studios, meeting rooms</p>
-          <div class="actions"><a class="button prime" href="../services/doors/"><span>View this service</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a class="button line" href="../contact/?for=doors">Ask about doors</a></div>
-        </div></div>
-        <button type="button" class="card-shut" data-shut aria-label="Close the details of Acoustic Doors"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
-      </article>
-    </div></section>
-
-    <section class="scene" id="auditoriums" data-tone="dark" data-name="Auditorium Solutions" style="--focus: 70% 50%"><div class="scene-stay">
-      <div class="scene-pic"><img src="../assets/images/services/scene/auditoriums.webp" srcset="../assets/images/services/scene/auditoriums-m.webp 1100w, ../assets/images/services/scene/auditoriums.webp 1920w" sizes="100vw" alt="Auditorium with a curved stage, a ceiling of flowing timber slats and curved rows of seats" width="1920" height="1081" loading=lazy decoding="async"></div>
-      <article class="card" aria-labelledby="auditoriums-title">
-        <div class="card-face">
-          <p class="card-top"><span>Auditorium Solutions</span><span>10 / 11</span></p>
-          <div class="card-pic"><img src="../assets/images/services/card/auditoriums.webp" alt="" width="880" height="620" loading="lazy" decoding="async"></div>
-          <h2 id="auditoriums-title">The whole hall, one instrument</h2>
-          <p class="card-line">Seats, stage, walls, ceiling and sound, planned as one hall.</p>
-          <button type="button" class="button" data-open aria-expanded="false" aria-controls="auditoriums-more"><span>Read More</span></button>
-        </div>
-        <div class="card-more" id="auditoriums-more"><div class="card-in">
-          <p class="card-lead">In a hall, nothing works alone. The shape of the walls carries the voice, the ceiling passes it on, and carpet and seats keep it from coming back. We plan and build them together, from the bare shell to the curtain.</p>
-          <ul class="card-does"><li><h3>Walls and ceiling</h3><p>Panels, fins and light that carry the voice to the last row.</p></li><li><h3>Steps and seats</h3><p>Clear views from every place, carpet on every step.</p></li><li><h3>Stage</h3><p>Floor, curtains, wings and screen.</p></li><li><h3>Doors and insulation</h3><p>The hall stays quiet when the street is not.</p></li></ul>
-          <p class="card-used"><span>Used for</span>Auditoriums, lecture halls, theatres, conference centres</p>
-          <div class="actions"><a class="button prime" href="../services/auditoriums/"><span>View this service</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a class="button line" href="../contact/?for=auditoriums">Ask about an auditorium</a></div>
-        </div></div>
-        <button type="button" class="card-shut" data-shut aria-label="Close the details of Auditorium Solutions"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
-      </article>
-    </div></section>
-
-    <section class="scene" id="turnkey" data-tone="dark" data-name="Turnkey Execution" style="--focus: 50% 60%"><div class="scene-stay">
-      <div class="scene-pic"><img src="../assets/images/services/scene/turnkey.webp" srcset="../assets/images/services/scene/turnkey-m.webp 1100w, ../assets/images/services/scene/turnkey.webp 1920w" sizes="100vw" alt="Finished lecture hall with rows of blue seats, oak desks and light walls, seen from the front" width="1920" height="1080" loading=lazy decoding="async"></div>
-      <article class="card" aria-labelledby="turnkey-title">
-        <div class="card-face">
-          <p class="card-top"><span>Turnkey Execution</span><span>11 / 11</span></p>
-          <div class="card-pic"><img src="../assets/images/services/card/turnkey.webp" alt="" width="880" height="620" loading="lazy" decoding="async"></div>
-          <h2 id="turnkey-title">From bare concrete to the first evening</h2>
-          <p class="card-line">Give us the empty building and get back finished rooms, in one contract.</p>
-          <button type="button" class="button" data-open aria-expanded="false" aria-controls="turnkey-more"><span>Read More</span></button>
-        </div>
-        <div class="card-more" id="turnkey-more"><div class="card-in">
-          <p class="card-lead">Design, supply, building and care come from one team. You talk to one partner, and every trade knows what the next one needs.</p>
-          <ul class="card-does"><li><h3>The bare room</h3><p>We measure, look and listen, and plan with you what the room is for.</p></li><li><h3>Frames and insulation</h3><p>Steel, battens and wool go where sound has to stay in or out.</p></li><li><h3>Boards and base layers</h3><p>Cables are in their place before the last board goes on.</p></li><li><h3>Surfaces and furniture</h3><p>Floor, panels, light and seats. The room is ready to move in.</p></li></ul>
-          <p class="card-used"><span>Used for</span>Halls, offices, schools, home theatres</p>
-          <div class="actions"><a class="button prime" href="../services/turnkey/"><span>View this service</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a class="button line" href="../contact/?for=turnkey">Ask about a turnkey project</a></div>
-        </div></div>
-        <button type="button" class="card-shut" data-shut aria-label="Close the details of Turnkey Execution"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
-      </article>
-    </div></section>
-
-    <section class="paper sv-end" data-tone="light">
+    <section class="paper sec sv-end" data-tone="light">
       <div class="wrap">
-        <h2 data-lines>Not sure what your room&nbsp;needs?</h2>
-        <div><p class="lead">Tell us how large it is, what it is for and what bothers you&nbsp;today.</p><div class="actions"><a class="button prime" href="../contact/"><span>Start a New Project</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a class="button line" href="../projects/">See our projects</a></div></div>
+        <header class="head side"><p class="eyebrow">Your project</p><h2 data-lines>Not sure what your room&nbsp;needs?</h2><div><p class="lead">Tell us how large it is, what it is for and what bothers you&nbsp;today.</p><div class="actions"><a class="button prime" href="../contact/"><span>Start a New Project</span><svg class="icon run" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g><g><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g></svg></a><a class="button line" href="../projects/">See our projects</a></div></div></header>
       </div>
     </section>
   </main>
 
 
   <footer class="end slate" data-tone="dark">
+    <div class="seats" aria-hidden="true"><svg viewBox="0 0 1600 560" preserveAspectRatio="xMidYMin slice"><path class="seats-stage" pathLength="1" d="M330 6C470 104 640 122 800 122S1130 104 1270 6"/><g class="seats-rows"><path style="--r:0" stroke-dasharray="24.25 6.79" d="M226.1 -2.6A800 800 0 0 0 560.5 203.3"/><path style="--r:0" stroke-dasharray="24.31 6.81" d="M588.2 211.4A800 800 0 0 0 1011.8 211.4"/><path style="--r:0" stroke-dasharray="24.25 6.79" d="M1039.5 203.3A800 800 0 0 0 1373.9 -2.6"/><path style="--r:1" stroke-dasharray="25.26 7.07" d="M200.2 36.7A846 846 0 0 0 550.4 248.4"/><path style="--r:1" stroke-dasharray="25.32 7.09" d="M579.3 256.7A846 846 0 0 0 1020.7 256.7"/><path style="--r:1" stroke-dasharray="25.26 7.07" d="M1049.6 248.4A846 846 0 0 0 1399.8 36.7"/><path style="--r:2" stroke-dasharray="24.33 6.81" d="M175.2 76.6A892 892 0 0 0 540.8 293.5"/><path style="--r:2" stroke-dasharray="24.51 6.86" d="M570.7 302.0A892 892 0 0 0 1029.3 302.0"/><path style="--r:2" stroke-dasharray="24.33 6.81" d="M1059.2 293.5A892 892 0 0 0 1424.8 76.6"/><path style="--r:3" stroke-dasharray="25.19 7.05" d="M151.1 117.3A938 938 0 0 0 531.5 338.7"/><path style="--r:3" stroke-dasharray="25.38 7.11" d="M562.5 347.4A938 938 0 0 0 1037.5 347.4"/><path style="--r:3" stroke-dasharray="25.19 7.05" d="M1068.5 338.7A938 938 0 0 0 1448.9 117.3"/><path style="--r:4" stroke-dasharray="24.25 6.79" d="M127.8 158.6A984 984 0 0 0 522.6 384.1"/><path style="--r:4" stroke-dasharray="24.54 6.87" d="M554.7 392.9A984 984 0 0 0 1045.3 392.9"/><path style="--r:4" stroke-dasharray="24.25 6.79" d="M1077.4 384.1A984 984 0 0 0 1472.2 158.6"/><path style="--r:5" stroke-dasharray="24.98 6.99" d="M105.5 200.6A1030 1030 0 0 0 514.2 429.5"/><path style="--r:5" stroke-dasharray="25.28 7.08" d="M547.3 438.5A1030 1030 0 0 0 1052.7 438.5"/><path style="--r:5" stroke-dasharray="24.98 6.99" d="M1085.8 429.5A1030 1030 0 0 0 1494.5 200.6"/><path style="--r:6" stroke-dasharray="25.67 7.19" d="M84.1 243.2A1076 1076 0 0 0 506.1 475.1"/><path style="--r:6" stroke-dasharray="24.43 6.84" d="M540.2 484.2A1076 1076 0 0 0 1059.8 484.2"/><path style="--r:6" stroke-dasharray="25.67 7.19" d="M1093.9 475.1A1076 1076 0 0 0 1515.9 243.2"/></g><g class="seats-rows seats-lit"><path style="--r:0" stroke-dasharray="24.25 6.79" d="M226.1 -2.6A800 800 0 0 0 560.5 203.3"/><path style="--r:0" stroke-dasharray="24.31 6.81" d="M588.2 211.4A800 800 0 0 0 1011.8 211.4"/><path style="--r:0" stroke-dasharray="24.25 6.79" d="M1039.5 203.3A800 800 0 0 0 1373.9 -2.6"/><path style="--r:1" stroke-dasharray="25.26 7.07" d="M200.2 36.7A846 846 0 0 0 550.4 248.4"/><path style="--r:1" stroke-dasharray="25.32 7.09" d="M579.3 256.7A846 846 0 0 0 1020.7 256.7"/><path style="--r:1" stroke-dasharray="25.26 7.07" d="M1049.6 248.4A846 846 0 0 0 1399.8 36.7"/><path style="--r:2" stroke-dasharray="24.33 6.81" d="M175.2 76.6A892 892 0 0 0 540.8 293.5"/><path style="--r:2" stroke-dasharray="24.51 6.86" d="M570.7 302.0A892 892 0 0 0 1029.3 302.0"/><path style="--r:2" stroke-dasharray="24.33 6.81" d="M1059.2 293.5A892 892 0 0 0 1424.8 76.6"/><path style="--r:3" stroke-dasharray="25.19 7.05" d="M151.1 117.3A938 938 0 0 0 531.5 338.7"/><path style="--r:3" stroke-dasharray="25.38 7.11" d="M562.5 347.4A938 938 0 0 0 1037.5 347.4"/><path style="--r:3" stroke-dasharray="25.19 7.05" d="M1068.5 338.7A938 938 0 0 0 1448.9 117.3"/><path style="--r:4" stroke-dasharray="24.25 6.79" d="M127.8 158.6A984 984 0 0 0 522.6 384.1"/><path style="--r:4" stroke-dasharray="24.54 6.87" d="M554.7 392.9A984 984 0 0 0 1045.3 392.9"/><path style="--r:4" stroke-dasharray="24.25 6.79" d="M1077.4 384.1A984 984 0 0 0 1472.2 158.6"/><path style="--r:5" stroke-dasharray="24.98 6.99" d="M105.5 200.6A1030 1030 0 0 0 514.2 429.5"/><path style="--r:5" stroke-dasharray="25.28 7.08" d="M547.3 438.5A1030 1030 0 0 0 1052.7 438.5"/><path style="--r:5" stroke-dasharray="24.98 6.99" d="M1085.8 429.5A1030 1030 0 0 0 1494.5 200.6"/><path style="--r:6" stroke-dasharray="25.67 7.19" d="M84.1 243.2A1076 1076 0 0 0 506.1 475.1"/><path style="--r:6" stroke-dasharray="24.43 6.84" d="M540.2 484.2A1076 1076 0 0 0 1059.8 484.2"/><path style="--r:6" stroke-dasharray="25.67 7.19" d="M1093.9 475.1A1076 1076 0 0 0 1515.9 243.2"/></g></svg></div>
     <div class="wrap end-top">
-      <div class="end-name">
-        <a href="../" aria-label="Khushnuma Enterprise, home"><img src="../assets/images/logo.svg" alt="" width="260" height="90" loading="lazy"></a>
-        <p>Acoustics, interiors and construction, planned and built by one&nbsp;team.</p>
-      </div>
-      <div>
+      <a class="end-mark" href="../" aria-label="Khushnuma Enterprise, home"><img src="../assets/images/khushnuma-mark.svg" alt="" width="112" height="112" loading="lazy"></a>
+      <nav aria-label="Pages">
         <h2>Pages</h2>
         <ul class="two">
           <li><a href="../about/">About Us</a></li>
@@ -302,42 +224,36 @@
           <li><a href="../services/">Services</a></li>
           <li><a href="../vr-visualisation/">VR Visualisation</a></li>
           <li><a href="../products/">Products</a></li>
-          <li><a href="https://www.ecotoneacoustics.com/career.html">Career</a></li>
+          <li><a href="../contact/">Contact Us</a></li>
         </ul>
-      </div>
+      </nav>
       <div>
         <h2>Talk to us</h2>
         <ul>
-          <li><a href="tel:+917990945511">+91 79909 45511</a></li>
-          <li><a href="https://wa.me/919727710701?text=Hello%20Khushnuma%2C%20I%20have%20a%20question%20about%20a%20room." target="_blank" rel="noopener">WhatsApp</a></li>
-          <li><a class="whole" href="mailto:marketing@ecotoneacoustics.com">marketing@ecotoneacoustics.com</a></li>
+          <li><a href="tel:+919913614140">+91 99136 14140</a></li>
+          <li><a href="tel:+919724171914">+91 97241 71914</a></li>
+          <li><a href="https://wa.me/917878135372" target="_blank" rel="noopener">+91 78781 35372 <small>WhatsApp</small></a></li>
+          <li><a class="whole" href="mailto:khushnumaenterprise@gmail.com">khushnumaenterprise@gmail.com</a></li>
         </ul>
       </div>
-      <address>
-        <h2>Visit us</h2>
-        912/913, Aron Spectra, behind Rajpath Rangoli Road, Bodakdev, Ahmedabad 380054
-        <a href="https://maps.app.goo.gl/gnHGGCwpEhJojNfs9">Open in Maps</a>
-      </address>
+      <address><h2>Office</h2>GF, 19, Lal Bibi Chowk, near Faruke Azam School, Fatehwadi, Sarkhej, Ahmedabad 380055, Gujarat<a href="https://www.google.com/maps/search/?api=1&query=Lal+Bibi+Chowk+Fatehwadi+Sarkhej+Ahmedabad+380055">Open in Maps</a></address>
+      <address><h2>Godown</h2>Plot No. 4, Sharif Park, Survey No. 23, near Masjid E Husain, opp. Sangam Cinema, Sarkhej, Ahmedabad 380055<a href="https://www.google.com/maps/search/?api=1&query=Sharif+Park+Sarkhej+Ahmedabad+380055">Open in Maps</a></address>
     </div>
-    <div class="end-hall">
-      <picture>
-        <source media="(max-width: 760px)" srcset="../assets/images/footer/hall-tall-s.webp 800w, ../assets/images/footer/hall-tall.webp 1200w" sizes="100vw" width="1200" height="960">
-        <img src="../assets/images/footer/hall-wide.webp" srcset="../assets/images/footer/hall-wide-m.webp 1440w, ../assets/images/footer/hall-wide.webp 2400w" sizes="100vw" alt="An auditorium seen from the last row: the seats, the stage with its projection screen, oak walls and a ceiling of timber fins" width="2400" height="1104" loading="lazy" decoding="async">
-      </picture>
-      <i></i><i></i>
-    </div>
-    <div class="wrap end-line"><p>Khushnuma Enterprise</p><p class="end-social"><a href="https://www.instagram.com/ecotone.acoustics">Instagram</a><a href="https://www.facebook.com/ecotone222?mibextid=ZbWKwL">Facebook</a><a href="https://in.linkedin.com/in/kalpesh-patel-jitu-ecotone-acoustics-606a5055">LinkedIn</a></p><p class="end-legal"><a href="../privacy-policy/">Privacy Policy</a><a href="../terms/">Terms &amp; Conditions</a></p><a class="end-up" href="#start">Back to top</a></div>
+    <div class="wrap end-line"><p class="end-legal"><a href="../privacy-policy/">Privacy Policy</a><a href="../terms/">Terms &amp; Conditions</a></p><a class="end-up" href="#start">Back to top <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l0 14"/><path d="M18 11l-6 -6"/><path d="M6 11l6 -6"/></svg></a></div>
   </footer>
 
   <script src="../js/config.js" defer></script>
+  <script src="../js/opening.js" defer></script>
   <script src="../vendor/gsap.min.js" defer></script>
   <script src="../vendor/ScrollTrigger.min.js" defer></script>
   <script src="../vendor/SplitText.min.js" defer></script>
   <script src="../vendor/lenis.min.js" defer></script>
   <script src="../js/quote.js" defer></script>
   <script src="../js/header.js" defer></script>
+  <script src="../js/looks.js" defer></script>
   <script src="../js/motion.js" defer></script>
   <script src="../js/cursor.js" defer></script>
+  <script src="../js/icons.js" defer></script>
   <script src="../js/bench.js" defer></script>
   <script src="../js/form.js" defer></script>
   <script src="../js/inner.js" defer></script>

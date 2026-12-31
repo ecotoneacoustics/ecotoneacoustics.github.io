@@ -4,7 +4,7 @@
   'use strict'
   /* All rooms stand in one building, see js/stories.js: metres along the passage, or from a corner of the room, and from its floor.
      The way in and the way out of a room begin and end in the corner that is open in the model, looking the same way as one looks at the model. So both are one straight flight. */
-  const { passage, theatre, office, classroom } = ECO.PLACES
+  const { passage, theatre, office, classroom } = KE.PLACES
   // at: time on the clock of the reel, in walk time, to which the stories are added (js/stories.js). eye, to: metres (x right wall, y up, -z stage). fov: height of view in degrees. sx, sy: lens shift, keeps verticals straight.
   const HALL = [
     { at: 0, eye: [-1.7, 10.4, 8.4], to: [14.5, .6, -7.2], fov: 47, sx: -.17, sy: .05, hold: 1 },
@@ -107,7 +107,7 @@
       })
     }
     at (t) {
-      const T = this.t, n = T.length; let i = 0; t = ECO.clamp(t, T[0], T[n - 1]); while (i < n - 2 && t > T[i + 1]) i++
+      const T = this.t, n = T.length; let i = 0; t = KE.clamp(t, T[0], T[n - 1]); while (i < n - 2 && t > T[i + 1]) i++
       const h = T[i + 1] - T[i], s = (t - T[i]) / h, s2 = s * s, s3 = s2 * s, a = this.v[i], b = this.v[i + 1], ma = this.m[i], mb = this.m[i + 1]
       const w = 2 * s3 - 3 * s2 + 1, x = (s3 - 2 * s2 + s) * h, y = -2 * s3 + 3 * s2, z = (s3 - s2) * h, o = this.out; for (let c = 0; c < 9; c++) o[c] = w * a[c] + x * ma[c] + y * b[c] + z * mb[c]
       if (this.turn && (this.keys[i].told || this.keys[i + 1].told)) {
@@ -120,31 +120,31 @@
   class Rig {
     constructor () {
       this.camera = new THREE.PerspectiveCamera(50, 1.78, .06, 90); this.target = new THREE.Vector3(); this.pointer = { x: 0, y: 0, tx: 0, ty: 0, on: 0 }; this.sway = 1; this.opening = null
-      const upright = (w, t) => w.map(k => ({ ...k, ...t[k.at] })), whole = (keys, own, reel) => [...keys.map(k => ({ ...k, at: ECO.film(k.at, reel) })), ...own].sort((a, b) => a.at - b.at)
-      this.paths = WALKS.map(([w, t], i) => { const told = ECO.storyKeys(i + 1); return [new Path(whole(w, told.wide, i + 1)), new Path(whole(upright(w, t), told.tall, i + 1))] }); this.right = new THREE.Vector3(); this.up = new THREE.Vector3(0, 1, 0); this.dir = new THREE.Vector3()
+      const upright = (w, t) => w.map(k => ({ ...k, ...t[k.at] })), whole = (keys, own, reel) => [...keys.map(k => ({ ...k, at: KE.film(k.at, reel) })), ...own].sort((a, b) => a.at - b.at)
+      this.paths = WALKS.map(([w, t], i) => { const told = KE.storyKeys(i + 1); return [new Path(whole(w, told.wide, i + 1)), new Path(whole(upright(w, t), told.tall, i + 1))] }); this.right = new THREE.Vector3(); this.up = new THREE.Vector3(0, 1, 0); this.dir = new THREE.Vector3()
     }
-    size (w, h) { this.h = h; this.raise = null; this.aspect = w / h; this.camera.aspect = this.aspect; this.mix = ECO.smooth((1.15 - this.aspect) / .45) }
+    size (w, h) { this.h = h; this.raise = null; this.aspect = w / h; this.camera.aspect = this.aspect; this.mix = KE.smooth((1.15 - this.aspect) / .45) }
     fit (tops) { this.tops = tops; this.raise = null }
     /** upright screens: where the end of a thin line or a small number would lie behind the words, the whole picture slides up, like the shift of an architect's lens. By how much is worked out once for every annotation */
     lift (path, t) {
       if (!this.tops || this.mix < .5 || this.planning) return 0
       if (!this.raise) {
         this.raise = [[], [], []]; this.planning = true; const v = new THREE.Vector3(), px = 1 / this.h
-        for (const b of ECO.BEATS) {
+        for (const b of KE.BEATS) {
           const top = this.tops[b.i], K = this.raise[b.reel - 1], told = !!b.eye; if (!top) continue; let low = 0, high = 1
           for (const k of told ? [.15, .95] : [.1, .3, .5, .7, .9]) { this.apply(b.first + (b.last - b.first) * k, b.reel - 1); for (const p of [b.tall.point || b.point]) { v.set(...p).project(this.camera); if (v.z < 1 && Math.abs(v.x) < 1) { low = Math.max(low, (1 - v.y) / 2); high = Math.min(high, (1 - v.y) / 2) } } }
-          const much = ECO.clamp(low - top + 30 * px, 0, ECO.clamp(high - 84 * px, 0, .22)), last = K[K.length - 1], from = Math.max(last ? last[0] + .01 : 0, told ? b.start : b.first - .5)
+          const much = KE.clamp(low - top + 30 * px, 0, KE.clamp(high - 84 * px, 0, .22)), last = K[K.length - 1], from = Math.max(last ? last[0] + .01 : 0, told ? b.start : b.first - .5)
           if (last && last[0] > b.start - .3 && last[1] === 0 && K.length > 1) K.pop(); else K.push([from, 0])
           K.push([b.first, much], [b.last, much]); K.push([b.last + .5, 0])
         }
         this.planning = false
       }
       const K = this.raise[path]; if (!K || !K.length || t <= K[0][0]) return 0; let i = 1; while (i < K.length && t > K[i][0]) i++; if (i === K.length) return 0
-      return ECO.lerp(K[i - 1][1], K[i][1], ECO.smooth((t - K[i - 1][0]) / Math.max(.001, K[i][0] - K[i - 1][0])))
+      return KE.lerp(K[i - 1][1], K[i][1], KE.smooth((t - K[i - 1][0]) / Math.max(.001, K[i][0] - K[i - 1][0])))
     }
     /** the camera of an open annotation (js/legend.js), in the shape of a path: eye, to, fov, lens shift. It follows its goal like a camera on a rail, from wherever it is, so one can change one's mind on the way */
     inside (s, dt) {
-      const b = ECO.BEATS[s.nearOf], k = b.inside.parts[s.part].view, m = this.mix, goal = k.wide.map((v, i) => v + (k.tall[i] - v) * m), a = aim(goal), want = [goal[0], goal[1], goal[2], a[0], a[1], a[2], goal[6], goal[7], goal[8]], I = this.in
+      const b = KE.BEATS[s.nearOf], k = b.inside.parts[s.part].view, m = this.mix, goal = k.wide.map((v, i) => v + (k.tall[i] - v) * m), a = aim(goal), want = [goal[0], goal[1], goal[2], a[0], a[1], a[2], goal[6], goal[7], goal[8]], I = this.in
       if (!I || I.of !== s.nearOf || s.near < .02) { this.in = { of: s.nearOf, x: want, v: want.map(() => 0) }; return true }
       want[3] += 360 * Math.round((I.x[3] - want[3]) / 360); const far = Math.hypot(want[0] - I.x[0], want[1] - I.x[1], want[2] - I.x[2]), w = 3.4 / (1 + far / 16); let moves = false, left = Math.min(dt, .1)
       while (left > 1e-4) { const h = Math.min(left, 1 / 60); left -= h; for (let i = 0; i < 9; i++) { const d = I.x[i] - want[i], c = I.v[i] + (-w * w * d - 2 * w * I.v[i]) * h; I.v[i] = c; I.x[i] += c * h; if (Math.abs(d) > 1e-4) moves = true } }
@@ -161,18 +161,18 @@
         for (const i of [0, 1, 2, 6, 7, 8]) v[i] += (x[i] - v[i]) * n; v[3] = v[0] + Math.sin(Y) * c; v[4] = v[1] + Math.sin(H) * D; v[5] = v[2] - Math.cos(Y) * c
       }
       const o = path === 0 ? this.opening : null, h = o ? o.camera(v, t, m) : 0                      // the blueprint has its own place to stand and hands over before the building starts
-      const inside = path === 0 ? ECO.smooth((v[0] - 24) / 5) : 1                                  // rooms are small: lean less
+      const inside = path === 0 ? KE.smooth((v[0] - 24) / 5) : 1                                  // rooms are small: lean less
       c.position.set(g(0), g(1), g(2)); this.target.set(g(3), g(4), g(5))
       this.dir.subVectors(this.target, c.position); const d = this.dir.length(); this.right.crossVectors(this.dir, this.up).normalize()
       const s = this.sway * (1 - .72 * inside) * Math.min(d, 12) * .022 * (h > 0 ? 1 + ((o.s.pointer ? 2.1 : 0) - 1) * h : 1); c.position.addScaledVector(this.right, this.pointer.x * s); c.position.y -= this.pointer.y * s * .6
       c.lookAt(this.target); c.updateMatrixWorld(true)
       let fov = g(6); if (this.aspect > 1.9) fov = 2 * Math.atan(Math.tan(fov * Math.PI / 360) * Math.pow(1.9 / this.aspect, .55)) * 180 / Math.PI       // very wide windows: keep the ceiling in the picture
-      else if (this.aspect < 1.62 && m < 1) fov = 2 * Math.atan(Math.tan(fov * Math.PI / 360) * ECO.lerp(Math.pow(1.62 / this.aspect, .7), 1, m)) * 180 / Math.PI
+      else if (this.aspect < 1.62 && m < 1) fov = 2 * Math.atan(Math.tan(fov * Math.PI / 360) * KE.lerp(Math.pow(1.62 / this.aspect, .7), 1, m)) * 180 / Math.PI
       c.fov = fov; c.aspect = pane || this.aspect; c.updateProjectionMatrix(); const e = c.projectionMatrix.elements
       e[8] = g(7) * 2 * (1 - m); e[9] = (g(8) - (pane ? 0 : this.lift(path, t) * (1 - (this.near || 0)))) * 2; if (m > 0) e[8] = 0
       if (h > 0) o.place(e, h, m)
-      c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); ECO.uniforms.uEye.value.copy(c.position)
+      c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); KE.uniforms.uEye.value.copy(c.position)
     }
   }
-  ECO.Rig = Rig; ECO.Path = Path
+  KE.Rig = Rig; KE.Path = Path
 })()

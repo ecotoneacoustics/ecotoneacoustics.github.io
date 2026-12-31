@@ -1,14 +1,15 @@
 /* Three things one can touch, on the landing page and on the Products page:
-   ECO.strip()   a row of large pictures that is pulled sideways
-   ECO.carpet()  a carpet that fills the screen: it is rolled out in another design, and its pile can be stroked
-   ECO.cut()     one room, cut into slices with different finishes, the way into the VR page */
+   KE.strip()   a row of large pictures that is pulled sideways
+   KE.carpet()  a carpet that fills the screen: it is rolled out in another design
+   KE.shots()   finished rooms in the frame on the first screen
+   KE.cut()     one room, cut into slices with different finishes, the way into the VR page */
 (function () {
   'use strict'
   const $ = (s, b = document) => b.querySelector(s), $$ = (s, b = document) => [...b.querySelectorAll(s)], clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
-  const ECO = window.ECO = window.ECO || {}, calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const KE = window.KE = window.KE || {}, calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   // ---------------------------------------------------------------- the row
-  ECO.strip = (box) => {
+  KE.strip = (box) => {
     if (!box) return
     const items = $$('li', box), pics = $$('img', box), line = $('.strip-line i', box.parentElement), said = $('.strip-count', box.parentElement.parentElement), way = $$('.strip-way button', box.parentElement.parentElement); let held = null, moved = 0, speed = 0, raf = 0, at = -1
     const most = () => box.scrollWidth - box.clientWidth, left = (i) => items[i].offsetLeft - items[0].offsetLeft
@@ -33,10 +34,23 @@
     draw()
   }
 
+  // ---------------------------------------------------------------- finished rooms on the first screen: every few seconds the next one opens over the last
+  KE.shots = (box) => {
+    if (!box) return; const A = $$('a', box), n = A.length; let now = 0, clock = 0, seen = false, over = false
+    const next = () => {
+      const old = A[now], a = A[now = (now + 1) % n], img = $('img', a); img.loading = 'eager'
+      const go = () => { A.forEach(e => { e.classList.toggle('now', e === a); e.classList.toggle('was', e === old); e.tabIndex = e === a ? 0 : -1; e.toggleAttribute('aria-hidden', e !== a); if (e !== a) e.setAttribute('aria-hidden', 'true') }); gsap.fromTo(a, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut', clearProps: 'clipPath', onComplete: () => old.classList.remove('was') }); gsap.fromTo(img, { scale: 1.2 }, { scale: 1, duration: 1.9, ease: 'expo.inOut' }); gsap.fromTo(old, { yPercent: 0 }, { yPercent: -8, duration: 1.5, ease: 'expo.inOut', clearProps: 'transform' }) }
+      img.decode().then(go, go)
+    }
+    if (calm || n < 2) return
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting }).observe(box); for (const k of ['pointerenter', 'focusin']) box.addEventListener(k, () => { over = true }); for (const k of ['pointerleave', 'focusout']) box.addEventListener(k, () => { over = false })
+    clock = setInterval(() => { if (seen && !over && !document.hidden && getComputedStyle(box).visibility !== 'hidden' && scrollY < innerHeight * .4) next() }, 5200); void clock
+  }
+
   // ---------------------------------------------------------------- the carpet
   // The room is a picture, the carpet in it is drawn by js/carpet.js. Another design: the old carpet is rolled up from its far end and
   // rolls out of the room, the new one rolls in, and is laid from the near end. Without WebGL 2 there is one picture of the room for every design
-  ECO.carpet = (box) => {
+  KE.carpet = (box) => {
     if (!box) return
     const floor = $('.carpet-floor', box), pic = $('picture', floor), img = $('img', pic), buttons = $$('.carpet-names button', box), look = (i) => buttons[i].dataset.look, portrait = matchMedia('(max-aspect-ratio: 1/1)'), room = pic.dataset.room, still = new Map()
     let roll = null, canvas = null, near = false, making = 0, now = 0, want = 0, busy = false, zoom = 1, raf = 0, kind = '', dirty = false
@@ -48,7 +62,7 @@
     // ---- made when the section comes near, and given back when it is far away
     const make = async () => {
       const id = ++making; kind = portrait.matches ? 'tall' : 'wide'; const c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); let r = null
-      try { const bare = new Image(); bare.src = `${room}bare-${kind}.webp`; r = await ECO.laid(c, { root: document.documentElement.dataset.root || '', tall: kind === 'tall' }); if (r) { await Promise.all([r.wear(0, look(want)), bare.decode()]); roomy(r) } } catch (e) { r = null }
+      try { const bare = new Image(); bare.src = `${room}bare-${kind}.webp`; r = await KE.laid(c, { root: document.documentElement.dataset.root || '', tall: kind === 'tall' }); if (r) { await Promise.all([r.wear(0, look(want)), bare.decode()]); roomy(r) } } catch (e) { r = null }
       if (!r || id !== making || !near) { if (r) r.free(); return } now = want; roll = r; canvas = c; canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); drop(); show(look(now)) }, { once: true }); floor.append(canvas); paint(); show('bare'); box.classList.add('laid')
     }
     const roomy = (r) => { r.at = r.LEN; r.which = 0 }
@@ -59,10 +73,10 @@
       press(i); want = i; if (busy) return
       if (!roll) { if (i !== now) { now = i; if (!still.has(i)) { const m = new Image(); m.src = `${room}${look(i)}-${portrait.matches ? 'tall' : 'wide'}.webp`; still.set(i, m) } try { await still.get(i).decode() } catch (e) { /* the browser shows it when it is there */ } if (!roll && now === i) { show(look(i)); img.alt = buttons[i].dataset.alt } } return }
       if (i === now) return; busy = true; const r = roll, L = r.LEN, out = r.view.out, next = 1 - r.which; let load = r.wear(next, look(i))
-      if (calm || !window.gsap) { await load; if (roll !== r) return; r.which = next; now = i; img.alt = buttons[i].dataset.alt; r.smooth(); paint(); busy = false; if (want !== now) choose(want); return }
+      if (calm || !window.gsap) { await load; if (roll !== r) return; r.which = next; now = i; img.alt = buttons[i].dataset.alt; paint(); busy = false; if (want !== now) choose(want); return }
       way.at = L; const set = () => { r.at = way.at; paint() }
       // up: the end lifts and curls over, then the roll gathers speed and leaves
-      await gsap.to(way, { at: out, duration: 2.4, ease: 'sine.in', onUpdate: set }).then(); if (roll !== r) return; r.smooth()
+      await gsap.to(way, { at: out, duration: 2.4, ease: 'sine.in', onUpdate: set }).then(); if (roll !== r) return
       if (want !== i) load = r.wear(next, look(want)); const got = want, slow = setTimeout(() => box.classList.add('waiting'), 250); try { await load } catch (e) { /* no connection: the old one comes back */ } clearTimeout(slow); box.classList.remove('waiting'); if (roll !== r) return
       if (r.name(next) === look(got)) { r.which = next; now = got; img.alt = buttons[got].dataset.alt } else { want = now; press(now) }
       // out: it rolls in, its end stays at the edge, and the rest runs off the roll until the last turn falls open
@@ -70,21 +84,17 @@
       busy = false; if (want !== now) choose(want)
     }
     buttons.forEach((b, i) => { b.addEventListener('click', () => choose(i)); b.addEventListener('pointerenter', () => { if (roll && !busy && i !== now) roll.wear(1 - roll.which, look(i)).catch(() => {}) }) })
-    // ---- stroke the pile: with the nap it turns light, against it dark, and after a while it stands up again
-    let last = null, rest = 0; const rise = () => { raf = 0; if (!roll) return; if (performance.now() < rest) { raf = requestAnimationFrame(rise); return } const more = roll.rise(.006); if (!busy) paint(); if (more) raf = requestAnimationFrame(rise) }
-    const comb = (e) => { if (calm || !roll || busy) { last = null; return } const r = floor.getBoundingClientRect(), p = roll.hit(e.clientX - r.left, e.clientY - r.top); if (p && last && roll.stroke(last, p)) { draw(); rest = performance.now() + 2600; if (!raf) raf = requestAnimationFrame(rise) } last = p }
-    floor.addEventListener('pointermove', comb, { passive: true }); floor.addEventListener('pointerleave', () => { last = null }); floor.addEventListener('pointerdown', () => { last = null })
     // ---- from close to the whole room, with the scroll bar
     if (!calm && window.ScrollTrigger) {
       const o = { z: 1.7 }; put(o.z); gsap.to(o, { z: 1, ease: 'none', onUpdate: () => put(o.z), scrollTrigger: { trigger: box, start: 'top bottom', end: () => `+=${innerHeight * 1.7}`, scrub: true, invalidateOnRefresh: true } })
       gsap.fromTo($('.carpet-bar', box), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, ease: 'power1.out', scrollTrigger: { trigger: box, start: 'top 42%', end: 'top 3%', scrub: true } })
     }
     addEventListener('resize', () => { if (roll && kind !== (portrait.matches ? 'tall' : 'wide')) { drop(); show(look(want)); if (near) make() } else draw() })
-    if (ECO.laid) new IntersectionObserver((e) => { near = e[0].isIntersecting; if (near && !roll) make(); if (!near) { if (roll) { now = want; show(look(now)) } drop() } }, { rootMargin: '90% 0px' }).observe(box)
+    if (KE.laid) new IntersectionObserver((e) => { near = e[0].isIntersecting; if (near && !roll) make(); if (!near) { if (roll) { now = want; show(look(now)) } drop() } }, { rootMargin: '90% 0px' }).observe(box)
   }
 
   // ---------------------------------------------------------------- one room in several finishes
-  ECO.cut = (box) => {
+  KE.cut = (box) => {
     if (!box) return
     const room = $('.cut-room', box), pics = $$('img', room), lines = $$('i', room), N = pics.length, rest = lines.map((e, i) => (i + 1) / N), at = rest.slice(), want = rest.slice(); let on = false, raf = 0, x = null
     const put = () => { at.forEach((v, i) => { pics[i + 1].style.clipPath = `inset(0 0 0 ${(v * 100).toFixed(2)}%)`; lines[i].style.transform = `translateX(${(v * room.clientWidth).toFixed(1)}px)` }) }

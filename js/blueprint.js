@@ -3,10 +3,10 @@
      Lines   all lines in one draw call, each with its part of the hall, its layer and its place in the drawing order
      Trails  light that travels along those same lines, all trails in one draw call
      Blueprint  brings both together, places the camera of the opening and hands over to the film
-   Use: const b = new ECO.Blueprint(json, seats); scene.add(b.group); b.set(settings); b.frame(dt, state, rig) */
+   Use: const b = new KE.Blueprint(json, seats); scene.add(b.group); b.set(settings); b.frame(dt, state, rig) */
 ;(function () {
   'use strict'
-  const PARTS = ['ceiling', 'tiers', 'seats', 'stage', 'walls', 'stairs', 'grid'], STEPS = ['planGrid', 'planWalls', 'planCeiling', 'planSeats', 'planFine'], { clamp, lerp, smooth } = ECO
+  const PARTS = ['ceiling', 'tiers', 'seats', 'stage', 'walls', 'stairs', 'grid'], STEPS = ['planGrid', 'planWalls', 'planCeiling', 'planSeats', 'planFine'], { clamp, lerp, smooth } = KE
   // the opening has its own place to stand: inside the hall, above the last rows. It rises to the first place of the film while the visitor starts to scroll
   const WIDE = { eye: [1.7, 5.72, 6.7], to: [15, 3.3, -10.2], fov: 59, sx: -.115, sy: -.012, anchor: [.36, .02] }
   const TALL = { eye: [3.6, 5.72, 7.6], to: [14.7, 3.6, -10.2], fov: 102, sx: 0, sy: -.225, anchor: [0, .45] }
@@ -131,7 +131,7 @@ void main() {
     constructor (json, seats) {
       const list = unpack(json, seats), shared = { uSize: { value: new THREE.Vector2(1, 1) }, uMask: { value: new THREE.Vector4(.2, .56, .12, 0) }, uPointer: { value: new THREE.Vector4() }, uRatio: { value: 1 } }
       this.shared = shared; this.lines = new Lines(list, shared); this.trails = new Trails(list, shared); this.group = new THREE.Group(); this.group.name = 'Blueprint'; this.group.add(this.lines.mesh, this.trails.mesh)
-      this.s = { ...self.ECO_BLUEPRINT }; this.clock = 0; this.touch = 0; this.over = 0; this.v = new Float64Array(9); this.parts = new Float32Array(7); this.last = -1
+      this.s = { ...self.KE_BLUEPRINT }; this.clock = 0; this.touch = 0; this.over = 0; this.v = new Float64Array(9); this.parts = new Float32Array(7); this.last = -1
     }
     size (w, h, ratio) { this.shared.uSize.value.set(w * ratio, h * ratio); this.shared.uRatio.value = ratio }
     /** change any of the settings in blueprint-settings.js */
@@ -142,7 +142,7 @@ void main() {
     static hand (t) { return smooth((t - .16) / .52) }
     /** the camera between the opening and the film. v: eye, target, angle and shift of the film camera, changed in place */
     camera (v, t, mix) {
-      const h = 1 - ECO.smoother(t / LEAVE), s = this.s, k = s.depth / 100, d = this.d || (this.d = [0, 0, 0]), g = (a, b, i) => i === undefined ? lerp(a, b, mix) : lerp(a[i], b[i], mix)
+      const h = 1 - KE.smoother(t / LEAVE), s = this.s, k = s.depth / 100, d = this.d || (this.d = [0, 0, 0]), g = (a, b, i) => i === undefined ? lerp(a, b, mix) : lerp(a[i], b[i], mix)
       if (h <= 0) return 0
       const eye = [0, 1, 2].map(i => g(WIDE.eye, TALL.eye, i)), to = [0, 1, 2].map(i => g(WIDE.to, TALL.to, i)); let fov = g(WIDE.fov, TALL.fov)
       if (s.drift) { const c = this.clock; eye[0] += Math.sin(c * .19) * .26; eye[1] += Math.sin(c * .143 + 1) * .11 }
@@ -172,5 +172,5 @@ void main() {
       const w = this.trails.sweep; L.uSweep.value.set(lerp(-.25, 1.25, w.at), w.at < 0 ? 0 : light * pc(s.brightness) * Math.sin(Math.PI * clamp(w.at)) ** .5)
     }
   }
-  Blueprint.places = { WIDE, TALL }; ECO.Blueprint = Blueprint
+  Blueprint.places = { WIDE, TALL }; KE.Blueprint = Blueprint
 })()

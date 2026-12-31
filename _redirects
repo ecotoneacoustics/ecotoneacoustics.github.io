@@ -1,3 +1,27 @@
-# Read by Netlify: two projects have a new address
-/projects/red-maze/*  /projects/felt-maze/  301
-/projects/violet-facets/*  /projects/wall-facets/  301
+# Read by Netlify: pages of the former version
+/services/acoustics/*  /services/auditoriums/  301
+/services/doors/*  /services/partitions/  301
+/services/turnkey/*  /services/  301
+/projects/blue-ceiling/*  /projects/  301
+/projects/cream-curves/*  /projects/  301
+/projects/crossed-light/*  /projects/  301
+/projects/felt-maze/*  /projects/  301
+/projects/grey-media-room/*  /projects/  301
+/projects/lecture-hall/*  /projects/  301
+/projects/lines-of-light/*  /projects/  301
+/projects/set-in-lights/*  /projects/  301
+/projects/tall-panels/*  /projects/  301
+/projects/wall-facets/*  /projects/  301
+/projects/wedge-of-light/*  /projects/  301
+/projects/white-frame/*  /projects/  301
+/projects/red-maze/*  /projects/  301
+/projects/violet-facets/*  /projects/  301
+/projects/nested-frames/*  /projects/black-and-gold/  301
+/projects/hexagon-lights/*  /projects/  301
+/projects/patterned-ceiling/*  /projects/  301
+/projects/red-and-black/*  /projects/  301
+/projects/red-curves/*  /projects/  301
+/projects/violet-pleats/*  /projects/  301
+/projects/slatted-hall/*  /projects/marble-hall/  301
+/projects/folded-boards/*  /projects/golden-wings/  301
+/projects/blue-pleats/*  /projects/blue-velvet/  301

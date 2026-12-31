@@ -1,13 +1,14 @@
 /* The quotation list: what was chosen on the Products and VR pages. It stays in this browser (localStorage) until the enquiry is sent.
    Quote.list(), add({ id, name, kind, choice, image, link }), drop(id), amount(id, text), empty(), text(), on(fn) */
 (() => {
-  const KEY = 'khushnuma-quote-1', $$ = s => [...document.querySelectorAll(s)], heard = []
+  const root = document.documentElement.dataset.root || '', KEY = 'khushnuma-quote-1', $$ = s => [...document.querySelectorAll(s)], heard = []
   let list = []
   const read = () => { try { const q = JSON.parse(localStorage.getItem(KEY)); list = Array.isArray(q) ? q.filter(x => x && x.id && x.name) : [] } catch (e) { list = [] } }
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(list)) } catch (e) {} }
   const show = fresh => {
     $$('.picked').forEach(a => {
-      a.hidden = !list.length; a.querySelector('b').textContent = list.length; a.classList.toggle('new', false)
+      const b = a.querySelector('b'); b.hidden = !list.length; b.textContent = list.length; a.classList.toggle('new', false)
+      a.href = root + (list.length ? 'products/#quote' : 'contact/#enquiry'); a.setAttribute('aria-label', list.length ? `Inquiry: ${list.length} ${list.length === 1 ? 'product' : 'products'} on your list` : 'Inquiry')      // with products on the list it opens the list, otherwise the form
       if (fresh) { void a.offsetWidth; a.classList.add('new') }
     })
     heard.forEach(f => f(list))
