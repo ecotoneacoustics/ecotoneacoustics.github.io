@@ -1,0 +1,236 @@
+/* ---- icons: one family (Tabler outline), one line width, drawn on the same field. Bigger only through --icon */
+.icon {
+  flex: none;
+  width: var(--icon, 20px);
+  height: var(--icon, 20px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- buttons: one shape, one height, square corners, no borders.
+   .button         the main action: white on dark grounds, dark on light ones. With .prime it ends with an arrow
+   .button.line    the second action beside it: a quiet tone of the ground
+   .small          in a bar or a list, .square with an arrow only
+   .chip           a choice that can be on or off. The colors follow the ground, see --act and --alt above */
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: var(--btn);
+  padding: 0 26px;
+  border: 0;
+  border-radius: 0;
+  background: var(--act);
+  color: var(--act-text);
+  font: 500 1rem/1.2 var(--body);
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    opacity 0.3s;
+}
+.button.line {
+  background: var(--alt);
+  color: var(--alt-text);
+}
+.button.small {
+  --btn: 44px;
+  padding: 0 18px;
+  font-size: 0.9375rem;
+}
+.button.square {
+  width: var(--btn);
+  padding: 0;
+}
+@media (hover: hover) {
+  .button:hover {
+    background: var(--act-over);
+  }
+  .button.line:hover {
+    background: var(--alt-over);
+  }
+}
+.button:active {
+  translate: 0 1px;
+}
+.button:disabled {
+  opacity: 0.35;
+  cursor: default;
+  pointer-events: none;
+}
+.button:focus-visible {
+  outline: 2px solid var(--point);
+  outline-offset: 3px;
+}
+/* the arrow: one runs out at the right while the next comes in from the left */
+.run {
+  overflow: hidden;
+}
+.run g {
+  transition: transform 0.55s var(--ease);
+}
+.run g:first-child {
+  transform: translateX(-26px);
+}
+@media (hover: hover) {
+  a:hover > .run g:first-child,
+  .button:hover .run g:first-child,
+  .on > .gate-tag .run g:first-child {
+    transform: none;
+  }
+  a:hover > .run g:last-child,
+  .button:hover .run g:last-child,
+  .on > .gate-tag .run g:last-child {
+    transform: translateX(26px);
+  }
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 0;
+  background: var(--alt);
+  color: var(--alt-text);
+  font: 400 0.9375rem/1.2 var(--body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.chip small {
+  font-size: 0.8125rem;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+.chip[aria-pressed='true'] {
+  background: var(--act);
+  color: var(--act-text);
+}
+@media (hover: hover) {
+  .chip:not([aria-pressed='true']):hover {
+    background: var(--alt-over);
+  }
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* after every room: into the VR page, or to the contact form */
+.film .chapter .copy .pair {
+  flex-wrap: wrap;
+  width: max-content;
+  max-width: min(100%, 40rem);
+}
+@media (max-width: 700px) {
+  .film .low .copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .film .chapter .copy .pair {
+    width: 100%;
+  }
+}
+
+/* ---- the heading of a section, the same on every page: a short label, the heading, one text or one button.
+   .head        one below the other. .head.side has the text or the button at the right */
+.eyebrow,
+.inner main h2.eyebrow,
+.end-top h2 {
+  font: 500 var(--t-eyebrow)/1.5 var(--body);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--eyebrow);
+}
+.eyebrow a {
+  display: inline-block;
+  padding: 13px 0;
+  margin: -13px 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: transparent;
+  transition: text-decoration-color 0.3s;
+}
+.eyebrow a:hover {
+  text-decoration-color: currentColor;
+}
+.lead {
+  font-size: var(--t-lead);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.head {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+}
+.head h1 {
+  font-size: var(--t-page);
+  line-height: 1.04;
+  max-width: 13em;
+}
+.head h2 {
+  font-size: var(--t-head);
+  line-height: 1.08;
+  max-width: 15em;
+}
+.head .eyebrow {
+  margin-bottom: 14px;
+}
+.head .lead {
+  max-width: 36rem;
+  margin-top: 20px;
+  color: var(--soft);
+}
+.head.side {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  column-gap: var(--gap);
+  align-items: start;
+  margin-bottom: var(--head-gap);
+}
+.head.side .eyebrow {
+  grid-column: 1 / -1;
+}
+.head.side > :last-child:not(h1, h2) {
+  grid-column: 2;
+}
+.head.side .lead {
+  margin-top: 0.32em;
+}
+.head.side > .button,
+.head.side > .strip-way {
+  justify-self: end;
+  align-self: end;
+}
+
+/* things that come in when they reach the screen */
+.js [data-in] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.9s var(--ease) calc(var(--i, 0) * 70ms),
+    transform var(--slow) var(--ease) calc(var(--i, 0) * 70ms);
+}
+.js [data-in].in {
+  opacity: 1;
+  transform: none;
+}

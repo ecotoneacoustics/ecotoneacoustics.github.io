@@ -1,0 +1,17 @@
+/* ================================================================ Privacy Policy, Terms & Conditions, page not found */
+:where(body:has(.inner)) a[href^='tel:'] {
+  white-space: nowrap;
+}
+@media (pointer: coarse) {
+  .slats-bar a {
+    display: block;
+    margin: -12px 0;
+    padding: 12px 0;
+  }
+  .eyebrow a {
+    display: inline-block;
+  }
+  .case-services a {
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,214 @@
+/* ---- navigation */
+.top {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 96px;
+  padding: 0 var(--side);
+  color: var(--bright);
+  --bar: color-mix(in srgb, var(--slate) 90%, transparent);
+  --bar-line: var(--slate-rule);
+  background: none;
+  transition:
+    height 0.6s var(--ease),
+    color 0.35s;
+}
+.top::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bar);
+  border-bottom: 1px solid var(--bar-line);
+  opacity: 0;
+  transition:
+    opacity 0.35s,
+    background-color 0.35s,
+    border-color 0.35s;
+}
+.top[data-tone='dark']:not(.glass) {
+  --bar: rgba(14, 14, 14, 0.9);
+}
+.top.solid {
+  height: 66px;
+}
+.top.solid::before {
+  opacity: 1;
+}
+.top.glass::before {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+} /* only away from the 3D picture, where it would cost frames */
+.top.glass {
+  --bar: color-mix(in srgb, var(--slate) 80%, transparent);
+}
+.top[data-tone='light'] {
+  color: var(--ink);
+  --bar: color-mix(in srgb, var(--paper) 84%, transparent);
+  --bar-line: var(--rule);
+}
+.top[data-tone='mist'] {
+  color: var(--mist-ink);
+  --bar: color-mix(in srgb, var(--mist) 84%, transparent);
+  --bar-line: var(--mist-rule);
+}
+.logo {
+  position: relative;
+  justify-self: start;
+  width: 176px;
+  transition: width 0.6s var(--ease);
+}
+.top.solid .logo {
+  width: 146px;
+}
+.logo img {
+  width: 100%;
+  transition: opacity 0.35s;
+}
+.logo img + img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.top:not([data-tone='dark']) .logo img {
+  opacity: 0;
+}
+.top:not([data-tone='dark']) .logo img + img {
+  opacity: 1;
+}
+.menu {
+  display: flex;
+  gap: clamp(18px, 1.9vw, 38px);
+  font: 400 1rem/1 var(--head);
+  letter-spacing: -0.01em;
+}
+.menu > a {
+  position: relative;
+  padding: 14px 0;
+}
+@media (min-width: 1001px) {
+  .menu > .menu-last {
+    display: none;
+  }
+} /* there it is the button at the right */
+.menu > a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.6s var(--ease);
+}
+.menu > a[aria-current]::after {
+  transform: none;
+  transform-origin: 0 50%;
+}
+.menu-more,
+.burger {
+  display: none;
+}
+.reach {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 1.7vw, 30px);
+}
+@media (max-width: 1620px) {
+  .reach .chat {
+    width: 44px;
+    justify-content: center;
+    margin-inline: -8px;
+  }
+  .reach .chat span {
+    display: none;
+  }
+}
+.chat {
+  display: flex;
+  align-items: center;
+  font: 400 1rem/1 var(--head);
+  letter-spacing: -0.01em;
+}
+.chat {
+  gap: 10px;
+  min-height: 46px;
+}
+.chat span {
+  position: relative;
+  padding: 14px 0;
+}
+.chat span::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.6s var(--ease);
+}
+.picked {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  font: 400 1rem/1 var(--head);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.picked span {
+  position: relative;
+  padding: 14px 0;
+}
+.picked span::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.6s var(--ease);
+}
+.picked b[hidden] {
+  display: none;
+}
+.picked b {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  margin-left: -1px;
+  padding: 0 6px;
+  background: var(--act);
+  color: var(--act-text);
+  font: 600 0.8125rem/1 var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.picked.new b {
+  animation: pick 0.6s var(--ease);
+}
+@keyframes pick {
+  40% {
+    transform: scale(1.4);
+  }
+}
+@media (hover: hover) {
+  .menu > a:hover::after,
+  :is(.chat, .picked):hover span::after {
+    transform: none;
+    transform-origin: 0 50%;
+  }
+}

@@ -1,0 +1,517 @@
+{
+  "stories": {
+    "hall-speakers": {
+      "label": "Speakers, auditorium",
+      "still": "hall-speakers",
+      "alt": "A hanging column of black loudspeakers beside the stage, its sound runs out over the rows",
+      "title": "Speakers",
+      "text": "Two columns of loudspeakers hang left and right of the stage. Every sound you follow through this hall starts\u00a0here.",
+      "inside": {
+        "ask": "See how they work",
+        "parts": [
+          {
+            "name": "Grille and cabinet",
+            "text": "Each cabinet sends its sound forward through a steel grille. Stacked and slightly curved, they work as one tall\u00a0source."
+          },
+          {
+            "name": "Direct sound",
+            "text": "It runs out over the rows, spreads on the way and reaches the front, the middle and the back one after the\u00a0other."
+          },
+          {
+            "name": "First reflections",
+            "text": "Some of it meets the ceiling and the walls and arrives a moment later. Weak and early, it makes voices\u00a0fuller."
+          }
+        ]
+      }
+    },
+    "hall-ceiling": {
+      "label": "Acoustic ceiling, auditorium",
+      "still": "hall-ceiling",
+      "alt": "Long curved oak slats with lines of light above the rows",
+      "title": "Acoustic\u00a0ceiling",
+      "text": "The largest surface of the hall. Its curves carry the sound from the stage to every row, evenly up to the last\u00a0one.",
+      "inside": {
+        "ask": "See the construction",
+        "parts": [
+          {
+            "name": "Made to spread sound",
+            "text": "A flat ceiling throws sound back in one piece. Slats at changing heights break it up and pass it on in many\u00a0directions."
+          },
+          {
+            "name": "Oak slats",
+            "text": "Every slat is set on its own, so the curve can follow the\u00a0room."
+          },
+          {
+            "name": "Dark ceiling, lines of light",
+            "text": "Light runs along the edge of each wave, and the ceiling above it\u00a0disappears."
+          }
+        ]
+      }
+    },
+    "hall-walls": {
+      "label": "Acoustic panels, auditorium",
+      "still": "hall-walls",
+      "alt": "A perforated oak board pulled away from the wall, with the soft core and the backing behind it",
+      "title": "Acoustic\u00a0panels",
+      "text": "Perforated oak along the walls. It looks like wood and works like a sponge: sound goes in and does not come back\u00a0out.",
+      "inside": {
+        "ask": "See the layers",
+        "parts": [
+          {
+            "name": "Perforated oak board",
+            "text": "Sound enters through thousands of small openings instead of bouncing\u00a0off."
+          },
+          {
+            "name": "Soft core",
+            "text": "Here the moving air slows down, and the sound loses its\u00a0strength."
+          },
+          {
+            "name": "Air space and backing",
+            "text": "The little that is left ends here. Nothing travels on into the next\u00a0room."
+          }
+        ],
+        "pull": "bay"
+      }
+    },
+    "hall-seats": {
+      "label": "Seating, auditorium",
+      "still": "hall-seats",
+      "alt": "Upholstered auditorium seats from close by",
+      "title": "Seating",
+      "text": "Upholstered seats in curved rows. They take in sound just as the audience does, so the hall sounds alike on a quiet rehearsal and a full\u00a0evening.",
+      "inside": {
+        "ask": "See the details",
+        "parts": [
+          {
+            "name": "Woven fabric",
+            "text": "The open weave lets sound pass into the\u00a0seat."
+          },
+          {
+            "name": "Soft padding",
+            "text": "An upholstered seat takes in almost as much sound as the person who sits in\u00a0it."
+          },
+          {
+            "name": "Rising rows",
+            "text": "No seat hides behind the one in front. Everyone gets a clear view and the direct\u00a0sound."
+          }
+        ]
+      }
+    },
+    "hall-floor": {
+      "label": "Flooring, auditorium",
+      "still": "hall-floor",
+      "alt": "Short pile carpet on the steps between the rows",
+      "title": "Flooring",
+      "text": "Carpet between the rows quiets every step and keeps sound from coming back up off the\u00a0floor.",
+      "inside": {
+        "ask": "See the layers",
+        "parts": [
+          {
+            "name": "Short pile carpet",
+            "text": "Hard wearing, and soft enough to take in\u00a0footsteps."
+          },
+          {
+            "name": "Underlay",
+            "text": "Adds comfort and holds back the knock of\u00a0heels."
+          },
+          {
+            "name": "Screed",
+            "text": "A level base for everything above\u00a0it."
+          }
+        ]
+      }
+    },
+    "theatre-walls": {
+      "label": "Acoustic wall, mini theatre",
+      "still": "theatre-walls",
+      "alt": "A fabric wall panel taken apart: cloth in front, wool behind it, a timber frame on the wall",
+      "title": "Acoustic wall",
+      "text": "Fabric panels line both side walls, with slim lines of light between them. In a small room the walls are close, so they matter\u00a0most.",
+      "inside": {
+        "ask": "See the layers",
+        "parts": [
+          {
+            "name": "Fabric",
+            "text": "The weave is open, so sound passes through instead of bouncing\u00a0off."
+          },
+          {
+            "name": "Insulation wool",
+            "text": "The wool slows the moving air until the sound\u00a0fades."
+          },
+          {
+            "name": "Timber frame",
+            "text": "It holds the panel off the wall. The space behind it helps with the lower\u00a0tones."
+          }
+        ],
+        "pull": "layers"
+      }
+    },
+    "theatre-ceiling": {
+      "label": "Acoustic ceiling, mini theatre",
+      "still": "theatre-ceiling",
+      "alt": "The ceiling of the mini theatre in three layers: walnut slats, a dark board and wool above it",
+      "title": "Acoustic\u00a0ceiling",
+      "text": "Walnut slats hang below a dark ceiling, so the picture stays the brightest thing in the\u00a0room.",
+      "inside": {
+        "ask": "See the layers",
+        "parts": [
+          {
+            "name": "Walnut slats",
+            "text": "Sound slips through the gaps, and the edges scatter what comes\u00a0back."
+          },
+          {
+            "name": "Dark ceiling board",
+            "text": "It closes the room and adds no\u00a0glare."
+          },
+          {
+            "name": "Insulation wool",
+            "text": "It calms the low tones and helps to keep the film out of the rooms\u00a0above."
+          }
+        ]
+      }
+    },
+    "theatre-seats": {
+      "label": "Seating, mini theatre",
+      "still": "theatre-seats",
+      "alt": "Leather recliners on thick carpet",
+      "title": "Seating",
+      "text": "Eight leather recliners in two rows. Every seat has a clear view of the screen and a clear line to the\u00a0sound.",
+      "inside": {
+        "ask": "See the details",
+        "parts": [
+          {
+            "name": "Leather",
+            "text": "Smooth, warm and easy to care\u00a0for."
+          },
+          {
+            "name": "Deep padding",
+            "text": "Soft under the leather, so the seat takes in part of the sound around\u00a0you."
+          },
+          {
+            "name": "A step for the second row",
+            "text": "The back row looks over the front one, not at\u00a0it."
+          }
+        ]
+      }
+    },
+    "theatre-floor": {
+      "label": "Flooring, mini theatre",
+      "still": "theatre-floor",
+      "alt": "Deep pile carpet in front of the recliners",
+      "title": "Flooring",
+      "text": "Thick carpet takes in the reflection from the floor, and the sound of every\u00a0step.",
+      "inside": {
+        "ask": "See the layers",
+        "parts": [
+          {
+            "name": "Deep pile carpet",
+            "text": "Dark, dense and soft. It keeps the floor quiet and free of\u00a0reflections."
+          },
+          {
+            "name": "Underlay",
+            "text": "Gives the carpet its\u00a0spring."
+          },
+          {
+            "name": "Screed",
+            "text": "A level base for everything above\u00a0it."
+          }
+        ]
+      }
+    },
+    "office-ceiling": {
+      "label": "Suspended ceiling, office",
+      "still": "office-ceiling",
+      "alt": "Felt baffles with lines of light between them",
+      "title": "Suspended\u00a0ceiling",
+      "text": "Felt baffles hang side by side over the whole floor. Voices rise, get caught between them, and do not come down at the next\u00a0desk.",
+      "inside": {
+        "ask": "See the construction",
+        "parts": [
+          {
+            "name": "Felt baffle",
+            "text": "Soft all the way through. It hangs free, so it works on both\u00a0sides."
+          },
+          {
+            "name": "Line of light",
+            "text": "Slim lamps run below the baffles and light the desks without\u00a0glare."
+          },
+          {
+            "name": "Open space above",
+            "text": "Leaves room for air and cables, and for sound to get in from\u00a0above."
+          }
+        ]
+      }
+    },
+    "office-glass": {
+      "label": "Glass partition, office",
+      "still": "office-glass",
+      "alt": "A glass meeting room inside an open office",
+      "title": "Glass\u00a0partition",
+      "text": "A room for talks in the middle of the office. Everyone sees that it is taken, and nobody has to listen\u00a0in."
+    },
+    "office-panels": {
+      "label": "Soft wall panels, office",
+      "still": "office-panels",
+      "alt": "Felt panels in grey and green on the end wall of an office",
+      "title": "Soft wall\u00a0panels",
+      "text": "Large panels in calm colors. They make a hard wall softer to look at and warmer to sit next\u00a0to."
+    },
+    "office-slats": {
+      "label": "Slatted wall with insulation, office",
+      "still": "office-slats",
+      "alt": "Oak slats step forward and show the insulation behind them",
+      "title": "Slatted wall with\u00a0insulation",
+      "text": "From the front it is an oak wall. The quiet comes from what you do not\u00a0see.",
+      "inside": {
+        "ask": "See behind the slats",
+        "parts": [
+          {
+            "name": "Oak slats",
+            "text": "Evenly spaced, so sound slips in between\u00a0them."
+          },
+          {
+            "name": "Insulation",
+            "text": "A thick dark felt behind the slats takes in the sound and keeps it\u00a0there."
+          }
+        ]
+      }
+    },
+    "office-oak": {
+      "label": "Oak finish, office",
+      "still": "office-oak",
+      "alt": "The grain of the oak slats from close by",
+      "title": "Oak finish",
+      "text": "Real oak veneer with a matte, open grain. Next to felt and glass it gives the room its\u00a0warmth."
+    },
+    "office-divider": {
+      "label": "Sliding partition, office",
+      "title": "Sliding\u00a0partition",
+      "text": "Felt on both sides and a seal at every joint make one wall out of single panels. They hang from a track in the ceiling, so nothing is left to step\u00a0over."
+    },
+    "class-ceiling": {
+      "label": "Acoustic ceiling, classroom",
+      "still": "class-ceiling",
+      "alt": "Round felt and wood wool panels below the ceiling of a classroom",
+      "title": "Acoustic\u00a0ceiling",
+      "text": "Round panels hang where all the voices meet. They keep the room from getting louder and\u00a0louder.",
+      "inside": {
+        "ask": "See the layers",
+        "parts": [
+          {
+            "name": "Felt face",
+            "text": "It takes in the voices from\u00a0below."
+          },
+          {
+            "name": "Wood wool core",
+            "text": "Light, stiff and full of small openings, so the panel also works from\u00a0above."
+          },
+          {
+            "name": "Ceiling above",
+            "text": "The gap in between lets sound reach the back of every\u00a0panel."
+          }
+        ]
+      }
+    },
+    "class-walls": {
+      "label": "Wall panels, classroom",
+      "still": "class-walls",
+      "alt": "Felt panels in white, blue and ochre on the wall of a classroom",
+      "title": "Wall panels",
+      "text": "Felt covers the long wall at the height of the ears. It quiets the class, and it holds drawings, maps and\u00a0timetables.",
+      "inside": {
+        "ask": "See the layers",
+        "parts": [
+          {
+            "name": "Felt panel",
+            "text": "Soft to the touch, in three colors, and good for\u00a0pinning."
+          },
+          {
+            "name": "Soft core",
+            "text": "The thicker it is, the deeper the voices it can take\u00a0in."
+          },
+          {
+            "name": "Wall",
+            "text": "The panels fix flat, so nothing stands out into the\u00a0room."
+          }
+        ],
+        "pull": "pull"
+      }
+    },
+    "class-floor": {
+      "label": "Flooring, classroom",
+      "still": "class-floor",
+      "alt": "Oak boards in the morning sun",
+      "title": "Flooring",
+      "text": "Chairs, shoes and bags make much of the noise in a classroom. The floor is planned together with the\u00a0rest.",
+      "inside": {
+        "ask": "See the layers",
+        "parts": [
+          {
+            "name": "Oak boards",
+            "text": "Warm, lasting and easy to\u00a0clean."
+          },
+          {
+            "name": "Underlay",
+            "text": "Takes the knock out of steps and moving\u00a0chairs."
+          },
+          {
+            "name": "Screed",
+            "text": "A level base for everything above\u00a0it."
+          }
+        ]
+      }
+    },
+    "class-slats": {
+      "label": "Slatted wall, classroom",
+      "still": "class-slats",
+      "alt": "Oak slats beside the board, dark felt between them",
+      "title": "Slatted wall",
+      "text": "Beside the board the wall is more than wood. It catches what comes back from the rear of the\u00a0room.",
+      "inside": {
+        "ask": "See behind the slats",
+        "parts": [
+          {
+            "name": "Oak slats",
+            "text": "They give the front of the room its\u00a0warmth."
+          },
+          {
+            "name": "Dark felt",
+            "text": "It takes in late reflections, so the voice of the teacher stays\u00a0clear."
+          }
+        ]
+      }
+    }
+  },
+  "offers": [
+    {
+      "service": "cinemas",
+      "name": "Cinemas & auditoriums"
+    },
+    {
+      "service": "ceilings",
+      "name": "False ceilings"
+    },
+    {
+      "service": "partitions",
+      "name": "Drywall & partitions"
+    },
+    {
+      "service": "insulation",
+      "name": "Thermal & acoustic insulation"
+    },
+    {
+      "service": "access",
+      "name": "Access flooring"
+    },
+    {
+      "service": "flooring",
+      "name": "Carpet"
+    }
+  ],
+  "materials": [
+    {
+      "product": "grooved-timber",
+      "picture": "timber",
+      "alt": "Grooved timber boards, close up",
+      "name": "Grooved timber",
+      "text": "Fine grooves. From a few steps away it is simply a beautiful wooden\u00a0wall."
+    },
+    {
+      "product": "felt-panel",
+      "picture": "felt",
+      "alt": "Grooved felt panels, close up",
+      "name": "Felt",
+      "text": "Soft and light. Cut, grooved and pinned like a drawing\u00a0board."
+    },
+    {
+      "product": "perforated-timber",
+      "picture": "perforated",
+      "alt": "Walnut board with a pattern of round holes, close up",
+      "name": "Perforated timber",
+      "text": "Round holes in even rows, across walls and\u00a0ceilings."
+    },
+    {
+      "product": "fabric-panel",
+      "picture": "fabric",
+      "alt": "Fabric covered panels in blue-green and pale grey, close up",
+      "name": "Fabric",
+      "text": "A soft core wrapped in cloth, in the size and colour of the\u00a0room."
+    },
+    {
+      "product": "felt-baffle",
+      "picture": "baffles",
+      "alt": "Upright felt baffles in sage and white, close up",
+      "name": "Baffles",
+      "text": "Felt that hangs upright and leaves the height of the room\u00a0open."
+    },
+    {
+      "product": "woodwool-board",
+      "picture": "woodwool",
+      "alt": "Wood wool strands bound with cement, close up",
+      "name": "Woodwool",
+      "text": "Long strands of wood bound with cement. Rough to look at, quiet to be\u00a0with."
+    },
+    {
+      "product": "perforated-gypsum",
+      "picture": "gypsum",
+      "alt": "Perforated gypsum ceiling boards, close up",
+      "name": "Perforated gypsum",
+      "text": "A calm white ceiling with a fine pattern of small\u00a0holes."
+    },
+    {
+      "product": "metal-tile",
+      "picture": "metal",
+      "alt": "Perforated metal ceiling tiles, close up",
+      "name": "Metal",
+      "text": "Crisp edges, thousands of fine holes, and a ceiling that\u00a0opens."
+    }
+  ],
+  "carpets": [
+    {
+      "look": "arcs-petrol",
+      "name": "Arcs",
+      "alt": "Petrol blue carpet with a pattern of overlapping arcs in a sunlit room"
+    },
+    {
+      "look": "velour-wine",
+      "name": "Velour",
+      "alt": "Plain wine red velour carpet in a sunlit room"
+    },
+    {
+      "look": "linen-sand",
+      "name": "Linen",
+      "alt": "Sand colored carpet with a fine linen weave in a sunlit room"
+    },
+    {
+      "look": "strata-rust",
+      "name": "Strata",
+      "alt": "Carpet with uneven stripes in rust in a sunlit room"
+    },
+    {
+      "look": "herring-graphite",
+      "name": "Herring",
+      "alt": "Graphite carpet with a herringbone pattern in a sunlit room"
+    },
+    {
+      "look": "facet-navy",
+      "name": "Facet",
+      "alt": "Navy carpet with folded triangles in a sunlit room"
+    },
+    {
+      "look": "drift-stone",
+      "name": "Drift",
+      "alt": "Stone colored carpet with soft flowing shapes in a sunlit room"
+    },
+    {
+      "look": "grid-graphite",
+      "name": "Grid",
+      "alt": "Graphite carpet with a fine grid in a sunlit room"
+    }
+  ],
+  "rooms": [
+    "Office with felt baffles, an oak slat wall and a graphite carpet",
+    "The same office with a patterned petrol carpet and dark timber",
+    "The same office with a sand carpet, ash slats and moss panels",
+    "The same office in walnut, with a slatted timber ceiling"
+  ]
+}

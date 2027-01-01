@@ -1,0 +1,349 @@
+/* How sound travels through a room, drawn as continuous wavefronts.
+   Every wave starts at a real loudspeaker of the model and runs in the direction its grille looks. A front is a piece of a sphere around that loudspeaker, as wide as the loudspeaker
+   covers, so it is strong straight ahead and gets lost towards the sides. All fronts keep the same distance from each other and the same speed.
+   A wall or a ceiling sends a front back: that is a front around the mirror image of the loudspeaker behind this surface (the image source method of room acoustics). It is there only
+   inside the room, it has come the longer way, and it has lost what the surface keeps. A slatted surface breaks it up and spreads it.
+   Two things are drawn: the fronts in the air (this file) and the line of light where a front runs over seats, walls and ceiling (sound() in engine/materials/surfaces.ts). Both follow the same numbers.
+   This is an illustration of the principles, not a calculated simulation.
+   The film sends: sound (how visible), reach (metres the first front has come), calm (0 = bare room, 1 = finished room), echoes (how much of what comes back is shown),
+   paths (a few straight ways of the sound as thin lines) g1, g2, g3 (the groups of loudspeakers) and gap (1, less when the camera is close to a loudspeaker, so more than one front fits into the picture) */
+
+import * as THREE from 'three'
+import { device } from '@/engine/core/device'
+import { uniforms } from '@/engine/materials/surfaces'
+
+const RAD = Math.PI / 180,
+  U = uniforms,
+  MOST = U.uMouth.value.length
+/* A place. step: metres between two fronts, speed: metres in a second, unit: size of small things (1 = a hall). room: x0 x1 y0 y1 z0 z1. top: height of the ceiling as GLSL, p = a point.
+     mouths: the loudspeakers. at = where the sound starts, look = where the grille looks, wide = how far it covers to the side and up and down (degrees from the middle), group 1 to 3,
+             gain, far = metres until it has faded, wait = metres the main sound has come when this one joins in (loudspeakers further back are delayed, so everything arrives together)
+     walls:  the surfaces that send sound back: axis and place of the plane, share that comes back in the bare and in the finished room, spread = how much it is broken up
+     echoes: which loudspeaker is seen in which walls, one after the other
+     paths:  straight ways: loudspeaker, walls on the way, listener */
+const side = (x, z, y, k) => ({
+    at: [x, y, z],
+    look: [k, -0.1, (-1.6 - z) * 0.045],
+    wide: [52, 40],
+    group: 3,
+    gain: 0.5,
+    far: 6.2,
+    wait: Math.hypot(7.5, z + 9.62),
+  }),
+  HEIGHT = [3.92, 4.57, 5.23, 5.9, 6.56, 7.02],
+  DEPTH = [-5, -2.66, -0.33, 2.02, 4.36, 6.7]
+const HALL = {
+  step: 2.6,
+  speed: 1.9,
+  unit: 1,
+  room: [-2.3, 27.75, 0.1, 12, -14.9, 8.95],
+  top: '7.15 + max(0., p.x - 18.) * .34 * smoothstep(-11., 4., p.z)',
+  mouths: [
+    { at: [5.68, 5.72, -9.62], look: [0.38, -0.13, 0.92], wide: [66, 33], group: 1, gain: 1, far: 27 },
+    { at: [22.33, 5.72, -9.62], look: [-0.42, -0.13, 0.9], wide: [66, 33], group: 1, gain: 1, far: 27 },
+    { at: [4.62, 0.72, -8.72], look: [0.66, 0.06, 0.75], wide: [52, 34], group: 2, gain: 0.62, far: 13 },
+    { at: [23.08, 0.72, -8.92], look: [-0.68, 0.06, 0.74], wide: [52, 34], group: 2, gain: 0.62, far: 13 },
+    ...HEIGHT.map((y, i) => side(-1.8, DEPTH[i], y, 1)),
+    ...HEIGHT.map((y, i) => side(27.2, DEPTH[i], y, -1)),
+  ],
+  walls: {
+    ceiling: { axis: 1, at: 7.5, back: [0.8, 0.5], spread: [0, 1] },
+    right: { axis: 0, at: 27.7, back: [0.86, 0.34], spread: [0, 0.35] },
+    left: { axis: 0, at: -2.3, back: [0.86, 0.34], spread: [0, 0.35] },
+    back: { axis: 2, at: 8.95, back: [0.86, 0.22], spread: [0, 0] },
+  },
+  echoes: [
+    [0, 'ceiling'],
+    [1, 'ceiling'],
+    [0, 'right'],
+    [1, 'left'],
+    [0, 'back'],
+    [1, 'back'],
+    [0, 'right', 'back'],
+    [1, 'left', 'back'],
+    [0, 'back', 'ceiling'],
+    [1, 'right', 'left'],
+  ],
+  paths: [
+    [0, [8.6, 1.35, -3.6]],
+    [0, [13.6, 3.1, 2.6]],
+    [0, [18.2, 4.55, 6.9]],
+    [1, [19.4, 1.35, -3.6]],
+    [1, [14.4, 3.1, 2.6]],
+    [1, [9.8, 4.55, 6.9]],
+    [0, 'ceiling', [12.2, 2.3, 0.4]],
+    [1, 'ceiling', [15.8, 2.3, 0.4]],
+    [0, 'right', [17.6, 3.3, 3.4]],
+    [1, 'left', [10.4, 3.3, 3.4]],
+  ],
+}
+const mirrored = (o, m, names) => {
+  const at = m.at.slice(),
+    look = m.look.slice()
+  let bare = 1,
+    done = 1,
+    sb = 0,
+    sd = 0
+  for (const n of names) {
+    const w = o.walls[n]
+    at[w.axis] = 2 * w.at - at[w.axis]
+    look[w.axis] *= -1
+    bare *= w.back[0]
+    done *= w.back[1]
+    sb = Math.max(sb, w.spread[0])
+    sd = Math.max(sd, w.spread[1])
+  }
+  const last = o.walls[names[names.length - 1]]
+  return { ...m, at, look, bare, done, spread: [sb, sd], turns: names.length, least: Math.abs(at[last.axis] - last.at) }
+}
+const num = (n) => Number(n).toFixed(4)
+const HEAD = `precision highp float; precision highp int; precision highp sampler2D; uniform mat4 viewMatrix, projectionMatrix; uniform vec4 uWave; uniform vec4 uWaveMix; uniform vec3 uGroups, uEye;` // uWave: how visible, reach, how far the newest front is, distance of two fronts. uWaveMix: calm, echoes, paths
+const LEVEL = (o) => `
+float group(float g) { return g < 1.5 ? uGroups.x : g < 2.5 ? uGroups.y : uGroups.z; }
+float level(float way, float r, float far) {                                        // how strong a front still is: way = metres since the start, r = metres from its own loudspeaker
+  float ahead = uWave.y - way; return smoothstep(0., ${num(o.step * 0.8)}, ahead) * (.62 + .75 * exp(-ahead / ${num(o.step * 1.3)})) * smoothstep(0., ${num(0.55 * o.unit)}, r) * smoothstep(far, far * .45, r) / (1. + r / (far * .55));
+}`
+const SHELL = (o) =>
+  HEAD +
+  LEVEL(o) +
+  `
+in vec2 position; in vec4 iAt, iLook, iWide, iGain; in vec2 iSpread;                // position: across the front, 0 its middle to 1 its edge, and once around
+out vec3 vP, vN; out vec2 vAt; out float vCover; flat out float vGain, vTurns, vSpread;
+void main() {
+  float way = uWave.z + iWide.w * uWave.w, r = way - iAt.w, calm = uWaveMix.x; vTurns = iLook.w; vSpread = mix(iSpread.x, iSpread.y, calm);
+  vGain = uWave.x * mix(iGain.x, iGain.y, calm) * group(iWide.z) * level(way, r, iGain.z) * (iLook.w > .5 ? uWaveMix.y : 1.);
+  if (vGain < .008 || r <= 0.) { gl_Position = vec4(2., 2., 2., 1.); return; }
+  float a = position.y * 6.2831853, h = position.x * cos(a) * iWide.x, v = position.x * sin(a) * iWide.y; vec3 f = iLook.xyz, s = normalize(cross(vec3(0., 1., 0.), f)), u = cross(f, s);
+  vN = cos(v) * (cos(h) * f + sin(h) * s) + sin(v) * u; vP = iAt.xyz + vN * r; vAt = vec2(h, v); vCover = pow(max(0., cos(min(position.x, 1.) * 1.5708)), 1.5); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);
+}`
+const SKIN = (o) =>
+  HEAD +
+  `
+in vec3 vP, vN; in vec2 vAt; in float vCover; flat in float vGain, vTurns, vSpread; out vec4 o;
+float cloud(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec4 h = fract(sin(vec4(dot(i, vec2(12.99, 78.23)), dot(i + vec2(1., 0.), vec2(12.99, 78.23)), dot(i + vec2(0., 1.), vec2(12.99, 78.23)), dot(i + 1., vec2(12.99, 78.23)))) * 43758.5); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
+void main() {
+  float q = vAt.y * ${num(57.2958 / 2.5)}, w = fwidth(q); vec3 p = vP, e = uEye - p; float far = length(e), edge = 1. - abs(dot(vN, e / far)), e2 = edge * edge, limb = .45 * e2 + .75 * e2 * e2 * e2 * edge, dim = vGain * vCover, most = dim * (.07 + 1.3 * limb); if (most < .010) discard;
+  vec2 x = vec2(p.x - ${num(o.room[0])}, ${num(o.room[1])} - p.x), z = vec2(p.z - ${num(o.room[4])}, ${num(o.room[5])} - p.z); float inside = min(min(min(x.x, x.y), min(z.x, z.y)), min(p.y - ${num(o.room[2])}, ${o.top} - p.y)); if (inside <= 0.) discard;
+  dim *= smoothstep(.010, .022, most) * smoothstep(0., ${num(0.7 * o.unit)}, inside) * smoothstep(${num(0.7 * o.unit)}, ${num(3.2 * o.unit)}, far); float line = (1. - smoothstep(0., 1.5 * w + .03, abs(fract(q) - .5) - .012)) * (1. - smoothstep(.22, .5, w));                // seen from the side a front is a thin edge, from the front hardly there: only its fine lines
+  float broken = vSpread < .02 ? 1. : mix(1., smoothstep(.30, .78, cloud(vAt * 9. + vTurns * 5.)) * 1.25, vSpread), a = dim * broken * (vTurns > .5 ? .018 + .50 * limb + .16 * line * limb : .030 + .86 * limb + .40 * line * limb);
+  o = vec4((vTurns > .5 ? vec3(.93, .885, .80) : mix(vec3(1., .70, .36), vec3(1., .80, .55), limb)) * min(a, .8), 1.);
+}`
+const WAY = (o) =>
+  HEAD +
+  LEVEL(o) +
+  `
+in vec3 position; in vec4 aWay; out float vWay; flat out float vGain, vTurns;       // aWay: metres from the loudspeaker, share left in the bare and in the finished room, surfaces met
+void main() { vWay = aWay.x; vTurns = aWay.w; vGain = uWave.x * uWaveMix.z * mix(aWay.y, aWay.z, uWaveMix.x) * uGroups.x; gl_Position = vGain < .004 ? vec4(2., 2., 2., 1.) : projectionMatrix * viewMatrix * vec4(position, 1.); }`
+const STROKE = (o) =>
+  HEAD +
+  `
+in float vWay; flat in float vGain, vTurns; out vec4 o;
+void main() {
+  float ahead = uWave.y - vWay; if (ahead < 0.) discard; float x = fract((uWave.z - vWay) / uWave.w), crest = exp(-x * 9.) + exp(-(1. - x) * 30.), a = vGain * smoothstep(0., ${num(o.step * 0.5)}, ahead) * smoothstep(0., ${num(o.unit)}, vWay) * ((vTurns > .5 ? .13 : .20) + .5 * crest);
+  o = vec4((vTurns > .5 ? vec3(.93, .885, .80) : vec3(1., .76, .46)) * a, 1.);
+}`
+export class Acoustics {
+  o: any
+  order!: any[]
+  fronts!: THREE.InstancedBufferGeometry
+  own!: {
+    uWave: { value: THREE.Vector4 }
+    uWaveMix: { value: THREE.Vector4 }
+    uGroups: { value: THREE.Vector3 }
+    uEye: { value: THREE.Vector3 }
+  }
+  mesh!: THREE.Group<THREE.Object3DEventMap>
+  lines!: THREE.LineSegments<
+    THREE.BufferGeometry<THREE.NormalBufferAttributes, THREE.BufferGeometryEventMap>,
+    THREE.RawShaderMaterial,
+    THREE.Object3DEventMap
+  >
+  mouths: any
+  phase!: number
+
+  constructor(place = HALL) {
+    const o = (this.o = place),
+      small = device.phone,
+      unit = (v) => {
+        const l = Math.hypot(...v)
+        return v.map((q) => q / l)
+      }
+    const heard = o.mouths.map((m) => ({ ...m, bare: 1, done: 1, spread: [0, 0], turns: 0 })),
+      back = o.echoes.slice(0, small ? 4 : 99).map(([i, ...names]) => mirrored(o, o.mouths[i], names)),
+      all = [...heard, ...back].map((m) => ({ wait: 0, least: 0, ...m, look: unit(m.look) }))
+    // ---- fronts in the air: one curved piece, drawn once for every front
+    const RINGS = small ? 10 : 12,
+      TURNS = small ? 32 : 40,
+      P = [0, 0],
+      I: any[] = []
+    for (let r = 1; r <= RINGS; r++) for (let t = 0; t <= TURNS; t++) P.push(r / RINGS, t / TURNS)
+    const at = (r, t) => 1 + (r - 1) * (TURNS + 1) + t
+    for (let t = 0; t < TURNS; t++) {
+      I.push(0, at(1, t), at(1, t + 1))
+      for (let r = 1; r < RINGS; r++)
+        I.push(at(r, t), at(r + 1, t), at(r + 1, t + 1), at(r, t), at(r + 1, t + 1), at(r, t + 1))
+    }
+    const list: any[] = []
+    for (const m of all) {
+      const far = m.far * (m.turns ? 1.25 : 1)
+      for (let k = Math.floor((m.wait + m.least) / o.step); k <= Math.ceil((far + m.wait) / o.step); k++)
+        list.push({ m, k, far })
+    } // a front that comes back is not in the room before it has reached the wall
+    const A: any[] = [],
+      L: any[] = [],
+      W: any[] = [],
+      G: any[] = [],
+      S: any[] = []
+    this.order = list.sort((a, b) => a.k - b.k).map((q) => q.k)
+    for (const { m, k, far } of list) {
+      A.push(...m.at, m.wait)
+      L.push(...m.look, m.turns)
+      W.push(Math.min(m.wide[0] * 1.5, 100) * RAD, Math.min(m.wide[1] * 1.6, 80) * RAD, m.group, k)
+      G.push(m.gain * m.bare, m.gain * m.done, far, 0)
+      S.push(...m.spread)
+    }
+    const g = new THREE.InstancedBufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 2))
+    g.setIndex(I)
+    for (const [name, list, size] of <[string, number[], number][]>[
+      ['iAt', A, 4],
+      ['iLook', L, 4],
+      ['iWide', W, 4],
+      ['iGain', G, 4],
+      ['iSpread', S, 2],
+    ])
+      g.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(list), size))
+    g.instanceCount = 0
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 100)
+    this.fronts = g
+    const own = { uWave: U.uWave, uWaveMix: U.uWaveMix, uGroups: { value: new THREE.Vector3(1, 1, 1) }, uEye: U.uEye },
+      material = (vertexShader, fragmentShader) =>
+        new THREE.RawShaderMaterial({
+          glslVersion: THREE.GLSL3,
+          vertexShader,
+          fragmentShader,
+          uniforms: own,
+          transparent: true,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          forceSinglePass: true,
+          blending: THREE.CustomBlending,
+          blendEquation: THREE.AddEquation,
+          blendSrc: THREE.OneFactor,
+          blendDst: 203,
+        }) // 203: one minus the new color. So light laid over the picture never gets brighter than white
+    this.own = own
+    this.mesh = new THREE.Group()
+    this.mesh.name = 'Sound'
+    const fronts = new THREE.Mesh(g, material(SHELL(o), SKIN(o)))
+    // ---- a few straight ways of the sound, mirrored at the surfaces they meet
+    const V: any[] = [],
+      D: any[] = []
+    for (const [i, ...rest] of (o.paths || []) as any[][]) {
+      const ear = rest.pop(),
+        m = o.mouths[i],
+        images: any[] = [m.at]
+      for (const w of rest) {
+        const p = images[images.length - 1].slice(),
+          q = o.walls[w]
+        p[q.axis] = 2 * q.at - p[q.axis]
+        images.push(p)
+      }
+      const points = [ear]
+      for (let k = rest.length; k > 0; k--) {
+        const q = o.walls[rest[k - 1]],
+          a = images[k],
+          b = points[0],
+          t = (q.at - a[q.axis]) / (b[q.axis] - a[q.axis])
+        points.unshift(a.map((v, c) => v + (b[c] - v) * t))
+      }
+      points.unshift(m.at)
+      let far = 0,
+        bare = 1,
+        done = 1
+      for (let k = 1; k < points.length; k++) {
+        const a = points[k - 1],
+          b = points[k],
+          l = Math.hypot(...a.map((v, c) => v - b[c]))
+        V.push(...a, ...b)
+        D.push(far, bare, done, k - 1, far + l, bare, done, k - 1)
+        far += l
+        if (rest[k - 1]) {
+          bare *= o.walls[rest[k - 1]].back[0]
+          done *= Math.sqrt(o.walls[rest[k - 1]].back[1])
+        }
+      }
+    }
+    const l = new THREE.BufferGeometry()
+    l.setAttribute('position', new THREE.Float32BufferAttribute(V, 3))
+    l.setAttribute('aWay', new THREE.Float32BufferAttribute(D, 4))
+    this.lines = new THREE.LineSegments(l, material(WAY(o), STROKE(o)))
+    for (const m of [this.lines, fronts]) {
+      m.frustumCulled = false
+      m.renderOrder = 9
+      this.mesh.add(m)
+    }
+    this.mesh.visible = false
+    // ---- the same loudspeakers and mirror images for the light on the surfaces
+    const main = all.filter((m) => m.group < 3 || o.unit < 1),
+      mouths = [...main.filter((m) => !m.turns), ...main.filter((m) => m.turns === 1)].slice(
+        0,
+        small ? Math.min(6, MOST) : MOST,
+      ),
+      v4 = (...a) => new THREE.Vector4(...a)
+    this.mouths = {
+      at: mouths.map((m) => v4(...m.at, m.far)),
+      look: mouths.map((m) => v4(...m.look, m.turns)),
+      // across the front, to the side and upwards, each as long as the loudspeaker covers
+      ...(() => {
+        const side: any[] = [],
+          up: any[] = []
+        for (const m of mouths) {
+          const f = new THREE.Vector3(...m.look),
+            s = new THREE.Vector3(0, 1, 0).cross(f).normalize(),
+            u = f.clone().cross(s)
+          s.multiplyScalar(1 / Math.sin(Math.min(m.wide[0] * 1.4, 89) * RAD))
+          u.multiplyScalar(1 / Math.sin(Math.min(m.wide[1] * 1.6, 80) * RAD))
+          side.push(v4(s.x, s.y, s.z, 0))
+          up.push(v4(u.x, u.y, u.z, 0))
+        }
+        return { side, up }
+      })(),
+      list: mouths,
+    }
+    this.phase = 0
+  }
+  alive(s) {
+    return s.sound > 0.002
+  }
+  tick(dt) {
+    this.phase = (this.phase + dt * this.o.speed) % this.o.step
+  }
+  set(s) {
+    this.mesh.visible = this.alive(s)
+    if (!this.mesh.visible) return
+    const o = this.o,
+      g = [s.g1, s.g2, s.g3],
+      M = this.mouths,
+      step = o.step * s.gap
+    let n = 0
+    while (n < this.order.length && this.order[n] * step < s.reach) n++
+    this.fronts.instanceCount = n
+    this.lines.visible = s.paths > 0.002
+    this.own.uGroups.value.fromArray(g)
+    U.uWave.value.set(s.sound, s.reach, this.phase * s.gap, step)
+    U.uWaveMix.value.set(s.calm, s.echoes, s.paths, o.unit)
+    let k = 0,
+      direct = 0
+    M.list.forEach((m, i) => {
+      const gain = m.gain * (m.bare + (m.done - m.bare) * s.calm) * g[m.group - 1] * (m.turns ? s.echoes : 1)
+      if (gain < 0.01) return
+      U.uMouth.value[k].copy(M.at[i])
+      U.uMouthLook.value[k].copy(M.look[i])
+      U.uMouthSide.value[k].copy(M.side[i]).w = gain
+      U.uMouthUp.value[k++].copy(M.up[i])
+      if (!m.turns) direct = k
+    })
+    U.uMouths.value.set(k, direct) // only those that are heard now
+  }
+}

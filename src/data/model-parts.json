@@ -1,0 +1,325 @@
+{
+  "bay": [
+    {
+      "label": "Stepped floor with carpet"
+    },
+    {
+      "label": "Aisle steps with lights"
+    },
+    {
+      "label": "Hall seats"
+    },
+    {},
+    {},
+    {
+      "label": "Shaped oak wall with set-in light"
+    },
+    {
+      "label": "Perforated oak panels"
+    },
+    {
+      "label": "Acoustic wool"
+    },
+    {
+      "label": "Steel frame"
+    },
+    {
+      "label": "Wall of the building"
+    },
+    {
+      "label": "Ceiling fins"
+    }
+  ],
+  "ceiling": [
+    {
+      "label": "Concrete slab"
+    },
+    {
+      "label": "Adjustable hangers"
+    },
+    {
+      "label": "Metal grid"
+    },
+    {
+      "label": "Mineral wool"
+    },
+    {},
+    {},
+    {
+      "label": "Mineral fiber tiles"
+    },
+    {},
+    {
+      "label": "Built-in light"
+    },
+    {},
+    {},
+    {},
+    {
+      "label": "Perforated gypsum tiles"
+    },
+    {},
+    {},
+    {
+      "label": "Metal tiles"
+    }
+  ],
+  "corner": [
+    {
+      "label": "Bare room"
+    },
+    {
+      "label": "Frames and insulation"
+    },
+    {},
+    {},
+    {
+      "label": "Boards and base layers"
+    },
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "label": "Finished floor"
+    },
+    {},
+    {},
+    {},
+    {},
+    {
+      "label": "Oak slats on fleece"
+    },
+    {},
+    {},
+    {},
+    {
+      "label": "Fabric panels"
+    },
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "label": "Ceiling baffles"
+    },
+    {
+      "label": "Light"
+    },
+    {},
+    {
+      "label": "Ready to move in"
+    },
+    {}
+  ],
+  "door": [
+    {
+      "label": "Frame with double seals"
+    },
+    {},
+    {},
+    {
+      "label": "Wool in a timber frame"
+    },
+    {
+      "label": "Damping membrane"
+    },
+    {
+      "label": "Calcium silicate board"
+    },
+    {
+      "label": "Plywood"
+    },
+    {
+      "label": "Veneer or laminate"
+    }
+  ],
+  "floor": [
+    {
+      "label": "Concrete slab"
+    },
+    {
+      "label": "Foam underlay"
+    },
+    {
+      "label": "Laminate boards"
+    },
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "label": "Felt underlay"
+    },
+    {
+      "label": "Carpet"
+    }
+  ],
+  "maquette": [
+    {},
+    {},
+    {
+      "label": "Tiers and aisles"
+    },
+    {
+      "label": "Seats"
+    },
+    {
+      "label": "Stage"
+    },
+    {
+      "label": "Rear wall panels"
+    },
+    {
+      "label": "Acoustic wall panels"
+    },
+    {
+      "label": "Light cove"
+    },
+    {},
+    {},
+    {
+      "label": "Wave ceiling"
+    },
+    {}
+  ],
+  "panel": [
+    {
+      "label": "Wall"
+    },
+    {
+      "label": "Battens"
+    },
+    {
+      "label": "Mineral wool"
+    },
+    {
+      "label": "Black fleece"
+    },
+    {
+      "label": "Grooved timber",
+      "group": "timber"
+    },
+    {
+      "label": "Perforated timber",
+      "group": "holes"
+    },
+    {
+      "label": "Fabric panels",
+      "group": "fabric"
+    },
+    {
+      "label": "Woodwool boards",
+      "group": "woodwool"
+    },
+    {
+      "label": "Polyester felt",
+      "group": "felt"
+    }
+  ],
+  "partition": [
+    {
+      "label": "Ceiling track"
+    },
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "label": "Timber board faces"
+    },
+    {
+      "label": "Sound insulation"
+    },
+    {
+      "label": "Aluminium and steel frame"
+    },
+    {
+      "label": "Retractable floor seal"
+    },
+    {},
+    {},
+    {},
+    {},
+    {},
+    {}
+  ],
+  "portal": [
+    {},
+    {},
+    {},
+    {},
+    {}
+  ],
+  "trio": [
+    {
+      "label": "Backing board"
+    },
+    {
+      "label": "Timber frame"
+    },
+    {
+      "label": "Insulation wool"
+    },
+    {
+      "label": "Acoustic fabric"
+    },
+    {
+      "label": "Dark carrier board"
+    },
+    {},
+    {},
+    {},
+    {},
+    {
+      "label": "Oak slats"
+    },
+    {},
+    {},
+    {},
+    {},
+    {
+      "label": "Boards on both sides"
+    },
+    {
+      "label": "Metal studs"
+    },
+    {
+      "label": "Glass wool"
+    },
+    {
+      "label": "Heavy membrane"
+    },
+    {}
+  ],
+  "wall": [
+    {
+      "label": "Two boards at the back"
+    },
+    {
+      "label": "Steel studs"
+    },
+    {
+      "label": "Glass wool"
+    },
+    {
+      "label": "Heavy membrane"
+    },
+    {
+      "label": "First board"
+    },
+    {
+      "label": "Second board, joints offset"
+    }
+  ]
+}

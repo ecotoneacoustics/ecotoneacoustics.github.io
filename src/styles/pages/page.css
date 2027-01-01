@@ -1,0 +1,37 @@
+/* The pages behind the landing page: Services, About Us, Projects, Project Details, Contact Us, legal pages.
+   Colors, type, spacing, section headings (.head), buttons, chips and icons come from styles/site. Every page has its own composition below. */
+.inner main > section {
+  position: relative;
+}
+.fine {
+  font-size: var(--t-small);
+  line-height: 1.5;
+  color: var(--soft);
+}
+.fine a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+/* the room below the letters: without it a browser cuts the feet of g, p and y while the title is a layer of its own */
+.inner h1 {
+  padding-bottom: 0.24em;
+  margin-bottom: -0.24em;
+  animation: rise 1.3s var(--ease) backwards;
+}
+@keyframes rise {
+  from {
+    transform: translateY(16px);
+  }
+}
+.forming h1 {
+  animation-play-state: paused;
+}
+.formed h1 {
+  animation-play-state: running;
+}
+.inner main h3 {
+  font-size: var(--t-name);
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+} /* a detail that Khushnuma still has to supply */

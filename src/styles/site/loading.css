@@ -1,0 +1,133 @@
+/* ---- loading */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--hall);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* the logo forms in the middle of the screen: the rings are drawn from the inside out while they turn into place, then the letter. features/opening/opening.ts opens the page, and the screen parts */
+.loader {
+  display: none;
+}
+.forming .loader {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: var(--hall);
+  animation: give-up 0.4s 30s both;
+}
+@keyframes give-up {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.loader svg {
+  width: clamp(132px, 21vmin, 208px);
+  height: auto;
+  overflow: visible;
+}
+.loader path {
+  fill: none;
+  stroke-width: 29.74;
+  stroke-linecap: round;
+  stroke-linejoin: miter;
+  stroke-dasharray: 1 1.2;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: form var(--d, 0.95s) cubic-bezier(0.6, 0, 0.16, 1) var(--w, 0s) forwards;
+}
+.loader .c1 {
+  stroke: #5d52a2;
+}
+.loader .c2 {
+  stroke: #4068b1;
+}
+.loader .c3 {
+  stroke: #fcb618;
+}
+.loader .c4 {
+  stroke: #f37536;
+}
+.loader .c5 {
+  stroke: #fff;
+} /* the colors of the logo */
+@keyframes form {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+.ring {
+  transform-origin: 464.5px 464.5px;
+  animation: turn 1.3s cubic-bezier(0.3, 0.1, 0.1, 1) both;
+}
+.r1 {
+  --w: 0.1s;
+  --from: -110deg;
+}
+.r2 {
+  --w: 0.24s;
+  --from: 80deg;
+}
+.r3 {
+  --w: 0.38s;
+  --from: -54deg;
+}
+.ring {
+  animation-delay: var(--w);
+}
+@keyframes turn {
+  from {
+    transform: rotate(var(--from));
+  }
+}
+.kay path {
+  --d: 0.5s;
+}
+.kay path:nth-child(1) {
+  --w: 1s;
+  --d: 0.62s;
+}
+.kay path:nth-child(2) {
+  --w: 1.3s;
+  --d: 0.42s;
+}
+.kay path:nth-child(3) {
+  --w: 1.34s;
+  --d: 0.4s;
+}
+.kay path:nth-child(4) {
+  --w: 1.42s;
+  --d: 0.3s;
+}
+/* the way out: the whole screen slides up in one piece, with the logo on it */
+.formed .loader {
+  pointer-events: none;
+  will-change: transform;
+  animation: lift 1.35s 0.16s cubic-bezier(0.76, 0, 0.18, 1) both;
+}
+@keyframes lift {
+  to {
+    transform: translate3d(0, calc(-100% - 2px), 0);
+  }
+}
+.loader::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.3);
+} /* its edge, so that one sees it leave on dark pages too */

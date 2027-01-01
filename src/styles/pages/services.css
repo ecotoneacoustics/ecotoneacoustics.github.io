@@ -1,0 +1,352 @@
+/* ================================================================ Services: a quiet first screen, then one stage for all services */
+.sv-open-pic {
+  position: relative;
+  margin-top: 96px;
+  overflow: hidden;
+  background: var(--plate);
+}
+.sv-open-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.sv-index {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(6, auto);
+  gap: 0 var(--gap);
+  border-top: 1px solid var(--line);
+}
+.sv-index li {
+  border-bottom: 1px solid var(--line);
+}
+.sv-index a {
+  display: flex;
+  align-items: center;
+  min-height: clamp(38px, 5.4vh, 50px);
+  font: 400 1.0625rem/1.25 var(--head);
+  letter-spacing: -0.014em;
+  transition: color 0.25s;
+}
+@media (hover: hover) {
+  .sv-index a:hover {
+    color: var(--deep);
+  }
+}
+
+/* the stage. features/services/service-stage.ts gathers the pictures, words and details of all services here. The card never moves: the picture behind it, the picture in it and the words change one by one while the page is scrolled.
+   Every .deed stays in the page as an empty place of one step, so that links and the list of services find it */
+.deeds {
+  background: var(--hall) !important;
+  --ground: var(--hall);
+  --step: calc(0.92 * var(--least));
+}
+.deeds.staged {
+  height: calc(var(--step) * (var(--n) - 1) + var(--full) + 0.26 * var(--least));
+}
+.staged .deed {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  top: calc(var(--i) * var(--step));
+  height: var(--step);
+  pointer-events: none;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: var(--full);
+  --foot: 36px;
+  overflow: hidden;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  padding: 84px var(--side) calc(var(--foot) + var(--full) - var(--view));
+}
+.stage-backs {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.stage-backs::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(12, 12, 12, 0.55), rgba(12, 12, 12, 0) 20%), rgba(12, 12, 12, 0.24);
+  transition: background-color 0.8s var(--ease);
+}
+.stage.open .stage-backs::after {
+  background-color: rgba(12, 12, 12, 0.46);
+}
+.stage :is(.deed-back, .deed-pic) {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.stage :is(.deed-back, .deed-pic).near {
+  visibility: visible;
+}
+.stage :is(.deed-back, .deed-pic) img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.deed-back img {
+  object-position: var(--focus, 50% 50%);
+}
+.stage :is(.deed-back, .deed-pic).moves,
+.stage .moves img {
+  will-change: transform;
+}
+/* the card has its full width from the start and is only seen through a narrow window in its middle, so nothing inside has to be laid out again while it opens to both sides */
+.card {
+  --w: clamp(372px, 28vw, 480px);
+  --W: min(1180px, 100vw - 2 * var(--side));
+  --shut: 1;
+  --off: calc((var(--W) - var(--w)) / 2 * var(--shut));
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--w) 1fr;
+  width: var(--W);
+  height: min(100%, 640px);
+  clip-path: inset(0 var(--off));
+  transition: --shut 0.95s cubic-bezier(0.3, 0.72, 0.12, 1);
+}
+.card > :is(.card-face, .card-more) {
+  transform: translateX(var(--off));
+}
+.card.open {
+  --shut: 0;
+}
+.card-face {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  padding: 14px 14px 20px;
+  min-height: 0;
+}
+.card-pics {
+  position: relative;
+  overflow: hidden;
+  min-height: 120px;
+  background: var(--plate);
+}
+.card-words {
+  display: grid;
+  padding: 22px 8px 20px;
+}
+.card-words > * {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+.card-words > .now {
+  opacity: 1;
+}
+.card-words h2 {
+  font-size: clamp(1.8rem, 2.4vw, 2.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.036em;
+  max-width: 9em;
+}
+.card-words p {
+  margin-top: 12px;
+  line-height: 1.5;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 8px;
+}
+.card-foot > span {
+  font-size: var(--t-small);
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.card-foot .button .icon {
+  transition: rotate 0.6s var(--ease);
+}
+.card.open .card-foot .button .icon {
+  rotate: 135deg;
+}
+.card-more {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.5s;
+}
+.card.open .card-more {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.6s 0.28s;
+}
+.card-more .deed-more {
+  display: none;
+}
+.card-more .deed-more.now {
+  display: grid;
+  min-height: 100%;
+}
+.deed-more > div {
+  display: grid;
+  align-content: space-between;
+  gap: 24px;
+}
+.card .deed-more > div {
+  padding: 40px clamp(22px, 2.8vw, 48px) 20px clamp(14px, 1.8vw, 32px);
+}
+.deed-does {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 28px;
+}
+.deed-does li {
+  padding: 13px 0 15px;
+  border-top: 1px solid var(--line);
+}
+.inner main .deed-does h3 {
+  font-size: 1.0625rem;
+  letter-spacing: -0.012em;
+}
+.deed-does p {
+  margin-top: 3px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.deed-used {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.deed-used span {
+  margin-right: 0.7em;
+  color: var(--soft);
+}
+.card-shut {
+  display: none;
+}
+@media (max-width: 1240px) and (min-width: 901px) {
+  .deed-does p {
+    display: none;
+  }
+  .deed-does li {
+    padding: 11px 0;
+  }
+}
+@media (max-height: 720px) and (min-width: 901px) {
+  .card-words {
+    padding-block: 16px 14px;
+  }
+  .card .deed-more > div {
+    padding-top: 28px;
+    gap: 14px;
+  }
+  .deed-does p {
+    display: none;
+  }
+  .deed-does li {
+    padding: 9px 0;
+  }
+  .stage {
+    --foot: 18px;
+    padding-top: 66px;
+  }
+}
+/* without scripts: one service below the other */
+.deeds:not(.staged) .deed {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px var(--gap);
+  padding: var(--room) var(--side) 0;
+}
+.deeds:not(.staged) .deed:last-child {
+  padding-bottom: var(--room);
+}
+.deeds:not(.staged) .deed-back {
+  grid-column: 1 / -1;
+  margin-inline: calc(-1 * var(--side));
+  height: 60vh;
+  overflow: hidden;
+}
+.deeds:not(.staged) .deed-back img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.deeds:not(.staged) .deed-pic {
+  display: none;
+}
+.js .deeds:not(.staged) .deed {
+  min-height: 92svh;
+}
+.sv-end {
+  z-index: 1;
+}
+.sv-end .head {
+  margin-bottom: 0;
+}
+.head .actions {
+  margin-top: 26px;
+}
+
+/* the guide: the name of the service at the lower right, the list of all behind it */
+.inner .where {
+  display: block;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  padding: 0 22px 0 20px;
+  z-index: 30;
+  color: var(--bright);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s,
+    visibility 0s 0.4s;
+}
+.inner .where.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s;
+}
+@media (max-height: 800px) and (min-width: 901px) {
+  .inner:has(.stage.open) .where {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.inner .where::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(var(--veil) / 0.94);
+  pointer-events: none;
+}
+.inner .where-list {
+  font-size: 1rem;
+  right: 0;
+  bottom: 100%;
+}
+.inner .where button {
+  text-shadow: none;
+  min-width: 164px;
+}
+.inner .where a[aria-current] {
+  color: var(--bright);
+}

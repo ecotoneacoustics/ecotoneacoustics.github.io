@@ -1,0 +1,56 @@
+/* ---- the cursor: a dot and two hairline rings, moved by features/cursor/cursor.ts. Fields keep the normal one */
+.pulse-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 140px;
+  height: 140px;
+  z-index: 70;
+  pointer-events: none;
+  contain: strict;
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 0.18s;
+  --pulse: var(--bright);
+  --pulse-edge: rgba(12, 12, 12, 0.2);
+}
+.pulse-cursor.on {
+  opacity: 1;
+}
+.pulse-cursor.on.away {
+  opacity: 0;
+}
+.pulse-cursor.on-light {
+  --pulse: var(--ink);
+  --pulse-edge: rgba(255, 255, 255, 0.34);
+}
+.pulse-cursor svg {
+  display: block;
+}
+.pulse-cursor circle {
+  fill: none;
+  transition:
+    stroke 0.2s,
+    fill 0.2s;
+}
+.pulse-cursor .dot {
+  fill: var(--pulse);
+}
+.pulse-cursor .line {
+  stroke: var(--pulse);
+  stroke-width: 1.15;
+  stroke-opacity: 0.82;
+}
+.pulse-cursor .edge {
+  stroke: var(--pulse-edge);
+  stroke-width: 3;
+}
+.pulse,
+.pulse *:not(input:not([type='radio'], [type='checkbox']), textarea, select) {
+  cursor: none !important;
+}
+@media print {
+  .pulse-cursor {
+    display: none;
+  }
+}

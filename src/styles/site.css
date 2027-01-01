@@ -1,0 +1,29 @@
+/* Khushnuma Enterprise: the styles that every page needs.
+   The order of the layers decides who wins: a utility of Tailwind always beats the styles written by hand, so a class in a component is the last word.
+   Written by hand are the scenes: the film, the loader, the carpet, the stage of the services, and the parts that scripts move. Everything else is made with utilities. */
+
+@layer theme, components, utilities;
+
+@import './theme.css';
+@import './site/page-change.css';
+@import './site/tokens.css' layer(components);
+@import './site/base.css' layer(components);
+@import './site/no-script.css' layer(components);
+@import './site/cursor.css' layer(components);
+@import './site/ui.css' layer(components);
+@import './site/navigation.css' layer(components);
+@import './site/film.css' layer(components);
+@import './site/stories.css' layer(components);
+@import './site/gates.css' layer(components);
+@import './site/loading.css' layer(components);
+@import './site/home.css' layer(components);
+@import './site/form.css' layer(components);
+@import './site/footer.css' layer(components);
+@import './site/smaller-screens.css' layer(components);
+@import './site/arriving.css' layer(components);
+
+@import 'tailwindcss/utilities' layer(utilities) source(none);
+@source '../components/**/*.tsx';
+@source '../app/**/*.tsx';
+/* these words are names of our own, not utilities */
+@source not inline('{ring,table,block,contents,columns-1}');

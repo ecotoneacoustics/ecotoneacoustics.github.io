@@ -1,0 +1,619 @@
+{
+  "categories": ["Cinemas", "Home Theatres", "Auditoriums", "Government", "Lobbies", "Halls", "Interiors"],
+  "landing": [
+    "black-and-gold",
+    "blue-velvet",
+    "deco-panels",
+    "flowing-ceiling",
+    "auditorium-with-balcony",
+    "golden-wings"
+  ],
+  "projects": [
+    {
+      "slug": "black-and-gold",
+      "title": "Black and gold",
+      "kind": "Cinemas",
+      "services": ["cinemas", "ceilings", "panelling", "flooring"],
+      "materials": [
+        "Seats in black and golden yellow leather",
+        "Frames of blue light, one behind the other",
+        "Carpet with a honeycomb drawing"
+      ],
+      "overview": [
+        "The walls and the ceiling step back towards the projection wall, and every step carries one line of blue light. From the screen the hall looks like one frame inside the next.",
+        "In the middle of the dark rows a path of golden seats leads up the stairs. The carpet picks up the colour again, in the lines of its honeycomb."
+      ],
+      "photos": [
+        {
+          "n": "gold-1",
+          "alt": "Cinema seen from the screen: black loungers, golden seats along the centre stairs and blue frames of light around the hall",
+          "note": "Seen from the screen"
+        },
+        {
+          "n": "gold-2",
+          "alt": "The same hall from the side: blue lines of light run over the ceiling and down the wall",
+          "note": "The lines run on from the ceiling into the wall"
+        },
+        {
+          "n": "gold-3",
+          "alt": "Smaller hall with golden sofas in the middle, dark walls and slanting lines of white light",
+          "note": "The second hall, with slanting lines of light"
+        },
+        {
+          "n": "gold-4",
+          "alt": "Hall with black and golden sofas and a warm band of light along both walls",
+          "note": "The third hall, with one warm band of light"
+        }
+      ],
+      "size": "w8",
+      "ratio": "16 / 10",
+      "model": {
+        "name": "panel",
+        "face": "fabric",
+        "title": "What stands behind a fabric wall",
+        "text": "Battens hold the panels away from the wall. Wool fills the space behind them, and a black fleece keeps the joints dark.",
+        "alt": "Model of a wall panel taken apart: wall, battens, mineral wool, black fleece and fabric"
+      }
+    },
+    {
+      "slug": "blue-velvet",
+      "title": "Home theatre in blue velvet",
+      "kind": "Home Theatres",
+      "services": ["panelling", "ceilings", "interiors"],
+      "materials": [
+        "Quilted panels in deep blue",
+        "Two frames of warm light",
+        "Round wall lamps, steps lit from below"
+      ],
+      "overview": [
+        "A home theatre for eight. Quilted blue panels cover the walls and run on over the ceiling, with a diamond drawn into the seams. Two frames of light divide the room into screen, sofas and the raised row.",
+        "The colour stays dark and matt, so the red sofas and the pale armchairs do the talking."
+      ],
+      "photos": [
+        {
+          "n": "velvet-1",
+          "alt": "Home theatre seen from the screen: red sofas in front, four pale armchairs on a raised row, blue quilted walls and two frames of warm light",
+          "note": "Seen from the screen"
+        },
+        {
+          "n": "velvet-2",
+          "alt": "The raised row from the side: pale armchairs, a red chaise and round lamps on blue quilted panels",
+          "note": "Quilted panels and the lit column"
+        }
+      ],
+      "size": "w4 low",
+      "ratio": "1 / 1",
+      "model": {
+        "name": "panel",
+        "face": "fabric",
+        "title": "What stands behind a fabric wall",
+        "text": "Battens hold the panels away from the wall. Wool fills the space behind them, and a black fleece keeps the joints dark.",
+        "alt": "Model of a wall panel taken apart: wall, battens, mineral wool, black fleece and fabric"
+      }
+    },
+    {
+      "slug": "deco-panels",
+      "title": "Cinema with Art Deco panels",
+      "kind": "Cinemas",
+      "services": ["cinemas", "panelling", "ceilings"],
+      "materials": [
+        "Tall panels with a gold line drawing",
+        "White light behind every panel",
+        "Ceiling rose with chandeliers, seats in cognac leather"
+      ],
+      "overview": [
+        "Tall panels in black and gold stand along the side walls like windows, each one lit from behind and followed by a plain dark one. Small lamps sit in the drawing itself.",
+        "Above them a round ceiling rose repeats the same lines around the chandeliers."
+      ],
+      "photos": [
+        {
+          "n": "deco-1",
+          "alt": "Cinema with cognac leather seats, tall black and gold panels along the wall and a round ornamented ceiling with chandeliers",
+          "note": "The side wall with its lit panels"
+        },
+        {
+          "n": "deco-2",
+          "alt": "The panels from close up: gold squares and rays on black, with white light along the edges",
+          "note": "One panel from close by"
+        }
+      ],
+      "size": "w7",
+      "ratio": "4 / 3",
+      "model": {
+        "name": "panel",
+        "face": "fabric",
+        "title": "What stands behind a fabric wall",
+        "text": "Battens hold the panels away from the wall. Wool fills the space behind them, and a black fleece keeps the joints dark.",
+        "alt": "Model of a wall panel taken apart: wall, battens, mineral wool, black fleece and fabric"
+      }
+    },
+    {
+      "slug": "auditorium-with-balcony",
+      "title": "Auditorium with a curved balcony",
+      "kind": "Auditoriums",
+      "services": ["auditoriums", "panelling", "ceilings"],
+      "materials": [
+        "Overlapping fabric panels in red, orange, yellow, navy and cream",
+        "Curved balcony front in light timber",
+        "White stepped ceiling with single lamps"
+      ],
+      "overview": [
+        "Large square panels overlap along the side walls like cards on a table. Each has its own colour and its own depth, so the wall takes the echo out of the hall and gives it a face.",
+        "The balcony swings through the room in one long curve. Above it the white ceiling comes down in steps, with small lamps across the whole field."
+      ],
+      "photos": [
+        {
+          "n": "balcony-1",
+          "alt": "Auditorium with coloured, overlapping wall panels, a white ceiling full of small lamps and rows of seats up to a curved balcony",
+          "note": "Coloured panels along the side wall"
+        },
+        {
+          "n": "balcony-2",
+          "alt": "The same auditorium from the stage: rows of seats below a curved timber balcony front",
+          "note": "From the stage, below the balcony"
+        }
+      ],
+      "size": "w5 drop",
+      "ratio": "1 / 1",
+      "model": {
+        "name": "bay",
+        "title": "A slice of a hall",
+        "text": "One bay, from the concrete step to the last ceiling panel.",
+        "alt": "A slice of an auditorium taken apart: steps, seats, wall panels, wool, steel frame and ceiling"
+      }
+    },
+    {
+      "slug": "flowing-ceiling",
+      "title": "A ceiling that flows",
+      "kind": "Lobbies",
+      "services": ["ceilings", "plaster", "interiors"],
+      "materials": [
+        "Curved plaster edges in two levels",
+        "Warm light hidden along every curve",
+        "Dark mirrored fields between them"
+      ],
+      "overview": [
+        "The ceiling of this lobby has no straight line. Two levels of plaster swing around each other, and warm light runs along every edge, so the curves can be read from anywhere in the room.",
+        "At the side the last curve drops down and becomes the wall."
+      ],
+      "photos": [
+        {
+          "n": "flow-1",
+          "alt": "Lobby ceiling with sweeping white curves on two levels and warm light hidden along the edges",
+          "note": "Two levels, one line of light"
+        },
+        {
+          "n": "flow-2",
+          "alt": "The same ceiling where it turns down into a curved wall with a line of light",
+          "note": "Where the ceiling becomes the wall"
+        }
+      ],
+      "size": "w8",
+      "ratio": "16 / 9",
+      "model": {
+        "name": "ceiling",
+        "title": "What hangs above a false ceiling",
+        "text": "Hangers, grid, wool and boards. Each layer has its place, and each can be reached again.",
+        "alt": "A grid ceiling seen from below and taken apart: concrete slab, hangers, metal grid, mineral wool, tiles and a light"
+      }
+    },
+    {
+      "slug": "arches-of-light",
+      "title": "Arches and murals",
+      "kind": "Cinemas",
+      "services": ["cinemas", "panelling", "ceilings", "interiors"],
+      "materials": [
+        "Double arches of light over wall and ceiling",
+        "Green walls with painted panels",
+        "Recliners in burgundy leather"
+      ],
+      "overview": [
+        "Double lines of light climb the wall, bend and cross the ceiling. Between them the walls are deep green, with a cut frieze and painted panels in soft gold frames.",
+        "Burgundy leather fills the rest of the hall, up to the last row."
+      ],
+      "photos": [
+        {
+          "n": "arches-1",
+          "alt": "Cinema with burgundy recliners, green walls with painted panels and double arches of light from the wall to the ceiling",
+          "note": "The side wall between two arches"
+        }
+      ],
+      "size": "w4 low",
+      "ratio": "4 / 5",
+      "model": {
+        "name": "panel",
+        "face": "fabric",
+        "title": "What stands behind a fabric wall",
+        "text": "Battens hold the panels away from the wall. Wool fills the space behind them, and a black fleece keeps the joints dark.",
+        "alt": "Model of a wall panel taken apart: wall, battens, mineral wool, black fleece and fabric"
+      }
+    },
+    {
+      "slug": "teal-loungers",
+      "title": "Loungers in teal",
+      "kind": "Cinemas",
+      "services": ["cinemas", "ceilings", "flooring"],
+      "materials": [
+        "Loungers in teal leather",
+        "Fine blue lines from the ceiling into the wall",
+        "Grey carpet with a small pattern"
+      ],
+      "overview": [
+        "Fine lines of blue light cross the dark ceiling, turn at the wall and close in a soft curve. They are the only drawing in the room.",
+        "Below them the seats are as wide as beds, in rows that leave space to walk."
+      ],
+      "photos": [
+        {
+          "n": "teal-1",
+          "alt": "Dark cinema with wide teal loungers and fine blue lines of light that run from the ceiling into the wall",
+          "note": "The first rows, seen from the screen"
+        }
+      ],
+      "size": "w6",
+      "ratio": "3 / 2",
+      "model": {
+        "name": "panel",
+        "face": "fabric",
+        "title": "What stands behind a fabric wall",
+        "text": "Battens hold the panels away from the wall. Wool fills the space behind them, and a black fleece keeps the joints dark.",
+        "alt": "Model of a wall panel taken apart: wall, battens, mineral wool, black fleece and fabric"
+      }
+    },
+    {
+      "slug": "crimson-home-theatre",
+      "title": "Home theatre in crimson",
+      "kind": "Home Theatres",
+      "services": ["panelling", "ceilings", "interiors"],
+      "materials": [
+        "Crimson wall panels between two bands of light",
+        "Dark ceiling in large fields",
+        "Raised row with lamps in the step"
+      ],
+      "overview": [
+        "Crimson panels run around the room between two bands of warm light. The ceiling is dark and divided into large quiet fields, with the lamps set where the joints meet.",
+        "One raised row of four seats, with small lamps in the step."
+      ],
+      "photos": [
+        {
+          "n": "crimson-1",
+          "alt": "Small home theatre with crimson wall panels, bands of warm light and four dark armchairs on a raised row",
+          "note": "The room from the screen side"
+        },
+        {
+          "n": "crimson-2",
+          "alt": "The raised row from close by, with the projector above and lamps in the step",
+          "note": "The raised row"
+        }
+      ],
+      "size": "w6 drop",
+      "ratio": "1 / 1",
+      "model": {
+        "name": "panel",
+        "face": "fabric",
+        "title": "What stands behind a fabric wall",
+        "text": "Battens hold the panels away from the wall. Wool fills the space behind them, and a black fleece keeps the joints dark.",
+        "alt": "Model of a wall panel taken apart: wall, battens, mineral wool, black fleece and fabric"
+      }
+    },
+    {
+      "slug": "red-loops",
+      "title": "Loops of light on red",
+      "kind": "Cinemas",
+      "services": ["cinemas", "ceilings"],
+      "materials": [
+        "Red walls and ceiling",
+        "Free loops cut into the ceiling, lit from inside",
+        "Black seats, steps with red light"
+      ],
+      "overview": [
+        "Ceiling and walls are one red. Loops of light swim across the ceiling and spill over onto the side wall.",
+        "The seats are black, and a thin red light on every step leads to the rows."
+      ],
+      "photos": [
+        {
+          "n": "loops-1",
+          "alt": "Red cinema with free loops of light in the ceiling, black seats and steps with red light",
+          "note": "Loops across the ceiling"
+        }
+      ],
+      "size": "w7",
+      "ratio": "3 / 2",
+      "model": {
+        "name": "ceiling",
+        "title": "What hangs above a false ceiling",
+        "text": "Hangers, grid, wool and boards. Each layer has its place, and each can be reached again.",
+        "alt": "A grid ceiling seen from below and taken apart: concrete slab, hangers, metal grid, mineral wool, tiles and a light"
+      }
+    },
+    {
+      "slug": "timber-stage",
+      "title": "Auditorium with a timber stage",
+      "kind": "Auditoriums",
+      "services": ["auditoriums", "ceilings", "panelling", "flooring"],
+      "materials": [
+        "Ceiling in folded fields with lines of light",
+        "Slatted timber along the side walls",
+        "Black leather seats with orange seams"
+      ],
+      "overview": [
+        "The ceiling falls towards the back in folded fields. On one side they are warm and plain, on the other they carry long lines of light.",
+        "Slatted timber runs along the walls at the height of the seats, and the stage is built in the same tone."
+      ],
+      "photos": [
+        {
+          "n": "stage-1",
+          "alt": "Auditorium seen from its timber stage: rows of black leather seats below a folded ceiling with long lines of light",
+          "note": "From the stage"
+        }
+      ],
+      "size": "w5 drop",
+      "ratio": "5 / 4",
+      "model": {
+        "name": "bay",
+        "title": "A slice of a hall",
+        "text": "One bay, from the concrete step to the last ceiling panel.",
+        "alt": "A slice of an auditorium taken apart: steps, seats, wall panels, wool, steel frame and ceiling"
+      }
+    },
+    {
+      "slug": "luminous-ceiling",
+      "title": "Lobby with a checkered ceiling",
+      "kind": "Lobbies",
+      "services": ["ceilings", "interiors"],
+      "materials": ["Ceiling grid with luminous and dark fields", "Dark blue walls with lit frames"],
+      "overview": [
+        "Luminous and dark fields take turns across the ceiling of this lobby. The walls stay dark blue, so the ceiling is the lamp of the room."
+      ],
+      "photos": [
+        {
+          "n": "checks-1",
+          "alt": "Cinema lobby with a checkered ceiling of luminous and dark fields and dark blue walls",
+          "note": "The ceiling is the lamp"
+        }
+      ],
+      "size": "w9 right",
+      "ratio": "2 / 1",
+      "model": {
+        "name": "ceiling",
+        "title": "What hangs above a false ceiling",
+        "text": "Hangers, grid, wool and boards. Each layer has its place, and each can be reached again.",
+        "alt": "A grid ceiling seen from below and taken apart: concrete slab, hangers, metal grid, mineral wool, tiles and a light"
+      }
+    },
+    {
+      "slug": "golden-wings",
+      "title": "Lamps like folded wings",
+      "kind": "Cinemas",
+      "services": ["cinemas", "panelling"],
+      "materials": [
+        "Slanted wall panels in gold and dark grey",
+        "Wall lamps shaped like folded strips",
+        "Loungers and seats in golden yellow and black"
+      ],
+      "overview": [
+        "The side walls are folded into slanted fields of gold and dark grey. Lamps like bent strips of metal sit in the folds and throw their light along the surface.",
+        "A row of loungers at the front, golden seats behind."
+      ],
+      "photos": [
+        {
+          "n": "wings-1",
+          "alt": "Cinema with golden and black loungers and folded wall lamps that light slanted panels on both sides",
+          "note": "Seen from the screen"
+        }
+      ],
+      "size": "w7",
+      "ratio": "3 / 2",
+      "model": {
+        "name": "panel",
+        "face": "fabric",
+        "title": "What stands behind a fabric wall",
+        "text": "Battens hold the panels away from the wall. Wool fills the space behind them, and a black fleece keeps the joints dark.",
+        "alt": "Model of a wall panel taken apart: wall, battens, mineral wool, black fleece and fabric"
+      }
+    },
+    {
+      "slug": "lit-columns",
+      "title": "Hall between lit columns",
+      "kind": "Cinemas",
+      "services": ["cinemas", "panelling", "ceilings"],
+      "materials": ["Tall dark columns with light behind them", "Seats in blue grey", "Steps lit from the side"],
+      "overview": [
+        "Tall dark columns stand along both walls. White light behind them runs from the floor to the ceiling and gives the hall its depth.",
+        "Everything else stays dark: the ceiling, the back wall and the steps with their small lamps."
+      ],
+      "photos": [
+        {
+          "n": "columns-1",
+          "alt": "Cinema with rows of blue grey seats between tall dark columns that are lit from behind",
+          "note": "From the front, beside the screen"
+        }
+      ],
+      "size": "w5 drop",
+      "ratio": "4 / 3",
+      "model": {
+        "name": "panel",
+        "face": "fabric",
+        "title": "What stands behind a fabric wall",
+        "text": "Battens hold the panels away from the wall. Wool fills the space behind them, and a black fleece keeps the joints dark.",
+        "alt": "Model of a wall panel taken apart: wall, battens, mineral wool, black fleece and fabric"
+      }
+    },
+    {
+      "slug": "marble-hall",
+      "title": "Hall with a coffered ceiling",
+      "kind": "Halls",
+      "services": ["ceilings", "plaster", "panelling", "interiors"],
+      "materials": ["White ceiling in deep fields", "Striped wool boards above slatted timber", "Polished stone floor"],
+      "overview": [
+        "A long hall for events. The ceiling is divided into deep white fields, each with its own lamps and air outlets.",
+        "The walls take the sound: stripes of wool board at the top, dark slats in the middle, and a hard surface only where people touch it."
+      ],
+      "photos": [
+        {
+          "n": "marble-1",
+          "alt": "Large bright hall with a white coffered ceiling, striped wall panels and a polished stone floor",
+          "note": "The empty hall"
+        },
+        {
+          "n": "slats-1",
+          "alt": "The wall from close by: striped wool boards in white, sand and ochre above a field of dark timber slats",
+          "note": "Wool boards above timber slats"
+        }
+      ],
+      "size": "w8",
+      "ratio": "16 / 10",
+      "model": {
+        "name": "panel",
+        "face": "timber",
+        "title": "What stands behind a slatted wall",
+        "text": "Battens hold the boards away from the wall. Wool fills the space behind them, and a black fleece closes the gaps.",
+        "alt": "Model of a wall panel taken apart: wall, battens, mineral wool, black fleece and grooved timber"
+      }
+    },
+    {
+      "slug": "lines-on-timber",
+      "title": "A wall drawn in light",
+      "kind": "Interiors",
+      "services": ["interiors", "panelling", "ceilings"],
+      "materials": ["Dark wall with grooves and lines of light", "Timber floor", "Dark ceiling with single lamps"],
+      "overview": [
+        "One dark wall, cut with fine grooves. Some of them carry light, so a drawing of angles and squares appears, and it comes back softly on the timber floor."
+      ],
+      "photos": [
+        {
+          "n": "lines-1",
+          "alt": "Room with a timber floor and a dark wall on which lines of white light form angles and squares",
+          "note": "The wall and its reflection on the floor"
+        }
+      ],
+      "size": "w4 low",
+      "ratio": "4 / 3",
+      "model": {
+        "name": "panel",
+        "face": "timber",
+        "title": "What stands behind a slatted wall",
+        "text": "Battens hold the boards away from the wall. Wool fills the space behind them, and a black fleece closes the gaps.",
+        "alt": "Model of a wall panel taken apart: wall, battens, mineral wool, black fleece and grooved timber"
+      }
+    },
+    {
+      "slug": "tan-and-blue",
+      "title": "Tan leather, blue rows",
+      "kind": "Cinemas",
+      "services": ["cinemas", "ceilings", "flooring"],
+      "materials": [
+        "Loungers in tan leather, seats in blue",
+        "Broad bands of light over the ceiling",
+        "Dark blue carpet with a triangle pattern"
+      ],
+      "overview": [
+        "Broad bands of light run along the edge of the ceiling and lead to the seats. The front rows are loungers in tan leather, the rows behind them are blue.",
+        "The walls stand back, in dark upright boards."
+      ],
+      "photos": [
+        {
+          "n": "tan-1",
+          "alt": "Cinema with tan loungers in front, blue seats behind and broad bands of light along the dark ceiling",
+          "note": "From the entrance"
+        }
+      ],
+      "size": "w7",
+      "ratio": "16 / 9",
+      "model": {
+        "name": "panel",
+        "face": "fabric",
+        "title": "What stands behind a fabric wall",
+        "text": "Battens hold the panels away from the wall. Wool fills the space behind them, and a black fleece keeps the joints dark.",
+        "alt": "Model of a wall panel taken apart: wall, battens, mineral wool, black fleece and fabric"
+      }
+    },
+    {
+      "slug": "gold-arches",
+      "title": "Private cinema with gold arches",
+      "kind": "Home Theatres",
+      "services": ["panelling", "ceilings", "interiors"],
+      "materials": [
+        "Red plaster walls between golden arches",
+        "Timber edges around every arch",
+        "Quilted armchairs, red curtain"
+      ],
+      "overview": [
+        "Golden arches with a timber edge divide the room and lead the eye to the curtain. Between them the walls are finished in a soft, brushed red.",
+        "Two rows of quilted armchairs, and a painted arch in the side wall."
+      ],
+      "photos": [
+        {
+          "n": "arches-gold-1",
+          "alt": "Private cinema with golden arches on red walls, quilted armchairs and a dark red curtain",
+          "note": "The arches and the curtain"
+        },
+        {
+          "n": "arches-gold-2",
+          "alt": "Red brushed wall with a painted figure in an arched niche",
+          "note": "The painted niche in the side wall"
+        }
+      ],
+      "size": "w5 drop",
+      "ratio": "4 / 3",
+      "model": {
+        "name": "ceiling",
+        "title": "What hangs above a false ceiling",
+        "text": "Hangers, grid, wool and boards. Each layer has its place, and each can be reached again.",
+        "alt": "A grid ceiling seen from below and taken apart: concrete slab, hangers, metal grid, mineral wool, tiles and a light"
+      }
+    },
+    {
+      "slug": "cinema-lobby",
+      "title": "Lobby under crossing lines",
+      "kind": "Lobbies",
+      "services": ["interiors", "ceilings"],
+      "materials": [
+        "White ceiling with crossing channels of light",
+        "Dark timber on columns and counter",
+        "Polished stone floor"
+      ],
+      "overview": [
+        "Long channels of light cross each other over the whole ceiling of this lobby. They have no centre, so the eye follows them to the counter.",
+        "Dark timber wraps the columns and the counter, and the polished floor gives the lines back a second time."
+      ],
+      "photos": [
+        {
+          "n": "counter-1",
+          "alt": "Concession counter in dark timber under a white ceiling with crossing lines of light",
+          "note": "The counter"
+        },
+        {
+          "n": "counter-2",
+          "alt": "The same lobby from the side, with a polished stone floor that mirrors the lines of light",
+          "note": "Lines of light, mirrored in the floor"
+        }
+      ],
+      "size": "w12",
+      "ratio": "2 / 1",
+      "model": {
+        "name": "ceiling",
+        "title": "What hangs above a false ceiling",
+        "text": "Hangers, grid, wool and boards. Each layer has its place, and each can be reached again.",
+        "alt": "A grid ceiling seen from below and taken apart: concrete slab, hangers, metal grid, mineral wool, tiles and a light"
+      }
+    }
+  ],
+  "cinemas": [
+    ["Time Cinemas", "Surat, Sanand, Anand, Ahmedabad, Patan, Himatnagar", 20],
+    ["AB Miniplex", "", 15],
+    ["Cosmoplex", "Rajkot", 5],
+    ["Vijay Cinema", "Bavla, Tharad, Bhildi, Patan", 5],
+    ["Apple Multiplex", "Ahmedabad", 5],
+    ["I.R.K Cinema", "", 5],
+    ["Wow Multiplex", "", 5],
+    ["Suraj Multiplex", "Junagadh", 5],
+    ["Revolution", "Ahmedabad", 4],
+    ["Conn Plex", "", 3],
+    ["Novelo Multiplex", "Petlad", 3],
+    ["SKY Multiplex", "Morbi", 3],
+    ["Mehul Cinemex", "Jamnagar", 3],
+    ["A World", "Botad", 2],
+    ["Bohra Cinemas", "Siddhpur", 2],
+    ["Coconut Cinema", "Ahmedabad", null]
+  ]
+}

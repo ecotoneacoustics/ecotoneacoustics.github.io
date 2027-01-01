@@ -1,0 +1,638 @@
+/* ---- the film */
+.view {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--hall);
+}
+#scene,
+.steps,
+.hint,
+.shade {
+  display: none;
+}
+/* without the film every chapter is a page with a picture */
+.chapter {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 130px var(--side) 72px;
+}
+.chapter .still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.chapter::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgba(9, 9, 9, 0.95),
+    rgba(9, 9, 9, 0.74) 34%,
+    rgba(9, 9, 9, 0.14) 66%,
+    rgba(9, 9, 9, 0)
+  );
+}
+.chapter.low::before,
+.chapter.halves::before {
+  background:
+    linear-gradient(180deg, rgba(9, 9, 9, 0.7), rgba(9, 9, 9, 0) 20%),
+    linear-gradient(0deg, rgba(9, 9, 9, 0.93), rgba(9, 9, 9, 0.66) 26%, rgba(9, 9, 9, 0) 58%);
+}
+.halves .copy {
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  width: 100%;
+  max-width: none;
+}
+.half + .half {
+  padding-left: var(--side);
+}
+.hero.chapter::before {
+  background:
+    linear-gradient(180deg, rgba(9, 9, 9, 0.86), rgba(9, 9, 9, 0) 24%),
+    linear-gradient(0deg, rgba(9, 9, 9, 0.82), rgba(9, 9, 9, 0) 40%),
+    linear-gradient(90deg, rgba(9, 9, 9, 0.92), rgba(9, 9, 9, 0.72) 38%, rgba(9, 9, 9, 0.1) 74%, rgba(9, 9, 9, 0));
+}
+.copy {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+  max-width: 38rem;
+}
+.copy p {
+  text-wrap: pretty;
+}
+.copy > p:not(.eyebrow, .actions) {
+  max-width: 33rem;
+  font-size: clamp(1rem, 0.98vw, 1.15rem);
+  color: var(--pale);
+}
+.hero .copy {
+  position: relative;
+  z-index: 1;
+  max-width: none;
+  width: 100%;
+  gap: clamp(36px, 6vh, 80px);
+}
+/* a text that is long for a phone: two lines are seen, the button below opens the rest (features/motion/read-more.ts). On larger screens it is a text like any other */
+.fold-knob {
+  display: none;
+}
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .js .brief .lead {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .js .brief.open .lead {
+    display: block;
+    -webkit-line-clamp: none;
+  }
+  .js .fold-knob {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-bottom: -10px;
+    padding: 0 12px 0 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: 500 0.9375rem/1 var(--body);
+    cursor: pointer;
+  }
+  .js .brief.fits .fold-knob {
+    display: none;
+  }
+  .js .brief.fades:not(.open) .lead {
+    -webkit-mask: linear-gradient(#000 46%, rgba(0, 0, 0, 0.46));
+    mask: linear-gradient(#000 46%, rgba(0, 0, 0, 0.46));
+  }
+  .fold-knob .icon {
+    --icon: 18px;
+    transition: rotate 0.5s var(--ease);
+  }
+  .brief.open:not(.folding) .fold-knob .icon {
+    rotate: 180deg;
+  }
+}
+.hero-head {
+  display: grid;
+  gap: clamp(18px, 2.6vh, 30px);
+}
+.hero h1 {
+  margin-left: -0.045em;
+  white-space: nowrap;
+}
+.hero-base {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  align-items: end;
+  gap: 24px clamp(24px, 3vw, 64px);
+  width: 100%;
+}
+.hero-base .lead {
+  max-width: 27rem;
+}
+.hero-base .actions {
+  grid-column: 3;
+  justify-content: flex-end;
+}
+.hero .lead {
+  font-size: var(--t-lead);
+  line-height: 1.45;
+  color: var(--pale);
+}
+
+/* the hall stands still behind the page; reels are see-through, pages cover it */
+.hall {
+  display: none;
+}
+.film .hall {
+  display: block;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: 0;
+  background: var(--hall);
+  overflow: hidden;
+  contain: strict;
+}
+.film .hall.asleep {
+  visibility: hidden;
+}
+.film #scene {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.film main,
+.film .end {
+  position: relative;
+  z-index: 1;
+}
+.film .view {
+  position: sticky;
+  top: 0;
+  background: none;
+  isolation: auto;
+  pointer-events: none;
+  height: var(--view);
+}
+.film .reel {
+  --long: 200vh;
+  height: calc(var(--unit) * var(--steps) + var(--long));
+  outline: 0;
+} /* the last screen lets the next page slide over the picture */
+.film #opening {
+  --steps: 53;
+}
+.film #office {
+  --steps: 22;
+}
+.film #classroom {
+  --steps: 19;
+} /* features/film/film-page.ts puts in the exact length */
+.film #opening,
+.film #office {
+  --long: 100vh;
+}
+.film .reel ~ .reel {
+  margin-top: -100vh;
+} /* a reel begins where the one before it ends: there both show the same picture, all rooms from outside */
+.film .reel + .paper {
+  position: relative;
+  z-index: 2;
+  margin-top: -100vh;
+  min-height: 120vh;
+}
+.film.drawn-here .reel + .paper {
+  background: color-mix(in srgb, var(--paper) 99.8%, transparent);
+} /* a drawing under a page that is fully solid is cut off in some browsers without a graphics chip */
+@supports (height: 100lvh) {
+  .film .reel {
+    --long: 200lvh;
+  }
+  .film #opening,
+  .film #office {
+    --long: 100lvh;
+  }
+  .film .reel ~ .reel {
+    margin-top: -100lvh;
+  }
+  .film .reel + .paper {
+    margin-top: -100lvh;
+    min-height: 120lvh;
+  }
+}
+.film .still,
+.film .chapter::before {
+  display: none;
+}
+.film .chapter {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  min-height: 0;
+  align-content: center;
+  padding: 96px var(--side) 84px;
+  pointer-events: none;
+  visibility: hidden;
+}
+.film .chapter a,
+.film .chapter button {
+  pointer-events: auto;
+}
+.film .hero {
+  visibility: visible;
+  align-content: stretch;
+  padding-top: clamp(116px, 15.5vh, 170px);
+  padding-bottom: 30px;
+}
+.film .hero .copy {
+  align-content: space-between;
+}
+.film .hero::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 250px;
+  z-index: 0;
+  background: linear-gradient(0deg, rgba(12, 12, 12, 0.9), rgba(12, 12, 12, 0.6) 48%, rgba(12, 12, 12, 0));
+}
+.film .chapter:not(.hero, .together, .foot) .copy {
+  max-width: min(50rem, 41vw);
+}
+.film .chapter:not(.hero) h2 {
+  font-size: var(--t-head);
+  line-height: 1.07;
+  margin-left: -0.02em;
+}
+.film .chapter:not(.hero, .together) h2 {
+  max-width: 12em;
+} /* two short lines */
+.film .chapter:not(.hero, .foot) .copy > p:not(.eyebrow, .actions) {
+  max-width: min(29rem, 31vw);
+}
+.copy > .eyebrow {
+  margin-bottom: -10px;
+}
+.film .shade {
+  display: block;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.shade-left {
+  background: linear-gradient(
+    90deg,
+    rgba(9, 9, 9, 0.96) 0,
+    rgba(9, 9, 9, 0.88) 24%,
+    rgba(9, 9, 9, 0.52) 42%,
+    rgba(9, 9, 9, 0.13) 58%,
+    rgba(9, 9, 9, 0) 68%
+  );
+}
+.shade-right {
+  background: linear-gradient(
+    270deg,
+    rgba(9, 9, 9, 0.92) 0,
+    rgba(9, 9, 9, 0.8) 22%,
+    rgba(9, 9, 9, 0.4) 40%,
+    rgba(9, 9, 9, 0) 60%
+  );
+}
+.shade-foot,
+.shade-halves {
+  background: linear-gradient(
+    0deg,
+    rgba(9, 9, 9, 0.95) 0,
+    rgba(9, 9, 9, 0.76) 20%,
+    rgba(9, 9, 9, 0.25) 38%,
+    rgba(9, 9, 9, 0) 52%
+  );
+}
+.shade-corner {
+  background: radial-gradient(
+    118% 104% at 0 100%,
+    rgba(10, 10, 10, 0.94) 0,
+    rgba(10, 10, 10, 0.8) 26%,
+    rgba(10, 10, 10, 0.4) 46%,
+    rgba(10, 10, 10, 0) 66%
+  );
+}
+.film .shade-top {
+  opacity: 1;
+  bottom: auto;
+  height: 130px;
+  background: linear-gradient(180deg, rgba(9, 9, 9, 0.6), rgba(9, 9, 9, 0));
+}
+
+.film .foot {
+  align-content: end;
+}
+html:not(.film) .aside .button {
+  margin-top: 22px;
+}
+.film .foot .copy {
+  grid-template-columns: 1.25fr 1fr;
+  align-items: end;
+  gap: 24px 6vw;
+  max-width: none;
+  width: 100%;
+  justify-items: stretch;
+}
+.film .foot .copy > div {
+  display: grid;
+  gap: 22px;
+}
+.film .foot .copy > .aside {
+  justify-self: end;
+  justify-items: start;
+  gap: 12px;
+  max-width: 30rem;
+  padding-right: 3vw;
+  color: var(--pale);
+}
+/* chapters 1 and 2: few words, low in the picture */
+.place h3 {
+  font: 400 var(--t-head)/1.07 var(--head);
+  letter-spacing: -0.025em;
+  color: var(--bright);
+}
+.chapter.place::before {
+  background: linear-gradient(0deg, rgba(9, 9, 9, 0.78) 0, rgba(9, 9, 9, 0.4) 18%, rgba(9, 9, 9, 0) 42%);
+}
+.film .low {
+  align-content: end;
+  padding-bottom: clamp(84px, 12.5vh, 132px);
+}
+.film .low .copy {
+  gap: 16px;
+  max-width: none;
+}
+.film .low .copy > p {
+  max-width: 27rem;
+  font-size: var(--t-lead);
+}
+.film .low .copy > p,
+.half p {
+  text-wrap: balance;
+}
+.film .chapter.low:not(.hero) h2 {
+  max-width: none;
+}
+.low h2 br {
+  display: none;
+}
+.film .say,
+.film .low .copy {
+  justify-items: start;
+}
+.film .say {
+  display: grid;
+}
+.say span {
+  display: block;
+}
+.film .last h3 {
+  max-width: 13em;
+}
+.film .right .copy {
+  justify-self: end;
+  width: min(27rem, 34vw);
+}
+.film .halves {
+  align-content: end;
+  padding-inline: 0;
+}
+.film .halves .copy {
+  display: grid;
+  grid-template-columns: calc(var(--cut, 0.5) * 100%) 1fr;
+  gap: 0;
+  max-width: none !important;
+  width: 100%;
+}
+.half {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.film .half {
+  padding-inline: var(--side);
+}
+.film .half > * {
+  opacity: clamp(0, (var(--cut, 0.5) - 0.24) * 28, 1);
+}
+.film .half + .half > * {
+  opacity: clamp(0, (0.76 - var(--cut, 0.5)) * 28, 1);
+}
+.film .half p {
+  max-width: 23rem;
+}
+.divider {
+  display: none;
+}
+.film .divider {
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--cut, 1) * 100%);
+  width: 48px;
+  margin-left: -24px;
+  visibility: hidden;
+  pointer-events: none;
+  touch-action: pan-y;
+  z-index: 1;
+  outline: 0;
+}
+.divider::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--bright);
+  opacity: 0.8;
+}
+.divider i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  background: var(--lit);
+  color: var(--lit-text);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.3s,
+    transform 0.6s var(--ease);
+}
+.film .divider.live {
+  pointer-events: auto;
+  cursor: ew-resize;
+}
+.divider.live i {
+  opacity: 1;
+  transform: none;
+}
+.divider.held i {
+  transform: scale(0.88);
+}
+.divider:focus-visible i {
+  outline: 2px solid var(--bright);
+  outline-offset: 4px;
+}
+.film .together {
+  align-content: space-between;
+  padding-top: 17vh;
+  padding-bottom: 40px;
+}
+.film .together .copy {
+  max-width: min(66rem, 60vw);
+}
+.four {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid rgba(255, 255, 255, 0.45);
+  margin-top: 48px;
+}
+.four a {
+  position: relative;
+  display: block;
+  padding: 18px 0 14px;
+  font: 400 clamp(1rem, 1.2vw, 1.35rem)/1.2 var(--head);
+  letter-spacing: -0.02em;
+}
+.four a::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 100%;
+  height: 1px;
+  background: var(--bright);
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.6s var(--ease);
+}
+@media (hover: hover) {
+  .four a:hover::before {
+    transform: none;
+    transform-origin: 0 50%;
+  }
+}
+
+/* the sign to scroll: a mouse whose wheel runs down */
+.film .hint,
+.film .gates-cue {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  font-size: var(--t-small);
+  line-height: 1.3;
+  color: var(--dim);
+  text-align: center;
+  white-space: nowrap;
+}
+.mouse {
+  position: relative;
+  display: block;
+  width: 26px;
+  height: 44px;
+  border: 1.5px solid var(--bright);
+  border-radius: 13px;
+}
+.mouse::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--bright);
+  animation: wheel 2.2s cubic-bezier(0.5, 0, 0.2, 1) infinite;
+}
+@keyframes wheel {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  62% {
+    transform: translateY(var(--far, 17px));
+    opacity: 1;
+  }
+  82%,
+  100% {
+    transform: translateY(var(--far, 17px));
+    opacity: 0;
+  }
+}
+
+.film .steps {
+  position: absolute;
+  left: var(--side);
+  right: calc(var(--side) + 400px);
+  bottom: 36px;
+  display: flex;
+  gap: 0;
+  font: 400 1rem/1.2 var(--head);
+  letter-spacing: -0.01em;
+  color: color-mix(in srgb, var(--pale) 64%, transparent);
+  visibility: hidden;
+}
+.steps li {
+  position: relative;
+  padding-top: 16px;
+  flex: 0 1 196px;
+}
+.steps li::before,
+.steps li::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.3);
+}
+.steps li::before {
+  height: 9px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3)) 0 0 / 100% 1px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6)) 0 0 / 1px 100% no-repeat;
+}
+.steps li::after {
+  background: var(--bright);
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+}

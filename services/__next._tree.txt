@@ -1,8 +1,0 @@
-:HL["/_next/static/chunks/1_rq2m19cuzy0.css","style"]
-:HL["/_next/static/media/heading.p.0z1fikm2z11r9.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/_next/static/chunks/146psig59btti.css","style"]
-:HL["/assets/images/projects/crimson-1.webp","image",{"imageSrcSet":"/assets/images/projects/crimson-1-m.webp 1280w, /assets/images/projects/crimson-1.webp 2000w","imageSizes":"(max-width: 900px) 100vw, 58vw","fetchPriority":"high"}]
-3:[["children",{"s":"__PAGE__","h":160}]]
-2:[["children",{"s":"services","h":64,"c":"$Q3"}]]
-1:[["children",{"s":"(site)","h":48,"c":"$Q2"}]]
-0:{"b":"pKcccuatBRvFTtITiMmkh","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

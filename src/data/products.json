@@ -1,0 +1,794 @@
+{
+  "categories": [
+    {
+      "id": "panels",
+      "name": "Wall Panels",
+      "line": "They take the echo out of a room and give it a face."
+    },
+    {
+      "id": "ceilings",
+      "name": "Ceilings",
+      "line": "The largest free surface of a room, and the quietest place to treat sound."
+    },
+    {
+      "id": "boards",
+      "name": "Boards",
+      "line": "For drywall, partitions and false ceilings."
+    },
+    {
+      "id": "insulation",
+      "name": "Insulation",
+      "line": "What stands behind the surface, against noise, heat and cold."
+    },
+    {
+      "id": "carpets",
+      "name": "Floors",
+      "line": "Access flooring for the cables below, and carpet to walk on."
+    }
+  ],
+  "makers": [
+    {
+      "id": "usgboral",
+      "name": "USG Boral",
+      "what": "Gypsum boards and ceilings",
+      "w": 147,
+      "h": 32
+    },
+    {
+      "id": "anutone",
+      "name": "Anutone",
+      "what": "Acoustic panels",
+      "w": 134,
+      "h": 35
+    },
+    {
+      "id": "everest",
+      "name": "Everest Industries",
+      "what": "Fibre cement boards",
+      "w": 112,
+      "h": 42
+    },
+    {
+      "id": "ramcohilux",
+      "name": "Ramco Hilux",
+      "what": "Calcium silicate boards",
+      "w": 166,
+      "h": 28
+    },
+    {
+      "id": "twiga",
+      "name": "U.P. Twiga",
+      "what": "Glass wool",
+      "w": 118,
+      "h": 40
+    },
+    {
+      "id": "rockwool",
+      "name": "Rockwool (India)",
+      "what": "Stone wool",
+      "w": 129,
+      "h": 36
+    },
+    {
+      "id": "hira",
+      "name": "Hira Technologies",
+      "what": "Aerofoam insulation",
+      "w": 123,
+      "h": 38
+    },
+    {
+      "id": "flexi",
+      "name": "Flexi Access Floor",
+      "what": "Access flooring",
+      "w": 103,
+      "h": 46
+    }
+  ],
+  "products": [
+    {
+      "id": "fabric-panel",
+      "cat": "panels",
+      "name": "Fabric Panel",
+      "line": "Cloth over wool, with a clean hidden edge.",
+      "picture": "fabric",
+      "finishes": [
+        {
+          "id": "mist",
+          "name": "Mist",
+          "colour": "#8FA9A8"
+        },
+        {
+          "id": "sand",
+          "name": "Sand",
+          "colour": "#CFC0A2"
+        },
+        {
+          "id": "moss",
+          "name": "Moss",
+          "colour": "#5F7058"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "colour": "#3A4248"
+        }
+      ],
+      "service": "panelling",
+      "texture": "Woven",
+      "maker": "anutone",
+      "use": "Wall"
+    },
+    {
+      "id": "slatted-timber",
+      "cat": "panels",
+      "name": "Slatted Timber Wall",
+      "line": "Solid lines of timber with felt between them.",
+      "picture": "slats",
+      "finishes": [
+        {
+          "id": "oak",
+          "name": "Oak",
+          "colour": "#C99A62"
+        },
+        {
+          "id": "walnut",
+          "name": "Walnut",
+          "colour": "#5B3A28"
+        },
+        {
+          "id": "ash",
+          "name": "Ash",
+          "colour": "#D6C3A3"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "colour": "#3A3E40"
+        }
+      ],
+      "service": "panelling",
+      "texture": "Slatted",
+      "maker": "anutone",
+      "use": "Wall and ceiling"
+    },
+    {
+      "id": "woodwool-board",
+      "cat": "panels",
+      "name": "Woodwool Board",
+      "line": "Long fibres of wood, pressed and left visible.",
+      "picture": "woodwool",
+      "finishes": [
+        {
+          "id": "natural",
+          "name": "Natural",
+          "colour": "#CDB98F"
+        },
+        {
+          "id": "white",
+          "name": "White",
+          "colour": "#E6E3DA"
+        },
+        {
+          "id": "grey",
+          "name": "Grey",
+          "colour": "#9A9D9B"
+        },
+        {
+          "id": "moss",
+          "name": "Moss",
+          "colour": "#7D8A6A"
+        }
+      ],
+      "service": "panelling",
+      "texture": "Rough",
+      "maker": "anutone",
+      "use": "Wall and ceiling"
+    },
+    {
+      "id": "grooved-timber",
+      "cat": "panels",
+      "name": "Grooved Timber Panel",
+      "line": "Fine grooves in front, sound holes behind.",
+      "picture": "timber",
+      "finishes": [
+        {
+          "id": "oak",
+          "name": "Oak",
+          "colour": "#C99A62"
+        },
+        {
+          "id": "walnut",
+          "name": "Walnut",
+          "colour": "#5B3A28"
+        },
+        {
+          "id": "ash",
+          "name": "Ash",
+          "colour": "#D6C3A3"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "colour": "#3A3E40"
+        }
+      ],
+      "service": "panelling",
+      "texture": "Grooved",
+      "use": "Wall"
+    },
+    {
+      "id": "perforated-timber",
+      "cat": "panels",
+      "name": "Perforated Timber Panel",
+      "line": "A regular field of holes over a soft core.",
+      "picture": "perforated",
+      "finishes": [
+        {
+          "id": "oak",
+          "name": "Oak",
+          "colour": "#C99A62"
+        },
+        {
+          "id": "walnut",
+          "name": "Walnut",
+          "colour": "#5B3A28"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "colour": "#3A3E40"
+        }
+      ],
+      "service": "panelling",
+      "texture": "Perforated",
+      "first": "walnut",
+      "use": "Wall and ceiling"
+    },
+    {
+      "id": "felt-panel",
+      "cat": "panels",
+      "name": "Felt Panel",
+      "line": "Soft, light and easy to cut into any shape.",
+      "picture": "felt",
+      "finishes": [
+        {
+          "id": "mist",
+          "name": "Mist",
+          "colour": "#7E9298"
+        },
+        {
+          "id": "moss",
+          "name": "Moss",
+          "colour": "#6F7F68"
+        },
+        {
+          "id": "ochre",
+          "name": "Ochre",
+          "colour": "#B98435"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "colour": "#3B4348"
+        }
+      ],
+      "service": "panelling",
+      "texture": "Soft",
+      "first": "moss",
+      "use": "Wall"
+    },
+    {
+      "id": "mineral-tile",
+      "cat": "ceilings",
+      "name": "Mineral Fibre Tile",
+      "line": "The quiet standard for offices and classrooms.",
+      "picture": "mineral",
+      "finishes": [
+        {
+          "id": "white",
+          "name": "White",
+          "colour": "#ECEBE6"
+        }
+      ],
+      "service": "ceilings",
+      "texture": "Fine",
+      "use": "Ceiling"
+    },
+    {
+      "id": "metal-tile",
+      "cat": "ceilings",
+      "name": "Metal Ceiling Tile",
+      "line": "Perforated metal with a fleece on its back.",
+      "picture": "metal",
+      "finishes": [
+        {
+          "id": "white",
+          "name": "White",
+          "colour": "#E4E5E3"
+        },
+        {
+          "id": "silver",
+          "name": "Silver",
+          "colour": "#A9AFB2"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "colour": "#3A4045"
+        }
+      ],
+      "service": "ceilings",
+      "texture": "Perforated",
+      "first": "graphite",
+      "use": "Ceiling"
+    },
+    {
+      "id": "perforated-gypsum",
+      "cat": "ceilings",
+      "name": "Perforated Gypsum Board",
+      "line": "A seamless white ceiling that listens.",
+      "picture": "gypsum",
+      "finishes": [
+        {
+          "id": "white",
+          "name": "White",
+          "colour": "#EFEDE7"
+        }
+      ],
+      "service": "ceilings",
+      "texture": "Perforated",
+      "use": "Ceiling"
+    },
+    {
+      "id": "plaster-cornice",
+      "cat": "ceilings",
+      "name": "Plaster Cornice",
+      "line": "Drawn in one length, or cast and joined on site.",
+      "picture": "cornice",
+      "finishes": [
+        {
+          "id": "white",
+          "name": "White",
+          "colour": "#EDEAE2"
+        }
+      ],
+      "use": "Ceiling",
+      "service": "plaster",
+      "texture": "Smooth"
+    },
+    {
+      "id": "felt-baffle",
+      "cat": "ceilings",
+      "name": "Felt Baffle",
+      "line": "Upright blades that take sound in on both sides.",
+      "picture": "baffles",
+      "finishes": [
+        {
+          "id": "sage",
+          "name": "Sage",
+          "colour": "#8FA39C"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "colour": "#3E464B"
+        },
+        {
+          "id": "sand",
+          "name": "Sand",
+          "colour": "#CDBD9E"
+        }
+      ],
+      "service": "ceilings",
+      "texture": "Soft",
+      "use": "Ceiling"
+    },
+    {
+      "id": "stretch-ceiling",
+      "cat": "ceilings",
+      "name": "Stretch Ceiling",
+      "line": "One tight skin with light along its edge.",
+      "picture": "stretch",
+      "finishes": [
+        {
+          "id": "white",
+          "name": "White",
+          "colour": "#F0F0EC"
+        }
+      ],
+      "service": "ceilings",
+      "texture": "Smooth",
+      "use": "Ceiling"
+    },
+    {
+      "id": "gypsum-board",
+      "cat": "boards",
+      "name": "Gypsum Board",
+      "line": "The board behind most straight walls and flat ceilings.",
+      "picture": "board",
+      "finishes": [
+        {
+          "id": "ivory",
+          "name": "Ivory",
+          "colour": "#DDD6C6"
+        }
+      ],
+      "maker": "usgboral",
+      "use": "Wall and ceiling",
+      "service": "partitions",
+      "texture": "Smooth"
+    },
+    {
+      "id": "calcium-silicate-board",
+      "cat": "boards",
+      "name": "Calcium Silicate Board",
+      "line": "Fibre reinforced and steam cured, for walls and ceilings that have to take more.",
+      "picture": "calsil",
+      "finishes": [
+        {
+          "id": "natural",
+          "name": "Natural",
+          "colour": "#D8D4CA"
+        }
+      ],
+      "maker": "ramcohilux",
+      "use": "Wall and ceiling",
+      "service": "partitions",
+      "texture": "Smooth"
+    },
+    {
+      "id": "fibre-cement-board",
+      "cat": "boards",
+      "name": "Fibre Cement Board",
+      "line": "Resists fire, moisture and termites.",
+      "picture": "cement",
+      "finishes": [
+        {
+          "id": "grey",
+          "name": "Grey",
+          "colour": "#A5A6A2"
+        }
+      ],
+      "maker": "everest",
+      "use": "Wall and ceiling",
+      "service": "partitions",
+      "texture": "Smooth",
+      "fact": "Boards of 6, 8 and 9 mm. DuraCeil tiles of 595 × 595 mm, 4 or 6 mm."
+    },
+    {
+      "id": "glass-wool",
+      "cat": "insulation",
+      "name": "Glass Wool",
+      "line": "Between studs, above ceilings, under roofs, with or without foil.",
+      "picture": "glasswool",
+      "finishes": [
+        {
+          "id": "white",
+          "name": "Glass wool",
+          "colour": "#E9E4D2"
+        },
+        {
+          "id": "mineral",
+          "name": "Rockwool",
+          "colour": "#A79F7E"
+        }
+      ],
+      "service": "insulation",
+      "texture": "Fibrous",
+      "maker": "twiga",
+      "use": "Behind the surface",
+      "fact": "Twiga Insul: non-combustible, from −195 to 230 °C."
+    },
+    {
+      "id": "stone-wool",
+      "cat": "insulation",
+      "name": "Stone Wool",
+      "line": "Dense slabs against sound, heat and fire.",
+      "picture": "stonewool",
+      "finishes": [
+        {
+          "id": "natural",
+          "name": "Natural",
+          "colour": "#8A8060"
+        }
+      ],
+      "maker": "rockwool",
+      "use": "Behind the surface",
+      "service": "insulation",
+      "texture": "Fibrous"
+    },
+    {
+      "id": "aerofoam",
+      "cat": "insulation",
+      "name": "Aerofoam",
+      "line": "Tubes, rolls and sheets of closed-cell foam for pipes and ducts.",
+      "picture": "rubber",
+      "finishes": [
+        {
+          "id": "black",
+          "name": "Black",
+          "colour": "#1E2022"
+        }
+      ],
+      "maker": "hira",
+      "use": "Behind the surface",
+      "service": "thermal",
+      "texture": "Soft"
+    },
+    {
+      "id": "access-floor",
+      "cat": "carpets",
+      "name": "Raised Access Floor",
+      "line": "Steel panels on pedestals, with cables and air below.",
+      "picture": "access",
+      "finishes": [
+        {
+          "id": "grey",
+          "name": "Grey",
+          "colour": "#6C7678"
+        }
+      ],
+      "maker": "flexi",
+      "use": "Floor",
+      "service": "access",
+      "texture": "Smooth",
+      "room": false
+    },
+    {
+      "id": "arcs",
+      "cat": "carpets",
+      "name": "Arcs",
+      "line": "Fans that lie over each other like scales.",
+      "picture": "arcs",
+      "finishes": [
+        {
+          "id": "petrol",
+          "name": "Petrol",
+          "colour": "#1F4A54"
+        },
+        {
+          "id": "navy",
+          "name": "Navy",
+          "colour": "#1B2740"
+        },
+        {
+          "id": "wine",
+          "name": "Wine",
+          "colour": "#651C2E"
+        }
+      ],
+      "service": "flooring",
+      "texture": "Cut pile",
+      "pattern": "Curves",
+      "first": "navy",
+      "use": "Floor"
+    },
+    {
+      "id": "velour",
+      "cat": "carpets",
+      "name": "Velour",
+      "line": "Deep, even and quiet.",
+      "picture": "velour",
+      "finishes": [
+        {
+          "id": "wine",
+          "name": "Wine",
+          "colour": "#651C2E"
+        },
+        {
+          "id": "navy",
+          "name": "Navy",
+          "colour": "#1B2740"
+        },
+        {
+          "id": "moss",
+          "name": "Moss",
+          "colour": "#4B5B45"
+        }
+      ],
+      "service": "flooring",
+      "texture": "Cut pile",
+      "pattern": "Plain",
+      "use": "Floor"
+    },
+    {
+      "id": "linen",
+      "cat": "carpets",
+      "name": "Linen",
+      "line": "A calm mix of four yarns.",
+      "picture": "linen",
+      "finishes": [
+        {
+          "id": "sand",
+          "name": "Sand",
+          "colour": "#B9A88A"
+        },
+        {
+          "id": "petrol",
+          "name": "Petrol",
+          "colour": "#1F4A54"
+        },
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "colour": "#2B3036"
+        }
+      ],
+      "service": "flooring",
+      "texture": "Loop pile",
+      "pattern": "Plain",
+      "use": "Floor"
+    },
+    {
+      "id": "strata",
+      "cat": "carpets",
+      "name": "Strata",
+      "line": "Broken lines that run through the room.",
+      "picture": "strata",
+      "finishes": [
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "colour": "#2B3036"
+        },
+        {
+          "id": "petrol",
+          "name": "Petrol",
+          "colour": "#1F4A54"
+        },
+        {
+          "id": "rust",
+          "name": "Rust",
+          "colour": "#7C3324"
+        }
+      ],
+      "service": "flooring",
+      "texture": "Loop pile",
+      "pattern": "Lines",
+      "first": "petrol",
+      "use": "Floor"
+    },
+    {
+      "id": "herring",
+      "cat": "carpets",
+      "name": "Herring",
+      "line": "Herringbone, woven into the pile.",
+      "picture": "herring",
+      "finishes": [
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "colour": "#2B3036"
+        },
+        {
+          "id": "moss",
+          "name": "Moss",
+          "colour": "#4B5B45"
+        },
+        {
+          "id": "sand",
+          "name": "Sand",
+          "colour": "#B9A88A"
+        }
+      ],
+      "service": "flooring",
+      "texture": "Loop pile",
+      "pattern": "Geometric",
+      "use": "Floor"
+    },
+    {
+      "id": "facet",
+      "cat": "carpets",
+      "name": "Facet",
+      "line": "Cut diamonds framed by low loops.",
+      "picture": "facet",
+      "finishes": [
+        {
+          "id": "navy",
+          "name": "Navy",
+          "colour": "#1B2740"
+        },
+        {
+          "id": "rust",
+          "name": "Rust",
+          "colour": "#7C3324"
+        },
+        {
+          "id": "stone",
+          "name": "Stone",
+          "colour": "#8E9190"
+        }
+      ],
+      "service": "flooring",
+      "texture": "Cut and loop",
+      "pattern": "Geometric",
+      "first": "rust",
+      "use": "Floor"
+    },
+    {
+      "id": "drift",
+      "cat": "carpets",
+      "name": "Drift",
+      "line": "Loops of many heights, like moving sand.",
+      "picture": "drift",
+      "finishes": [
+        {
+          "id": "sand",
+          "name": "Sand",
+          "colour": "#B9A88A"
+        },
+        {
+          "id": "stone",
+          "name": "Stone",
+          "colour": "#8E9190"
+        },
+        {
+          "id": "petrol",
+          "name": "Petrol",
+          "colour": "#1F4A54"
+        }
+      ],
+      "service": "flooring",
+      "texture": "Loop pile",
+      "pattern": "Organic",
+      "first": "stone",
+      "use": "Floor"
+    },
+    {
+      "id": "grid",
+      "cat": "carpets",
+      "name": "Grid",
+      "line": "Small squares with a dark line between.",
+      "picture": "grid",
+      "finishes": [
+        {
+          "id": "graphite",
+          "name": "Graphite",
+          "colour": "#2B3036"
+        },
+        {
+          "id": "petrol",
+          "name": "Petrol",
+          "colour": "#1F4A54"
+        },
+        {
+          "id": "sand",
+          "name": "Sand",
+          "colour": "#B9A88A"
+        }
+      ],
+      "service": "flooring",
+      "texture": "Loop pile",
+      "pattern": "Geometric",
+      "first": "petrol",
+      "use": "Floor"
+    },
+    {
+      "id": "laminate-floor",
+      "cat": "boards",
+      "name": "Laminate Floor",
+      "line": "The look of timber, ready for daily traffic.",
+      "picture": "laminate",
+      "finishes": [
+        {
+          "id": "oak",
+          "name": "Oak",
+          "colour": "#C99A62"
+        },
+        {
+          "id": "walnut",
+          "name": "Walnut",
+          "colour": "#5B3A28"
+        },
+        {
+          "id": "ash",
+          "name": "Ash",
+          "colour": "#D6C3A3"
+        }
+      ],
+      "service": "flooring",
+      "texture": "Smooth",
+      "only": "vr"
+    }
+  ]
+}

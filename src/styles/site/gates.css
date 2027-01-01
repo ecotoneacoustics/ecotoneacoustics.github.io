@@ -1,0 +1,315 @@
+/* all rooms from outside: the three parts of the model are links. features/film/gates.ts puts the areas over the picture and the names beside it */
+.gates {
+  position: relative;
+  padding: clamp(64px, 8vw, 130px) var(--side);
+  background: var(--slate);
+}
+.gates > svg,
+.gate-area {
+  display: none;
+}
+.gates-still {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: clamp(28px, 4vw, 56px);
+}
+.film .gates-still {
+  display: none;
+}
+@media (min-width: 900px) {
+  html:not(.film) .gates {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 var(--side);
+    padding-block: clamp(90px, 12vh, 130px) clamp(48px, 7vh, 84px);
+  }
+  html:not(.film) .gates > :is(h2, img) {
+    grid-column: 1 / -1;
+  }
+  html:not(.film) .gates-still {
+    height: min(58vh, 36vw);
+    object-fit: cover;
+  }
+}
+.gate {
+  display: block;
+  margin-top: 34px;
+}
+.gate-tag {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0 16px;
+  max-width: 34rem;
+}
+.gate-name {
+  font: 400 var(--t-name)/1.1 var(--head);
+  letter-spacing: -0.03em;
+}
+.gate-rule {
+  grid-column: 1 / -1;
+  height: 1px;
+  margin: 14px 0 12px;
+  background: rgba(255, 255, 255, 0.82);
+}
+.gate-text {
+  grid-column: 1 / -1;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--pale);
+}
+.gate .run {
+  margin-bottom: 2px;
+}
+.film .gates {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--view);
+  z-index: 1;
+  pointer-events: none;
+  padding: 0 var(--side);
+  background: none;
+  visibility: hidden;
+  --p: 0;
+}
+.film .gates h2 {
+  position: absolute;
+  left: var(--side);
+  top: clamp(104px, 15.5vh, 170px);
+  max-width: 9.4em;
+  line-height: 1.07;
+  opacity: clamp(0, var(--p) * 1.6, 1);
+  translate: 0 calc((1 - clamp(0, var(--p) * 1.4, 1)) * 24px);
+}
+.film .gates > svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gates polyline {
+  fill: none;
+  stroke: var(--bright);
+  stroke-width: 1;
+  opacity: 0.7;
+  transition: opacity 0.4s;
+}
+.gates:has(.gate.on) polyline:not(.on) {
+  opacity: 0.25;
+}
+.gates polyline.on {
+  opacity: 1;
+}
+.film .gate {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  pointer-events: none;
+  visibility: visible; /* the keyboard finds the links before the picture is there */
+}
+.film .gate-area {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+.film .gate-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--tag, clamp(13rem, 21.5vw, 21rem));
+  opacity: clamp(0, var(--p) * 2 - 0.8, 1);
+  transition: opacity 0.4s;
+}
+.gate:first-of-type {
+  --tag: clamp(15.6rem, 21.5vw, 21rem);
+}
+.gates-cue {
+  display: none;
+}
+.film .gates-cue {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(18px, 3.4vh, 34px);
+  transform: translateX(-50%);
+  opacity: clamp(0, var(--p) * 2 - 1, 1);
+}
+.film .gate-area,
+.film .gate-tag {
+  pointer-events: none;
+}
+.film .gates.live :is(.gate-area, .gate-tag) {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.film .gate-name {
+  font-size: clamp(1.3rem, 1.75vw, 2.05rem);
+}
+.film .gate-rule {
+  margin: 10px 0 10px;
+}
+.film .gate-text {
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.film .gate.off .gate-tag {
+  opacity: calc(clamp(0, var(--p) * 2 - 0.8, 1) * 0.42);
+}
+.gate.seen .gate-text::before {
+  content: 'Visited. ';
+  color: var(--dim);
+}
+.gate:focus-visible {
+  outline: 0;
+}
+.gate:focus-visible .gate-tag {
+  outline: 2px solid var(--bright);
+  outline-offset: 8px;
+}
+
+/* where we are: the way out to all spaces, the name of the chapter and how far it is, with the list of chapters behind it */
+.where {
+  display: none;
+}
+.film .where {
+  display: flex;
+  align-items: stretch;
+  gap: 22px;
+  position: fixed;
+  right: var(--side);
+  bottom: 22px;
+  z-index: 3;
+  color: var(--bright);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s,
+    visibility 0s 0.4s;
+}
+.film .where.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s;
+}
+.film .where::before {
+  content: '';
+  position: absolute;
+  inset: 0 -16px -5px -16px;
+  z-index: -1;
+  background: rgb(var(--veil) / 0.72);
+  pointer-events: none;
+}
+.where-all {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 22px 6px 0;
+  font-size: var(--t-small);
+  border-right: 1px solid rgba(255, 255, 255, 0.3);
+  margin-block: 0;
+  white-space: nowrap;
+  text-shadow: 0 0 10px rgba(9, 9, 9, 0.9);
+}
+.where-all svg {
+  flex: none;
+}
+@media (hover: hover) {
+  .where-all:hover span {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 1px;
+  }
+}
+.where button {
+  position: relative;
+  display: block;
+  min-width: 176px;
+  min-height: 44px;
+  padding: 0 0 6px;
+  border: 0;
+  background: none;
+  font-size: var(--t-small);
+  text-align: right;
+  cursor: pointer;
+  text-shadow: 0 0 10px rgba(9, 9, 9, 0.9);
+}
+.where button i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.4);
+}
+.where button i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--bright);
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+}
+.where-list {
+  position: absolute;
+  right: 0;
+  bottom: 56px;
+  display: flex;
+  gap: 0 44px;
+  padding: 22px 28px 20px;
+  background: var(--slate);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition:
+    opacity 0.25s,
+    transform 0.6s var(--ease),
+    visibility 0s 0.25s;
+}
+.where.open .where-list {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.25s,
+    transform 0.6s var(--ease);
+}
+.where:not([data-room='auditorium']) [data-of='auditorium'],
+.where:not([data-room='office']) [data-of='office'],
+.where:not([data-room='classroom']) [data-of='classroom'],
+.where[data-room='auditorium'] [data-not='auditorium'],
+.where[data-room='office'] [data-not='office'],
+.where[data-room='classroom'] [data-not='classroom'] {
+  display: none;
+}
+.where-other {
+  padding-left: 44px;
+  border-left: 1px solid var(--slate-rule);
+}
+.where-list p {
+  margin-bottom: 6px;
+  font-size: var(--t-small);
+  color: var(--dim);
+}
+.where-list a {
+  display: block;
+  padding: 6px 0;
+  color: var(--pale);
+}
+.where-list a[aria-current] {
+  color: var(--bright);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+@media (hover: hover) {
+  .where-list a:hover {
+    color: var(--bright);
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 1px;
+  }
+}

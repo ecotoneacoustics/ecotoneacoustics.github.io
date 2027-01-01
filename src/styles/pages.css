@@ -1,0 +1,21 @@
+/* The pages behind the landing page. Loaded by components/layout/inner-page.tsx */
+
+@layer theme, components, utilities;
+
+@import './pages/page.css' layer(components);
+@import './pages/bench.css' layer(components);
+@import './pages/services.css' layer(components);
+@import './pages/service.css' layer(components);
+@import './pages/about.css' layer(components);
+@import './pages/projects.css' layer(components);
+@import './pages/project.css' layer(components);
+@import './pages/contact.css' layer(components);
+@import './pages/legal.css' layer(components);
+@import './pages/smaller-screens.css' layer(components);
+
+/* 1 = closed, 0 = open: the window and what is behind it move by the same number, so they never drift apart */
+@property --shut {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}

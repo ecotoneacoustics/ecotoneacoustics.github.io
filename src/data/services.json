@@ -1,0 +1,358 @@
+[
+  {
+    "id": "cinemas",
+    "name": "Cinemas & Multiplexes",
+    "short": "Cinema",
+    "ask": "Ask about a cinema",
+    "title": "Built for the dark",
+    "line": "Walls, ceilings and lines of light for cinemas and multiplexes.",
+    "lead": "In a cinema the picture is only half of it. The side walls have to take the sound in, the ceiling has to disappear, and nothing may rattle or shine once the film starts. It is the work we do most: our list of cinemas in Gujarat names 85 screens.",
+    "alt": "Cinema with cognac leather seats, tall black and gold panels along the wall and a round ornamented ceiling",
+    "focus": "50% 50%",
+    "pic": "photo-gold",
+    "does": [
+      ["Side walls", "Fabric and panels on battens, with wool behind them."],
+      ["Ceiling", "Dark, flat and quiet, with lights and air outlets in their place."],
+      ["Lines of light", "Channels planned with the wall, so the light sits inside it."],
+      ["Lobby and counter", "Ceilings, columns and lighting for the rooms before the film."]
+    ],
+    "facts": [
+      ["Used in", "Cinemas, multiplexes, miniplexes"],
+      ["Works with", "Wall panelling, ceilings, insulation, carpet"],
+      ["Next step", "Send the hall drawing, or let us measure it"]
+    ],
+    "model": {
+      "name": "trio",
+      "title": "Three walls a cinema needs",
+      "alt": "Three wall samples side by side, taken apart: a fabric panel with wool, a slatted timber panel and an insulated wall with metal studs",
+      "text": "One takes the sound in, one spreads it, one keeps it from the next screen. Pull them apart and see what each layer is for."
+    },
+    "scene": "photo-deco",
+    "shelf": "panels",
+    "products": ["fabric-panel", "perforated-timber", "facet", "glass-wool"],
+    "seenIn": ["black-and-gold", "deco-panels"]
+  },
+  {
+    "id": "auditoriums",
+    "name": "Auditorium Acoustics",
+    "short": "Auditorium",
+    "ask": "Ask about an auditorium",
+    "title": "Every row hears the stage",
+    "line": "Walls, ceiling, balcony front and light, planned as one hall.",
+    "lead": "In a hall, nothing works alone. The shape of the walls carries the voice, the ceiling passes it on, and carpet and seats keep it from coming back. We build the acoustic walls and the ceiling as one job, so the two work together.",
+    "alt": "Auditorium seen from its timber stage, with rows of black leather seats below a folded ceiling and long lines of light",
+    "focus": "50% 60%",
+    "does": [
+      ["Side walls", "Fabric panels, slats or folded boards, chosen for how they treat the voice."],
+      ["Ceiling", "Steps, waves or flat fields, with every lamp in its place."],
+      ["Balcony and columns", "Curved fronts and claddings, closed to the last joint."],
+      ["Insulation", "The hall stays quiet when the street is not."]
+    ],
+    "facts": [
+      ["Used for", "Auditoriums, lecture halls, conference halls"],
+      ["Works with", "Wall panelling, false ceilings, insulation"],
+      ["See it", "Walk through a complete hall on our home page"]
+    ],
+    "model": {
+      "name": "bay",
+      "title": "A slice of the hall",
+      "alt": "A slice of an auditorium taken apart: steps, seats, oak wall, wool, steel frame and ceiling fins",
+      "text": "One bay, from the concrete step to the last ceiling fin."
+    },
+    "pic": "photo-balcony",
+    "scene": "photo-stage",
+    "shelf": "panels",
+    "products": ["slatted-timber", "woodwool-board", "fabric-panel", "perforated-gypsum"],
+    "seenIn": ["auditorium-with-balcony", "timber-stage"]
+  },
+  {
+    "id": "ceilings",
+    "name": "False Ceilings",
+    "short": "False ceiling",
+    "ask": "Ask about ceilings",
+    "title": "A calm sky over the room",
+    "line": "All types of false ceiling: gypsum, tiles, metal, fibre cement, plaster, with light and air built in.",
+    "lead": "Above a calm ceiling hangs everything the room needs and nobody wants to see: cables, pipes, ducts, wool. A good ceiling hides them, takes in sound and can still be opened.",
+    "alt": "Lobby ceiling with sweeping white curves on two levels and warm light hidden along the edges",
+    "focus": "50% 40%",
+    "does": [
+      ["Gypsum board", "Flat fields, steps and curves without a visible joint."],
+      ["Tiles in a grid", "Mineral, metal, calcium silicate or fibre cement. Each tile lifts out again."],
+      ["Perforated boards", "A fine pattern of holes with fleece behind it, against the echo."],
+      ["Light and air", "Lamps, channels and air outlets, set before the ceiling closes."]
+    ],
+    "facts": [
+      ["Used in", "Cinemas, halls, offices, hotels, plants and cold storages"],
+      ["Boards and tiles from", "USG Boral, Everest, Ramco Hilux"],
+      ["Everest DuraCeil tiles", "595 × 595 mm, 4 or 6 mm thick"]
+    ],
+    "model": {
+      "name": "ceiling",
+      "title": "Look behind the white grid",
+      "alt": "A grid ceiling seen from below and taken apart: concrete slab, hangers, metal grid, mineral wool, tiles and a light",
+      "text": "Hangers, grid, wool and tiles. Each layer has its place, and each can be reached again."
+    },
+    "pic": "photo-checks",
+    "scene": "photo-flow",
+    "shelf": "ceilings",
+    "products": ["mineral-tile", "metal-tile", "perforated-gypsum", "felt-baffle"],
+    "seenIn": ["flowing-ceiling", "luminous-ceiling"]
+  },
+  {
+    "id": "plaster",
+    "name": "Plaster of Paris",
+    "short": "Plaster of Paris",
+    "ask": "Ask about plaster work",
+    "title": "Shaped by hand",
+    "line": "Plaster of Paris for ceilings, cornices and coves that no board can follow.",
+    "lead": "Plaster of Paris goes where a board cannot: around a dome, along a cornice, into a cove that hides the light. It is mixed on site, drawn with a profile and finished by hand, so the curve and the wall meet without a joint.",
+    "alt": "Curved plaster ceiling that turns down into a wall, with warm light hidden along the edges",
+    "focus": "50% 50%",
+    "does": [
+      ["Ceilings", "Stepped, coved or domed, finished ready for paint."],
+      ["Cornices and mouldings", "Drawn along the wall in one length, or cast and joined on site."],
+      ["Light coves", "An edge that hides the lamp and lets the light run over the ceiling."],
+      ["Repairs", "Old profiles copied and completed."]
+    ],
+    "facts": [
+      ["Used in", "Homes, hotels, halls, offices"],
+      ["Material", "Plaster of Paris on lath, channel or board"],
+      ["Works with", "False ceilings, partitions, lighting"]
+    ],
+    "scene": "photo-curve",
+    "pic": "photo-coffers",
+    "shelf": "ceilings",
+    "products": ["plaster-cornice", "gypsum-board", "stretch-ceiling"],
+    "seenIn": ["flowing-ceiling", "marble-hall"]
+  },
+  {
+    "id": "partitions",
+    "name": "Drywall & Partitions",
+    "short": "Partitions",
+    "ask": "Ask about partitions",
+    "title": "A straight wall in a few days",
+    "line": "Drywall and partitions on steel studs: light, straight and quiet, without water on the site.",
+    "lead": "A drywall stands on a steel frame. Boards close both sides, cables run inside, and wool fills the space between the studs. It is lighter than masonry, and it can move again when the plan of the office changes.",
+    "alt": "Office floor under construction: steel studs on the left with sun falling through them, finished white boards on the right",
+    "focus": "30% 50%",
+    "does": [
+      ["Steel frame", "Floor and ceiling channels, studs at a fixed distance, everything plumb."],
+      ["Boards", "Gypsum, calcium silicate or fibre cement, in one layer or two."],
+      ["Inside the wall", "Wool against the sound, and space for cables and pipes."],
+      ["Wall lining", "The same boards in front of an old wall, to make it straight, warm or quiet."]
+    ],
+    "facts": [
+      ["Used in", "Offices, hotels, cinemas, plants"],
+      ["Boards from", "USG Boral, Everest, Ramco Hilux"],
+      ["Works with", "False ceilings, insulation, wall panelling"]
+    ],
+    "model": {
+      "name": "wall",
+      "title": "The wall, layer by layer",
+      "alt": "A drywall taken apart: two boards, steel studs, glass wool, a heavy membrane and two more boards",
+      "text": "Boards, studs, wool, boards. Pull the wall apart to see the order they stand in."
+    },
+    "scene": "drywall",
+    "pic": "drywall",
+    "shelf": "boards",
+    "products": ["gypsum-board", "calcium-silicate-board", "fibre-cement-board", "glass-wool"]
+  },
+  {
+    "id": "panelling",
+    "name": "Acoustic Wall Panelling",
+    "short": "Wall panelling",
+    "ask": "Ask about wall panels",
+    "title": "One wall, many faces",
+    "line": "Timber, fabric, woodwool and felt. Walls that look good and take the echo out.",
+    "lead": "From the front you see timber, fabric or felt. Behind it every acoustic wall is built the same way: battens keep the panel away from the wall, wool fills the space, and a black fleece closes it.",
+    "alt": "Home theatre with quilted blue wall panels, two frames of warm light and red sofas",
+    "focus": "50% 62%",
+    "does": [
+      ["Fabric panels", "A soft core in the size, shape and colour of the drawing."],
+      ["Slatted and grooved timber", "Reads as a calm wooden wall from a few steps away."],
+      ["Perforated boards", "Holes in front, wool behind. The pattern can run on into the ceiling."],
+      ["Wood wool and felt", "Hard-wearing boards and soft sheets that can be cut to a pattern."]
+    ],
+    "facts": [
+      ["Used in", "Cinemas, auditoriums, home theatres, offices, lobbies"],
+      ["Wood wool and fabric from", "Anutone"],
+      ["Works with", "Insulation, false ceilings, lighting"]
+    ],
+    "model": {
+      "name": "panel",
+      "title": "What stands behind it",
+      "alt": "A wall panel taken apart: wall, battens, mineral wool, black fleece and grooved timber",
+      "text": "Sound goes in through the face and loses its strength in the wool. Choose another face and the build-up behind it stays the same.",
+      "faces": true
+    },
+    "pic": "photo-slats",
+    "scene": "photo-velvet",
+    "shelf": "panels",
+    "products": ["slatted-timber", "grooved-timber", "fabric-panel", "felt-panel"],
+    "seenIn": ["blue-velvet", "marble-hall"]
+  },
+  {
+    "id": "insulation",
+    "name": "Acoustic Insulation",
+    "short": "Acoustic insulation",
+    "ask": "Ask about insulation",
+    "title": "Quiet is built in layers",
+    "line": "Wool, boards and foam behind the surface. You see the wall and hear the quiet.",
+    "lead": "Weight stops sound, softness swallows it, and a gap keeps one side of the wall from shaking the other. An insulated wall uses all three at once.",
+    "alt": "Wall under construction with its layers side by side: steel studs, glass wool, a dark membrane, white boards and oak slats",
+    "focus": "30% 50%",
+    "does": [
+      ["Glass wool and stone wool", "Fills the space between the studs and takes the strength out of the sound."],
+      ["Aerofoam", "Closed-cell foam against sound and vibration on ducts and pipes."],
+      ["Boards", "Two layers with joints that do not meet, closed at every edge."],
+      ["Edges and gaps", "Sound finds the smallest opening. We close them all."]
+    ],
+    "facts": [
+      ["Used in", "Cinemas, studios, meeting rooms, plant rooms"],
+      ["Materials from", "U.P. Twiga, Rockwool (India), Hira Technologies"],
+      ["Works with", "Drywall, wall panelling, false ceilings"]
+    ],
+    "model": {
+      "name": "panel",
+      "title": "What stands behind the surface",
+      "alt": "A wall panel taken apart: wall, battens, mineral wool, black fleece and grooved timber",
+      "text": "The face changes, the build-up behind it stays: battens, wool and a black fleece that lets the sound through.",
+      "faces": true
+    },
+    "shelf": "insulation",
+    "products": ["glass-wool", "stone-wool", "aerofoam"]
+  },
+  {
+    "id": "thermal",
+    "name": "Thermal Insulation",
+    "short": "Thermal insulation",
+    "ask": "Ask about insulation",
+    "title": "Keep the cold where it belongs",
+    "line": "Thermal insulation for roofs, ducts, pipes and cold rooms.",
+    "lead": "Every cold pipe draws water from the air, and every hot roof makes the machine work longer. We insulate roofs, walls, ducts and pipes with foam, glass wool and stone wool, and close the joints so that no moisture gets behind them.",
+    "alt": "Plant room with clad pipes, a duct wrapped in foil faced insulation and one pipe opened to show its layers",
+    "focus": "50% 50%",
+    "does": [
+      ["Pipes and ducts", "Tubes and sheets of closed-cell foam, joints glued and taped."],
+      ["Roofs and walls", "Wool with foil facing under metal roofs and behind linings."],
+      ["Cold storages", "Insulated walls and ceilings for dairies, food and medicine."],
+      ["Cladding", "A clean metal skin where the insulation is touched or washed."]
+    ],
+    "facts": [
+      ["Used in", "Chemical and pharmaceutical plants, dairies, cold storages, textile and cement works"],
+      ["Materials from", "Hira Technologies (Aerofoam), U.P. Twiga, Rockwool (India)"],
+      ["Works with", "False ceilings, drywall, acoustic insulation"]
+    ],
+    "shelf": "insulation",
+    "products": ["aerofoam", "glass-wool", "stone-wool"]
+  },
+  {
+    "id": "access",
+    "name": "Access Flooring",
+    "short": "Access flooring",
+    "ask": "Ask about access floors",
+    "title": "A floor you can open",
+    "line": "Raised access flooring for rooms full of cables, from offices to control rooms.",
+    "lead": "The panels lie on steel pedestals, and everything the room needs runs below them: power, data, air. When something changes, one panel is lifted and closed again. The floor stays level, and nobody drills.",
+    "alt": "Office with a raised access floor, some panels lifted beside the desks so that pedestals and cables can be seen",
+    "focus": "40% 60%",
+    "does": [
+      ["Pedestals", "Steel feet set to one level across the whole room."],
+      ["Panels", "Square panels that can be lifted one by one."],
+      ["Openings", "Outlets for power, data and air where the desks stand."],
+      ["Finish", "Bare, laminated, or with carpet tiles on top."]
+    ],
+    "facts": [
+      ["Used in", "Offices, control rooms, server rooms, electronics"],
+      ["Panels from", "Flexi Access Floor"],
+      ["Works with", "Drywall, false ceilings, carpet"]
+    ],
+    "shelf": "carpets",
+    "products": ["access-floor", "grid", "linen", "strata"]
+  },
+  {
+    "id": "flooring",
+    "name": "Carpet",
+    "short": "Carpet",
+    "ask": "Ask about carpets",
+    "title": "The quiet starts underfoot",
+    "line": "Patterns, piles and colors for halls, offices and homes. Soft to walk on, quiet to be in.",
+    "lead": "Steps, chairs, a pen that drops: much of the noise in a room is made by its floor. Carpet stops it where it starts, and a soft underlay keeps it from the room below.",
+    "alt": "Long room with tall windows where a patterned carpet is being laid: one length lies, the next still ends in its roll",
+    "focus": "62% 60%",
+    "does": [
+      ["Carpet from the roll", "Cut or looped, plain or patterned, laid from wall to wall."],
+      ["Carpet tiles", "Easy to exchange, and right for a raised access floor."],
+      ["Underlay", "The soft layer that keeps steps out of the room below."],
+      ["Steps and edges", "Stairs, stage fronts and the row ends of a hall."]
+    ],
+    "facts": [
+      ["Used in", "Cinemas, halls, home theatres, offices"],
+      ["Works with", "Access flooring, wall panelling"],
+      ["Next step", "Choose a design, we bring samples"]
+    ],
+    "model": {
+      "name": "floor",
+      "title": "Under the carpet",
+      "alt": "A floor taken apart: concrete slab, underlay, laminate boards and carpet rolled back",
+      "text": "Slab, underlay, boards, carpet. The two soft layers do the quiet work."
+    },
+    "pic": "photo-carpet",
+    "shelf": "carpets",
+    "products": ["arcs", "strata", "velour", "herring"],
+    "seenIn": ["black-and-gold", "teal-loungers"]
+  },
+  {
+    "id": "interiors",
+    "name": "Interior Architecture",
+    "short": "Interiors",
+    "ask": "Ask about interiors",
+    "title": "Rooms drawn as one piece",
+    "line": "Layout, surfaces, light and furniture, planned together and built the way they were drawn.",
+    "lead": "A room feels right when nothing in it was added later. We start with how people enter, sit, speak and look, and then draw the walls, the ceiling, the light and the furniture as one plan.",
+    "alt": "Cinema with burgundy recliners, green walls with painted panels and double arches of light",
+    "focus": "50% 40%",
+    "does": [
+      ["Plan and layout", "Ways through the room, places to sit and what each of them looks at."],
+      ["Surfaces and colour", "Panels, plaster, paint and carpet, chosen side by side from real samples."],
+      ["Light", "Daylight first, then lamps for work, for guests and for the evening."],
+      ["Drawings", "Plans and views of every wall and ceiling, before anything is built."]
+    ],
+    "facts": [
+      ["Used in", "Cinema lobbies, offices, halls, hotels"],
+      ["You receive", "Plans, views in 3D, material samples"],
+      ["Works with", "Wall panelling, false ceilings, partitions, carpet"]
+    ],
+    "model": {
+      "name": "maquette",
+      "title": "The room before it is built",
+      "alt": "Model of a finished interior with walls, ceiling, light and furniture",
+      "text": "We build the room as a model first. You see where the light falls and how the surfaces meet, while everything can still be changed."
+    },
+    "pic": "photo-lines",
+    "scene": "photo-arches",
+    "seenIn": ["blue-velvet", "arches-of-light"]
+  },
+  {
+    "id": "construction",
+    "name": "Civil Construction",
+    "short": "Construction",
+    "ask": "Ask about construction",
+    "title": "The building behind the room",
+    "line": "Structure, walls, floors and finishes, so that the building is ready for its interior.",
+    "lead": "An interior is only as good as the shell it stands in. We build the structure, the walls and the floors with the finished room in mind, so openings, levels and ducts are where the interior needs them.",
+    "alt": "Building in raw concrete with columns, slabs and a free standing stair in low sun",
+    "focus": "58% 50%",
+    "does": [
+      ["Structure", "Columns, slabs, stairs and steps for seating."],
+      ["Walls and floors", "Masonry, plaster, screed and levels that are true."],
+      ["Openings", "Places for doors, ducts, cables and light, left open from the start."],
+      ["Handover to the interior", "One team for both, so no trade waits for the next."]
+    ],
+    "facts": [
+      ["Used for", "New rooms, extensions, conversions"],
+      ["Works with", "Drywall, false ceilings, insulation"],
+      ["Next step", "A visit to the site or a look at your drawings"]
+    ]
+  }
+]

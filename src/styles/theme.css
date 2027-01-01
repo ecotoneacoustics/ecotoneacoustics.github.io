@@ -1,0 +1,71 @@
+/* Tailwind CSS. The design system stands in site/tokens.css; here its values get their names in Tailwind: bg-ground, text-soft, text-lead, font-head, px-side, py-room ...
+   One step of the spacing scale is 4 pixels: gap-10 is 40px. The colors follow the ground they stand on (.paper, .mist, .slate), so there is no dark: variant. */
+
+@import 'tailwindcss/theme' layer(theme);
+
+@theme inline {
+  --*: initial;
+  --spacing: 4px;
+  --spacing-side: var(--side);
+  --spacing-gap: var(--gap);
+  --spacing-room: var(--room);
+  --spacing-head-gap: var(--head-gap);
+  --spacing-least: var(--least);
+  --spacing-view: var(--view);
+  --spacing-tall: var(--full);
+
+  --font-head: var(--head);
+  --font-body: var(--body);
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --text-giant: var(--t-giant);
+  --text-page: var(--t-page);
+  --text-head: var(--t-head);
+  --text-name: var(--t-name);
+  --text-lead: var(--t-lead);
+  --text-small: var(--t-small);
+  --text-eyebrow: var(--t-eyebrow);
+
+  /* they change with the ground */
+  --color-ground: var(--ground);
+  --color-main: var(--text);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-point: var(--point);
+  --color-act: var(--act);
+  --color-act-text: var(--act-text);
+  --color-alt: var(--alt);
+  --color-alt-text: var(--alt-text);
+  /* always the same */
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-deep: var(--deep);
+  --color-rule: var(--rule);
+  --color-plate: var(--plate);
+  --color-mist: var(--mist);
+  --color-slate: var(--slate);
+  --color-bright: var(--bright);
+  --color-pale: var(--pale);
+  --color-dim: var(--dim);
+  --color-hall: var(--hall);
+  --color-warn: var(--warn);
+
+  --ease-smooth: var(--ease);
+}
+
+/* the screens of this website, the larger first: the smaller one wins. hover: and active: come with Tailwind */
+@custom-variant tablet (@media (max-width: 1000px));
+@custom-variant small (@media (max-width: 900px));
+@custom-variant phone (@media (max-width: 760px));
+/* an upright screen of any size */
+@custom-variant upright (@media (max-aspect-ratio: 37/40));
+/* the model stands above the words */
+@custom-variant stacked {
+  @media (max-aspect-ratio: 37/40), (max-width: 760px) {
+    @slot;
+  }
+}
+/* a phone held sideways */
+@custom-variant low (@media (max-height: 500px) and (min-aspect-ratio: 37/40));
+@custom-variant touch (@media (pointer: coarse));

@@ -1,0 +1,37 @@
+/* ---- from page to page: the new page opens from its lower edge, like the pictures do, and the old one gives way. Browsers without this simply change the page */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(root) {
+    animation-duration: 0.85s;
+  }
+  ::view-transition-image-pair(root) {
+    isolation: auto;
+    background: var(--slate);
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(root) {
+    animation: page-out 0.85s var(--ease) both;
+  }
+  ::view-transition-new(root) {
+    animation: page-in 0.85s var(--ease) both;
+  }
+}
+@keyframes page-out {
+  to {
+    transform: translateY(-7vh);
+    opacity: 0.5;
+  }
+}
+@keyframes page-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

@@ -1,0 +1,51 @@
+/* ---- the notice for browsers without JavaScript. It stands in a <noscript>, so nobody else ever gets it. "Continue without it" is a checkbox, which works without a script too */
+.nojs {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(255, 255, 255, 0.82);
+}
+.nojs-off {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.nojs-off:checked + .nojs {
+  display: none;
+}
+.nojs-plate {
+  width: min(100%, 560px);
+  padding: clamp(28px, 4.4vw, 52px);
+  background: #fff;
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--rule),
+    0 34px 80px -30px rgba(29, 29, 28, 0.38);
+}
+.nojs-plate img {
+  width: 64px;
+  margin-bottom: 28px;
+}
+.nojs-plate h2 {
+  margin-top: 12px;
+}
+.nojs-plate p:not(.eyebrow, .actions) {
+  margin-top: 16px;
+  color: var(--ink-soft);
+}
+.nojs-plate .actions {
+  margin-top: 28px;
+}
+.nojs-off:focus-visible + .nojs label {
+  outline: 2px solid var(--point);
+  outline-offset: 4px;
+}
+@media print {
+  .nojs {
+    display: none;
+  }
+}

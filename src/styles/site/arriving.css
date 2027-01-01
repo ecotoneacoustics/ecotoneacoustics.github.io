@@ -1,0 +1,5 @@
+/* ---- while a new page takes the place of the old one: header and menu have their new look at once */
+.arriving .top,
+.arriving .top * {
+  transition: none !important;
+}
