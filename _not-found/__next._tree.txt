@@ -1,0 +1,6 @@
+:HL["/_next/static/chunks/146psig59btti.css","style"]
+:HL["/_next/static/chunks/1_rq2m19cuzy0.css","style"]
+:HL["/assets/images/bench/portal-closed.webp","image"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"/_not-found","h":64,"c":"$Q2"}]]
+0:{"b":"pKcccuatBRvFTtITiMmkh","t":{"t":{"s":"","h":16,"c":"$Q1"}}}

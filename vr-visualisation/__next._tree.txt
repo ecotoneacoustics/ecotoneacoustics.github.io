@@ -1,0 +1,8 @@
+:HL["/_next/static/chunks/1_rq2m19cuzy0.css","style"]
+:HL["/_next/static/chunks/1rej82wunbwyl.css","style"]
+:HL["/_next/static/media/heading.p.0z1fikm2z11r9.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/assets/images/khushnuma-logo.svg","image"]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"vr-visualisation","h":96,"c":"$Q3"}]]
+1:[["children",{"s":"(vr)","h":112,"c":"$Q2"}]]
+0:{"b":"pKcccuatBRvFTtITiMmkh","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
