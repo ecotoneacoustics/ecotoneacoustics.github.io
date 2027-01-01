@@ -1,6 +1,6 @@
-/* Materials and partners on About Us: a panelled room with one lamp over every frame. When the section comes into view the lamps come on by themselves, one shortly
+/* Our clients on About Us: a panelled room with one lamp over every frame. When the section comes into view the lamps come on by themselves, one shortly
    after the other, at the end the light along the side walls; when it leaves the view they go out again. Two pictures of the same room, lit and dark, and a small third
-   one that says which lamp gives how much of the light at every place (gallery-lamps.webp: nine lamps in three pictures side by side), are put together in WebGL 2.
+   one that says which lamp gives how much of the light at every place (clients-lamps.webp: nine lamps in three pictures side by side), are put together in WebGL 2.
    Without it the lit room fades up and down as a whole. It draws only while a lamp changes. */
 
 import { $ } from '@/lib/dom'
@@ -94,7 +94,7 @@ export function mountGalleryWall(scope: Scope): void {
   async function pictures() {
     const id = ++ask,
       tall = upright.matches,
-      base = publicUrl('assets/images/about/gallery' + (tall ? '-tall' : '')),
+      base = publicUrl('assets/images/about/clients' + (tall ? '-tall' : '')),
       px = pic!.offsetWidth * Math.min(devicePixelRatio || 1, 2),
       m = px > (tall ? 760 : 1450) ? '' : '-m'
     const I: HTMLImageElement[] = await scope.hold<any>(

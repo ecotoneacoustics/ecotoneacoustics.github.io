@@ -109,7 +109,7 @@ export const auditorium: ReelPlan = {
       },
       9.55,
     )
-    to({ sound: 1 }, 9.5, 0.4)
+    to({ sound: 1 }, 9.56, 0.34) // after the numbers above are set, so the waves of the comparison begin at their beginning
     to({ split: 1 }, 9.6, 0.75, 'power2.inOut')
     to({ split: 0.5 }, 10.95, 0.6, 'power2.inOut')
     to({ split: 0 }, 12.25, 0.55, 'power2.inOut')
