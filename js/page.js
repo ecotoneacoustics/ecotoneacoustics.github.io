@@ -123,14 +123,14 @@
   // ---- the line drawing in the opening: its values stand in js/blueprint-settings.js
   const plan = self.KE_BLUEPRINT
   function intro () {
-    const phone = matchMedia('(max-width: 1000px)').matches, nav = ['.logo', ...(phone ? [] : ['.menu > a']), '.chat', '.picked', '.talk', '.burger'], bits = [...nav, '.hero .eyebrow', '.hero .lead', '.hero .actions > *', '.hint'], tl = gsap.timeline({ delay: KE.opening.on ? .12 : 0, defaults: { ease: 'expo.out', duration: 1.2 } })
+    const phone = matchMedia('(max-width: 1000px)').matches, nav = ['.logo', ...(phone ? [] : ['.menu > a']), '.chat', '.picked', '.talk', '.burger'], bits = [...nav, '.hero .eyebrow', '.hero .lead', '.hero .fold-knob', '.hero .actions > *', '.hint'], tl = gsap.timeline({ delay: KE.opening.on ? .12 : 0, defaults: { ease: 'expo.out', duration: 1.2 } })
     const show = () => { gsap.to(REEL(1).s, { draw: 1, duration: 2.6, ease: 'power1.inOut' }); KE.drawBlueprint(plan.drawSpeed / 100) }      // while the black screen still leaves, so that the golden lines run below its edge
     if (scrollY > innerHeight * .5) { show(); return tl }       // a link to a place further down
     const lines = SplitText.create('h1', { type: 'lines', mask: 'lines', linesClass: 'row', autoSplit: false })
     tl.set(bits, { opacity: 0 }).set(lines.lines, { yPercent: 128 })
       .fromTo(nav, { y: -14 }, { y: 0, opacity: 1, stagger: .05, clearProps: 'transform,opacity' }, .3)
       .fromTo('.hero .eyebrow', { y: 14 }, { y: 0, opacity: 1 }, '<.1').to(lines.lines, { yPercent: 0, stagger: .1, duration: 1.4 }, '<.05')
-      .fromTo('.hero .lead', { y: 18 }, { y: 0, opacity: 1 }, '<.3').fromTo('.hero .actions > *', { y: 14 }, { y: 0, opacity: 1, stagger: .08 }, '<.1').to('.hint', { opacity: 1 }, '<.2')
+      .fromTo('.hero .lead, .hero .fold-knob', { y: 18 }, { y: 0, opacity: 1 }, '<.3').fromTo('.hero .actions > *', { y: 14 }, { y: 0, opacity: 1, stagger: .08 }, '<.1').to('.hint', { opacity: 1 }, '<.2')
       .add(() => lines.revert())
     show(); return tl
   }
@@ -186,9 +186,11 @@
     words = new KE.Annotation($('.told')); legend = new KE.Legend(say); stage.legend = legend; words.press = (b, i) => { if (i < 0) legend.open(b); else legend.pick(i) }; gates = new KE.Gates($('.gates'))
     // with the keyboard one gets to the names from anywhere on the page, and the picture follows
     $('.gates').addEventListener('focusin', () => { if (keys && !busy && !gates.live) go(yOf(stops[stopNear()]), false, () => $('.gates').contains(document.activeElement)) })
+    const bars = document.createElement('i'); bars.style.cssText = 'position:absolute;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none'; document.body.append(bars)       // as high as the screen with the bars of the browser out
+    let high = innerHeight; addEventListener('resize', () => { if (innerHeight === high) return; high = innerHeight; words.size(); gates.size() })       // the bars came or went: the words stand at another height, the picture stays
     const size = () => {
       const back = innerWidth !== width ? placed : null; width = innerWidth                                   // the phone was turned: the page has another length now, but the visitor stays at the same place
-      stage.size(...KE.box(hall)); words.size(); gates.size(); stage.fit(words.tops(hall.clientHeight)); measure(); if (back) { settle(back); setTimeout(settle, 380, back) }
+      stage.size(...KE.box(hall)); words.size(); gates.size(); stage.fit(words.tops(hall.clientHeight, Math.max(0, $('.view').offsetHeight - bars.offsetHeight))); measure(); if (back) { settle(back); setTimeout(settle, 380, back) }
     }
     for (const r of KE.reels) { r.box = document.getElementById(r.id); r.box.style.setProperty('--steps', (r.to - r.from).toFixed(3)); r.limit = Math.max(r.from, r.gates[0][0]) }      // the page is as long as the film
     KE.buildReel(REEL(1)); size(); stage.onDraw = (cut, spots, points) => { drawn++; seam(cut); if (reel) words.draw(spots, reel.i, now, KE.state.near, KE.state.part); gates.draw(points, reel ? KE.state.names : 0, KE.state.dive === 0) }; document.fonts.ready.then(() => words.size()); KE.onBox(hall, size); new ResizeObserver(measure).observe(document.body); ScrollTrigger.addEventListener('refresh', measure); let g = 0

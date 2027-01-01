@@ -37,10 +37,10 @@
   // ---------------------------------------------------------------- Services: where we are, with a list of all services behind it
   const where = $('.where')
   if (where) {
-    const knob = $('button', where), name = $('span', knob), line = $('i', knob), links = $$('a', where), parts = links.map(a => document.getElementById(a.hash.slice(1))); let at = -2
+    const knob = $('button', where), name = $('span', knob), line = $('i', knob), links = $$('a', where), parts = links.map(a => document.getElementById(a.hash.slice(1))), phone = matchMedia('(max-width: 760px)'); let at = -2      // on phones the switcher comes when the card has arrived
     const list = (open) => { where.classList.toggle('open', open); knob.setAttribute('aria-expanded', open) }, step = () => {
       const h = innerHeight, tops = parts.map(p => p.getBoundingClientRect()); let i = -1; tops.forEach((r, k) => { if (r.top < h * .5) i = k }); const past = i === parts.length - 1 && tops[i].bottom < h * .6
-      where.classList.toggle('on', i >= 0 && !past); if (i < 0) return; line.style.setProperty('--p', clamp((h * .5 - tops[i].top) / tops[i].height).toFixed(3)); if (i === at) return
+      where.classList.toggle('on', i >= 0 && !past && (!phone.matches || tops[0].top < h * .08)); if (i < 0) return; line.style.setProperty('--p', clamp((h * .5 - tops[i].top) / tops[i].height).toFixed(3)); if (i === at) return
       at = i; name.textContent = parts[i].dataset.name; links.forEach((a, k) => k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))
     }
     knob.addEventListener('click', () => list(!where.classList.contains('open'))); where.addEventListener('click', (e) => { if (e.target.closest('a')) list(false) })

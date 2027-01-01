@@ -26,7 +26,13 @@
   /* motion: one curve for everything */
   --ease: cubic-bezier(.16, 1, .3, 1); --slow: 1.1s; --quick: .45s;
   --unit: 82vh;                       /* scrolling for one step of the film */
+  /* the height of the screen. On phones the bars of the browser come and go, so there are three heights:
+     --view   what can be seen right now: the words and controls of a scene stand in it, so nothing is empty or hidden at the foot
+     --full   with the bars away: pictures and 3D behind the words. It never changes, so a picture never jumps
+     --least  with the bars out: the first screen of a page, and lengths of scrolling */
+  --view: 100vh; --full: 100vh; --least: 100vh
 }
+@supports (height: 100dvh) { :root { --view: 100dvh; --full: 100lvh; --least: 100svh } }
 /* ---- the colors: white, greys and near black. The photographs, the materials and the 3D rooms bring the color. Every color of the interface has a name here and nowhere else.
    paper  the main ground: ink, ink-soft (second text), rule (hairlines), accent, deep (small text), plate (behind a picture), go (main button), quiet (second button)
    mist   the ground of single sections, with its own set
@@ -166,6 +172,13 @@ h3 { font-size: var(--t-name); line-height: 1.12 }
 .copy { display: grid; justify-items: start; gap: 24px; max-width: 38rem }
 .copy p { text-wrap: pretty } .copy > p:not(.eyebrow, .actions) { max-width: 33rem; font-size: clamp(1rem, .98vw, 1.15rem); color: var(--pale) }
 .hero .copy { position: relative; z-index: 1; max-width: none; width: 100%; gap: clamp(36px, 6vh, 80px) }
+.tie + br.two { display: none }
+/* a text that is long for a phone: two lines are seen, the button below opens the rest (js/motion.js). On larger screens it is a text like any other */
+.fold-knob { display: none }
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .js .brief .lead { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden } .js .brief.open .lead { display: block; -webkit-line-clamp: none }
+  .js .fold-knob { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-bottom: -10px; padding: 0 12px 0 0; border: 0; background: none; color: var(--text); font: 500 .9375rem/1 var(--body); cursor: pointer } .js .brief.whole .fold-knob { display: none } .js .brief.fades:not(.open) .lead { -webkit-mask: linear-gradient(#000 46%, rgba(0, 0, 0, .46)); mask: linear-gradient(#000 46%, rgba(0, 0, 0, .46)) } .fold-knob .icon { --icon: 18px; transition: rotate .5s var(--ease) } .brief.open:not(.folding) .fold-knob .icon { rotate: 180deg }
+}
 .hero-head { display: grid; gap: clamp(18px, 2.6vh, 30px) }
 .hero h1 { max-width: 8.6em; margin-left: -.045em }
 .hero-base { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); align-items: end; gap: 24px clamp(24px, 3vw, 64px); width: 100% } .hero-base .lead { max-width: 27rem } .hero-base .actions { grid-column: 3; justify-content: flex-end }
@@ -177,7 +190,7 @@ h3 { font-size: var(--t-name); line-height: 1.12 }
 .film .hall.asleep { visibility: hidden }
 .film #scene { display: block; position: absolute; inset: 0; width: 100%; height: 100% }
 .film main, .film .end { position: relative; z-index: 1 }
-.film .view { position: sticky; top: 0; background: none; isolation: auto; pointer-events: none; height: 100vh; height: 100svh }
+.film .view { position: sticky; top: 0; background: none; isolation: auto; pointer-events: none; height: var(--view) }
 .film .reel { --long: 200vh; height: calc(var(--unit) * var(--steps) + var(--long)); outline: 0 }      /* the last screen lets the next page slide over the picture */
 .film #opening { --steps: 53 } .film #office { --steps: 22 } .film #classroom { --steps: 19 }      /* js/page.js puts in the exact length */
 .film #opening, .film #office { --long: 100vh } .film .reel ~ .reel { margin-top: -100vh }      /* a reel begins where the one before it ends: there both show the same picture, all rooms from outside */
@@ -272,7 +285,7 @@ html:not(.film) .aside .button { margin-top: 22px }
 .gates { position: relative; padding: clamp(64px, 8vw, 130px) var(--side); background: var(--slate) } .gates > svg, .gate-area { display: none } .gates-still { display: block; width: 100%; height: auto; margin-top: clamp(28px, 4vw, 56px) } .film .gates-still { display: none } @media (min-width: 900px) { html:not(.film) .gates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 var(--side); padding-block: clamp(90px, 12vh, 130px) clamp(48px, 7vh, 84px) } html:not(.film) .gates > :is(h2, img) { grid-column: 1 / -1 } html:not(.film) .gates-still { height: min(58vh, 36vw); object-fit: cover } }
 .gate { display: block; margin-top: 34px } .gate-tag { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 16px; max-width: 34rem } .gate-name { font: 400 var(--t-name)/1.1 var(--head); letter-spacing: -.03em } .gate-rule { grid-column: 1 / -1; height: 1px; margin: 14px 0 12px; background: rgba(255, 255, 255, .82) }
 .gate-text { grid-column: 1 / -1; font-size: .95rem; line-height: 1.5; color: var(--pale) } .gate .run { margin-bottom: 2px }
-.film .gates { position: fixed; inset: 0 0 auto; height: 100vh; height: 100svh; z-index: 1; pointer-events: none; padding: 0 var(--side); background: none; visibility: hidden; --p: 0 }
+.film .gates { position: fixed; inset: 0 0 auto; height: var(--view); z-index: 1; pointer-events: none; padding: 0 var(--side); background: none; visibility: hidden; --p: 0 }
 .film .gates h2 { position: absolute; left: var(--side); top: clamp(104px, 15.5vh, 170px); max-width: 9.4em; line-height: 1.07; opacity: clamp(0, var(--p) * 1.6, 1); translate: 0 calc((1 - clamp(0, var(--p) * 1.4, 1)) * 24px) }
 .film .gates > svg { display: block; position: absolute; inset: 0; width: 100%; height: 100% } .gates polyline { fill: none; stroke: var(--bright); stroke-width: 1; opacity: .7; transition: opacity .4s } .gates:has(.gate.on) polyline:not(.on) { opacity: .25 } .gates polyline.on { opacity: 1 }
 .film .gate { position: absolute; inset: 0; margin: 0; pointer-events: none; visibility: visible /* the keyboard finds the links before the picture is there */ } .film .gate-area { display: block; position: absolute; inset: 0 } .film .gate-tag { position: absolute; left: 0; top: 0; width: var(--tag, clamp(13rem, 21.5vw, 21rem)); opacity: clamp(0, var(--p) * 2 - .8, 1); transition: opacity .4s } .gate:first-of-type { --tag: clamp(15.6rem, 21.5vw, 21rem) }
@@ -325,11 +338,11 @@ html:not(.film) .aside .button { margin-top: 22px }
 .cut-words { position: relative; display: grid; grid-template-columns: 7fr 5fr; gap: 26px var(--gap); align-items: end; padding-bottom: var(--room); margin-top: clamp(-90px, -5vw, -20px) } .cut-side { display: grid; gap: 28px } .cut-side .lead { max-width: 29rem; color: var(--pale) }
 
 /* ---- the carpet: it fills the screen, and is rolled out in another design */
-.carpet { height: 210vh; height: 210svh; background: var(--hall); --ground: var(--hall) } .carpet-stay { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate }
+.carpet { height: calc(var(--full) + 1.1 * var(--least)); background: var(--hall); --ground: var(--hall) } .carpet-stay { position: sticky; top: 0; height: var(--full); overflow: hidden; isolation: isolate }
 .carpet-floor { position: absolute; inset: 0; touch-action: pan-y } .carpet-floor img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 60%; will-change: transform } .carpet-floor canvas { position: absolute; inset: 0; width: 100%; height: 100% }
 .carpet-stay::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(12, 12, 12, .74), rgba(12, 12, 12, .64) 17%, rgba(12, 12, 12, .26) 31%, rgba(12, 12, 12, .06) 41%, rgba(12, 12, 12, 0) 48%), linear-gradient(180deg, rgba(9, 9, 9, .5), rgba(9, 9, 9, 0) 26%), linear-gradient(0deg, rgba(9, 9, 9, .8), rgba(9, 9, 9, .44) 14%, rgba(9, 9, 9, 0) 27%) }
 .carpet-words { position: absolute; inset: 0 0 auto; z-index: 2; padding-top: clamp(104px, 13.5vh, 148px); pointer-events: none } .carpet .head h2 { max-width: 8em; color: #fff } .carpet .head .lead { max-width: 19rem; color: var(--bright) } .carpet .eyebrow { color: var(--pale) }
-.carpet-bar { position: absolute; inset: auto 0 0; z-index: 2; display: flex; justify-content: space-between; align-items: end; gap: 24px var(--gap); padding-bottom: clamp(24px, 4vh, 44px); pointer-events: none } .carpet-bar > * { pointer-events: auto }
+.carpet-bar { position: absolute; inset: auto 0 0; z-index: 2; display: flex; justify-content: space-between; align-items: end; gap: 24px var(--gap); padding-bottom: calc(clamp(24px, 4vh, 44px) + var(--full) - var(--view)); pointer-events: none } .carpet-bar > * { pointer-events: auto }
 .carpet-names { display: flex; gap: clamp(8px, .9vw, 18px) } .carpet-names button { display: grid; grid-template-columns: 100%; gap: 9px; justify-items: start; width: clamp(64px, 6.4vw, 118px); padding: 0; border: 0; background: none; color: var(--bright); font-size: var(--t-small); line-height: 1.3; text-align: left; cursor: pointer } .carpet-names i { display: block; width: 100%; aspect-ratio: 1; background: #333 50% / cover; outline: 2px solid transparent; outline-offset: 3px; transition: outline-color .3s, transform .6s var(--ease) } .carpet-names [aria-pressed=true] i { outline-color: var(--bright) }
 @media (hover: hover) { .carpet-names button:hover i { transform: translateY(-6px) } } .waiting .carpet-names { opacity: .7 }
 
@@ -408,8 +421,8 @@ html:not(.film) .aside .button { margin-top: 22px }
 .seats-rows { stroke: var(--dim); stroke-width: 24 } .seats-rows path { opacity: calc(.44 - var(--r) * .045) }
 .seats-lit { stroke: var(--bright); -webkit-mask: radial-gradient(circle 190px at var(--x, -400px) var(--y, 0), #000, transparent); mask: radial-gradient(circle 190px at var(--x, -400px) var(--y, 0), #000, transparent); mask-type: alpha } .seats-lit path { opacity: calc(.6 - var(--r) * .06) }
 @media (prefers-reduced-motion: no-preference) {
-  .js .seats :is(.seats-screen, .seats-edge) { transform: scaleX(0); transition: transform 1.5s var(--ease) } .js .seats.in :is(.seats-screen, .seats-edge) { transform: none } .js .seats-light { opacity: 0; transition: opacity 1.8s .5s } .js .in .seats-light { opacity: 1 }
-  .js .seats-rows:not(.seats-lit) path { opacity: 0; translate: 0 26px; transition: opacity .9s calc(.45s + var(--r) * .11s), translate 1.2s var(--ease) calc(.45s + var(--r) * .11s) } .js .in .seats-rows:not(.seats-lit) path { opacity: calc(.44 - var(--r) * .045); translate: 0 }
+  .js .seats :is(.seats-screen, .seats-edge) { transform: scaleX(0) } .js .seats.in :is(.seats-screen, .seats-edge) { transform: none; transition: transform 1.5s var(--ease) } .js .seats-light { opacity: 0 } .js .in .seats-light { opacity: 1; transition: opacity 1.8s .5s }
+  .js .seats-rows:not(.seats-lit) path { opacity: 0; translate: 0 26px } .js .in .seats-rows:not(.seats-lit) path { opacity: calc(.44 - var(--r) * .045); translate: 0; transition: opacity .9s calc(.45s + var(--r) * .11s), translate 1.2s var(--ease) calc(.45s + var(--r) * .11s) }
 }
 /* upright: the same hall from nearer by, the screen still in the middle, the side blocks run out softly at both edges */
 @media (max-width: 760px) { .seats { height: clamp(230px, 68vw, 420px); -webkit-mask: var(--side-fade); mask: var(--side-fade) } }
@@ -430,10 +443,12 @@ html:not(.film) .aside .button { margin-top: 22px }
   /* three lines, which become a cross */
   .burger { position: relative; display: block; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; background: none; cursor: pointer } .burger i { position: absolute; left: 10px; width: 24px; height: 1.5px; background: currentColor; transition: transform .55s var(--ease), opacity .25s } .burger i:nth-child(1) { top: 14.25px } .burger i:nth-child(2) { top: 21.25px } .burger i:nth-child(3) { top: 28.25px }
   .burger[aria-expanded=true] i:nth-child(1) { transform: translateY(7px) rotate(45deg) } .burger[aria-expanded=true] i:nth-child(2) { opacity: 0; transform: scaleX(0) } .burger[aria-expanded=true] i:nth-child(3) { transform: translateY(-7px) rotate(-45deg) }
-  .menu { position: fixed; inset: 0; height: 100vh; height: 100dvh; padding: 104px var(--side) 30px; flex-direction: column; gap: 0; background: var(--slate); color: var(--bright); font-size: clamp(2rem, 8.6vw, 3.2rem); line-height: 1.05; letter-spacing: -.035em; clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path .75s var(--ease), visibility 0s .75s; z-index: -1; overflow-y: auto }
+  .menu { position: fixed; inset: 0; height: var(--view); padding: clamp(78px, 12vh, 104px) var(--side) max(20px, env(safe-area-inset-bottom)); flex-direction: column; gap: 0; background: var(--slate); color: var(--bright); font-size: clamp(1.6rem, min(8vw, 4.3vh), 3.2rem); line-height: 1.05; letter-spacing: -.035em; clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path .75s var(--ease), visibility 0s .75s; z-index: -1; overflow-y: auto }
   .menu > a { padding: 12px 0 14px; border-top: 1px solid var(--slate-rule); opacity: 0; transform: translateY(30px); transition: opacity .5s, transform .8s var(--ease) } .menu > a::after { display: none } .menu > .menu-last { border-bottom: 1px solid var(--slate-rule) }
+  /* the page one is on: a lighter band across the whole width with a white edge, the other names step back */
+  .menu > a { margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); color: var(--dim) } .menu > a[aria-current] { color: var(--bright); background: linear-gradient(90deg, var(--bright) 4px, var(--plate-dark) 4px) }
   .top.open .reach { visibility: hidden }      /* it stands in the open menu */
-  .menu-more { display: grid; justify-items: start; gap: 2px; margin-top: auto; padding-top: 30px; font: 400 1.0625rem/1.4 var(--body); letter-spacing: 0; color: var(--dim) } .menu-more a { display: flex; align-items: center; gap: 12px; padding: 8px 0 } .menu-more button { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 0; border: 0; background: none; cursor: pointer } .menu-more a:first-child { font: 400 1.35rem/1.2 var(--head); letter-spacing: -.02em; color: var(--bright) }
+  .menu-more { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: auto; padding-top: 22px; font: 400 1.0625rem/1.4 var(--body); letter-spacing: 0; color: var(--dim) } .menu-more a { display: flex; align-items: center; gap: 12px; padding: 8px 0 } .menu-more button { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 0; border: 0; background: none; cursor: pointer } .menu-more a:first-child, .menu-more a:last-child { width: 100% } .menu-more a:first-child { font: 400 1.35rem/1.2 var(--head); letter-spacing: -.02em; color: var(--bright) } @media (max-width: 440px) { .menu-more { gap: 0 16px; font-size: 1rem } .menu-more a { gap: 9px } .menu-more a .icon { --icon: 19px } }
   .menu.open { clip-path: inset(0); visibility: visible; transition: clip-path .75s var(--ease) }   .menu.open > a { opacity: 1; transform: none; transition-delay: calc(.12s + var(--i, 0) * .06s) }
   .top.open { color: var(--bright) !important } .top.open::before { opacity: 0 } .top.open .logo img { opacity: 1 !important } .top.open .logo img + img { opacity: 0 !important }
   .end-top { grid-template-columns: 1fr 1fr } .end-mark { grid-column: 1 / -1 }
@@ -442,20 +457,20 @@ html:not(.film) .aside .button { margin-top: 22px }
 /* upright pictures: the words stand below the hall */
 @media (max-aspect-ratio: 37/40) {
   .film .together .copy { max-width: none }
-  .film .hero { padding-top: 0; padding-bottom: 18px } .film .hero .copy { align-content: end; gap: 22px } .hero h1 { max-width: none; font-size: clamp(2.4rem, 10.6vw, 4.6rem) }
+  .film .hero { padding-top: 0; padding-bottom: 18px } .film .hero .copy { align-content: end; gap: 22px } .hero h1 { max-width: none; white-space: nowrap; font-size: clamp(1.6rem, 9vw, 4.2rem); line-height: 1.06 } .tie { display: none } .tie + br.two { display: inline }
   .hero-head { gap: 12px } .hero-base { grid-template-columns: 1fr; gap: 20px } .hero-base .lead { max-width: 32rem } .hero-base .actions { grid-column: 1; grid-row: 2; justify-content: flex-start } .film .hint { grid-row: 3; justify-self: center; gap: 8px } .film .hint .mouse { width: 22px; height: 36px } .hint .mouse::after { top: 7px; --far: 13px }
   .film .chapter:not(.hero, .together) { align-content: end; padding-bottom: 34px }
   .film .together .copy { gap: 14px }
   .film .chapter:not(.hero, .together, .foot) .copy { max-width: none; gap: 14px }
   .film .chapter:not(.hero, .foot) .copy > p:not(.eyebrow, .actions) { max-width: none }
-  .film .chapter .copy p { font-size: .97rem; line-height: 1.5 }
+  .film .chapter .copy p:not(.eyebrow) { font-size: .97rem; line-height: 1.5 } .film .chapter .copy .eyebrow { font-size: clamp(.68rem, 3.02vw, .75rem) }
   .film .foot .copy { grid-template-columns: 1fr; gap: 14px } .film .foot .copy > div { gap: 14px } .film .foot .copy > .aside { justify-self: start; gap: 6px; padding: 0 }
   .shade-left { background: linear-gradient(0deg, rgba(9, 9, 9, .98) 0, rgba(9, 9, 9, .91) 30%, rgba(9, 9, 9, .5) 48%, rgba(9, 9, 9, 0) 62%) }
   .shade-foot { background: linear-gradient(0deg, rgba(9, 9, 9, .98) 0, rgba(9, 9, 9, .91) 26%, rgba(9, 9, 9, .5) 42%, rgba(9, 9, 9, 0) 56%) }
   .low h2 br { display: inline } .shade-halves { background: none }
   .shade-corner { background: linear-gradient(0deg, rgba(9, 9, 9, .96) 0, rgba(9, 9, 9, .84) 24%, rgba(9, 9, 9, .42) 44%, rgba(9, 9, 9, 0) 60%) }
   /* the two halls stand one above the other */
-  .film .halves { padding: 0 !important; align-content: stretch !important } .film .halves .copy { grid-template-columns: 1fr; grid-template-rows: 50% 50%; gap: 0; height: 100vh; height: 100lvh } .film .half { justify-self: stretch; align-content: end; padding-bottom: 26px; background: linear-gradient(0deg, rgba(9, 9, 9, .86), rgba(9, 9, 9, 0) 34%) } .film .half > *, .film .half + .half > * { opacity: 1 } .film .half + .half { padding-bottom: calc(26px + 100lvh - 100svh) }
+  .film .halves { padding: 0 !important; align-content: stretch !important } .film .halves .copy { grid-template-columns: 1fr; grid-template-rows: 50% 50%; gap: 0; height: 100vh; height: 100lvh } .film .half { justify-self: stretch; align-content: end; padding-bottom: 26px; background: linear-gradient(0deg, rgba(9, 9, 9, .86), rgba(9, 9, 9, 0) 34%) } .film .half > *, .film .half + .half > * { opacity: 1 } .film .half + .half { padding-bottom: calc(26px + var(--full) - var(--view)) }
   .film .divider { top: 0; bottom: auto; left: 0; width: 100%; height: 1px; margin: 0; transform: translateY(calc(var(--cut, 1) * 100vh)) } .divider::before { left: 0; width: 100%; height: 1px; margin: 0 } .divider i { display: none }
   .film .beat, .film .beat.right { left: var(--side); right: var(--side); top: auto; bottom: 92px; width: auto; max-width: 34rem; translate: none } .beat .rule { margin: 10px 0 14px } .beat h3 { font-size: clamp(1.45rem, 6.2vw, 2.2rem) } .beat p { font-size: .97rem } .gist p { padding-top: 10px } .inside-list { padding-top: 8px } .inside-list button { min-height: 42px } .inside-list p { padding-bottom: 8px; font-size: .92rem } .film .inside-open:not([hidden]) { margin-top: 14px; min-height: 44px } .film .beat.open .inside-open { margin-top: 6px } .film .beat.right .rule { transform-origin: 0 50% }
   .told-left, .told-right { background: linear-gradient(0deg, rgba(9, 9, 9, .95) 0, rgba(9, 9, 9, .84) 30%, rgba(9, 9, 9, .46) 46%, rgba(9, 9, 9, 0) 60%) }
@@ -491,9 +506,9 @@ html:not(.film) .aside .button { margin-top: 22px }
   .film .where { left: 0; right: 0; bottom: 0; padding: 0 var(--side) max(8px, env(safe-area-inset-bottom)) }
   .film .where::before { inset: -14px 0 0; background: linear-gradient(0deg, rgba(9, 9, 9, .88), rgba(9, 9, 9, .62) 56%, rgba(9, 9, 9, 0)) }
   .where button { text-align: left } .where button { flex: 1 1 0; width: auto; min-width: 0; padding-right: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .where button::after { content: ''; position: absolute; right: 0; top: 9px; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--chevron) center/contain no-repeat; mask: var(--chevron) center/contain no-repeat; rotate: 180deg; transition: rotate .4s var(--ease) } .where.open button::after { rotate: 0deg }
-  .where-list { left: 0; right: 0; bottom: 100%; display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px 22px; align-content: start; max-height: calc(100svh - 118px); overflow-y: auto; overscroll-behavior: contain; padding: 20px var(--side) 16px; white-space: normal } .where[data-room=auditorium] .where-list > :first-child { grid-row: 1 / 3 } .where-other { grid-column: 1 / -1; padding: 14px 0 0; border: 0; border-top: 1px solid var(--slate-rule) } .where-other ul { display: grid; grid-template-columns: 1.25fr 1fr; gap: 0 22px } .where-list a { display: flex; align-items: center; min-height: 42px; padding: 4px 0; line-height: 1.25 } .where-list p { margin-bottom: 2px }
+  .where-list { left: 0; right: 0; bottom: 100%; display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px 22px; align-content: start; max-height: calc(var(--view) - 118px); overflow-y: auto; overscroll-behavior: contain; padding: 20px var(--side) 16px; white-space: normal } .where[data-room=auditorium] .where-list > :first-child { grid-row: 1 / 3 } .where-other { grid-column: 1 / -1; padding: 14px 0 0; border: 0; border-top: 1px solid var(--slate-rule) } .where-other ul { display: grid; grid-template-columns: 1.25fr 1fr; gap: 0 22px } .where-list a { display: flex; align-items: center; min-height: 42px; padding: 4px 0; line-height: 1.25 } .where-list p { margin-bottom: 2px }
   .film .beat, .film .beat.right { bottom: 72px }
-  .film .chapter:not(.hero, .together) { padding-bottom: 76px } .film .half + .half { padding-bottom: calc(80px + 100lvh - 100svh); background: linear-gradient(0deg, rgba(9, 9, 9, .92) 0, rgba(9, 9, 9, .74) 26%, rgba(9, 9, 9, .3) 42%, rgba(9, 9, 9, 0) 56%) }
+  .film .chapter:not(.hero, .together) { padding-bottom: 76px } .film .half + .half { padding-bottom: calc(80px + var(--full) - var(--view)); background: linear-gradient(0deg, rgba(9, 9, 9, .92) 0, rgba(9, 9, 9, .74) 26%, rgba(9, 9, 9, .3) 42%, rgba(9, 9, 9, 0) 56%) }
 }
 /* two buttons fit into one row on the smallest phones too */
 @media (max-width: 340px) { .top .chat { display: none } } @media (max-width: 424px) { .actions .button { padding: 0 11px; font-size: .875rem; gap: 7px } } @media (max-width: 374px) { .direct { font-size: 1rem } .actions .button { padding: 0 9px; gap: 5px } .deed-more .run { display: none } } @media (max-width: 350px) { .actions .button { padding: 0 7px; font-size: .8125rem } .actions .button .run { display: none } } @media (max-width: 380px) { .chat span { display: none } .top { gap: 8px } .film .where { gap: 14px } .film .where-all { gap: 9px; padding-right: 14px } .film .where button { font-size: .8rem } }
@@ -502,9 +517,9 @@ html:not(.film) .aside .button { margin-top: 22px }
   :root { --t-giant: clamp(1.8rem, 9.6vh, 3rem); --t-page: 1.9rem; --t-head: 1.6rem; --t-lead: 1rem; --room: 76px }
   .top { height: 58px } .top.solid { height: 50px } .logo { width: 108px } .top.solid .logo { width: 98px } .top .talk { --btn: 38px }
   :root { --btn: 44px } .button { padding: 0 20px }
-  .film .hero { padding-top: 64px; padding-bottom: 14px } .film .hero .copy { gap: 12px } .hero-head { gap: 8px }
+  .hero h1 { max-width: none; white-space: nowrap } .tie { display: none } .tie + br.two { display: inline } .film .hero { padding-top: 64px; padding-bottom: 14px } .film .hero .copy { gap: 12px } .hero-head { gap: 8px }
   .hero-base { gap: 12px 24px } .hero-base .lead { font-size: .92rem } .film .hint { gap: 6px } .film .hint .mouse { width: 20px; height: 32px } .hint .mouse::after { top: 5px; --far: 12px }
-  .film .chapter:not(.hero) { padding-top: 60px; padding-bottom: 18px } .film .chapter .copy { gap: 9px } .film .chapter .copy p { font-size: .9rem; line-height: 1.45 }
+  .film .chapter:not(.hero) { padding-top: 60px; padding-bottom: 18px } .film .chapter .copy { gap: 9px } .film .chapter .copy p:not(.eyebrow) { font-size: .9rem; line-height: 1.45 }
   .film .chapter:not(.hero, .together, .foot) .copy, .film .chapter:not(.hero, .foot) .copy > p:not(.eyebrow, .actions) { max-width: 42vw }
   .film .low .copy { gap: 6px } .film .chapter.low { padding-bottom: 22px }
   .film .foot .copy { gap: 10px 5vw } .film .foot .copy > div { gap: 9px } .film .foot .copy > .aside { gap: 2px }
@@ -517,9 +532,13 @@ html:not(.film) .aside .button { margin-top: 22px }
   .inside-list { padding-top: 0 } .inside-list button { min-height: 32px; font-size: .95rem } .inside-list p { padding-bottom: 5px; font-size: .84rem; line-height: 1.4 } .film .inside-open:not([hidden]) { min-height: 38px; margin-top: 10px; font-size: .86rem } .film .beat.open .inside-open { margin-top: 2px } .film .inside-pull { min-height: 32px; margin: 0 }
   /* the chapter stands in the middle of the bar, so that the foot of the picture stays free */
   .film .where { inset: 0 auto auto 50%; z-index: 41; width: 200px; margin-left: -110px } .film .where::before { content: none } .where-all { padding-block: 0 } .where button { width: 100%; min-width: 0; min-height: 50px; padding: 0; text-align: center; white-space: nowrap; text-shadow: none } .where button i { bottom: 9px } .film .top.open ~ .where, .film :has(> .top.open) .where { visibility: hidden }
-  .where-list { right: auto; left: 50%; bottom: auto; top: 50px; width: max-content; max-width: calc(100vw - 2 * var(--side)); translate: -50% 0; gap: 0 38px; padding: 12px 24px; max-height: calc(100svh - 58px); overflow-y: auto; overscroll-behavior: contain } .where-list p { margin-bottom: 0 } .where-list a { padding: 5px 0 }
-  .menu { padding: 60px var(--side) 12px; font-size: 1.55rem } .menu > a { padding: 8px 0 9px } .menu-more { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px; padding-top: 10px }
+  .where-list { right: auto; left: 50%; bottom: auto; top: 50px; width: max-content; max-width: calc(100vw - 2 * var(--side)); translate: -50% 0; gap: 0 38px; padding: 12px 24px; max-height: calc(var(--view) - 58px); overflow-y: auto; overscroll-behavior: contain } .where-list p { margin-bottom: 0 } .where-list a { padding: 5px 0 }
+  .menu { padding: 60px var(--side) 12px; font-size: 1.55rem } .menu > a { padding-block: 8px 9px } .menu-more { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px; padding-top: 10px }
 }
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) { .cut-room img:nth-of-type(n + 4), .cut-room i:nth-of-type(n + 3) { display: none } }      /* three pictures side by side, see also js/showroom.js */
+@media (max-width: 760px), (pointer: coarse) { .film .hint { display: none } }      /* a finger knows how to scroll */
+/* the email address is long: on phones it takes exactly one line beside its sign */
+@media (max-width: 760px) { :is(.direct, .c-call) { --mail: calc((100vw - 2 * var(--side) - 36px) / 16.7) } .direct a[href^=mailto] { font-size: min(1em, var(--mail)) } .c-call a[href^=mailto] { font-size: min(var(--t-name), var(--mail)) } }
 /* fingers need room */
 @media (pointer: coarse) {
   .top.glass::before { -webkit-backdrop-filter: none; backdrop-filter: none } .top.glass { --bar: color-mix(in srgb, var(--slate) 97%, transparent) } .top.glass[data-tone=light] { --bar: color-mix(in srgb, var(--paper) 97%, transparent) } .top.glass[data-tone=mist] { --bar: color-mix(in srgb, var(--mist) 97%, transparent) }      /* a blur would be worked out again for every step of scrolling */

@@ -46,7 +46,7 @@
     use: { name: 'Use', of: () => uniq(R.products.map(p => p.use)).sort(), say: (v) => v, test: (p, v) => p.use === v }
   }
   const K = Object.keys(SETS), state = { cat: '' }; for (const k of K) state[k] = ''
-  const fits = (p, skip) => (skip === 'cat' || !state.cat || p.cat === state.cat) && K.every(k => k === skip || !state[k] || SETS[k].test(p, state[k])), count = (skip, test) => R.products.filter(p => fits(p, skip) && (!test || test(p))).length
+  const fits = (p, skip, s = state) => (skip === 'cat' || !s.cat || p.cat === s.cat) && K.every(k => k === skip || !s[k] || SETS[k].test(p, s[k])), count = (skip, test, s) => R.products.filter(p => fits(p, skip, s) && (!test || test(p))).length
   const bar = $('.pd-bar'), tabs = $$('.pd-cats .chip'), more = $('.pd-more'), none = $('.pd-none'), row = document.createElement('div'), wipe = document.createElement('button'), panel = document.createElement('div'); let unfolded = ''
   row.className = 'pd-picks'; row.innerHTML = K.map(k => `<button type="button" class="chip" data-k="${k}" aria-expanded="false" aria-controls="pd-panel"><span>${SETS[k].name}</span>${ICON['chevron-down']}</button>`).join('')
   wipe.type = 'button'; wipe.className = 'pd-wipe'; wipe.dataset.clear = ''; wipe.innerHTML = `${ICON.x}<span>Clear</span>`; wipe.setAttribute('aria-label', 'Clear the filters'); wipe.hidden = true; more.append(row, wipe)
@@ -54,14 +54,14 @@
 
   function sort (quick) {
     const run = () => {
-      for (const s of $$('.shelf')) { let any = false; for (const c of $$('.good', s)) { const ok = fits(goods[c.id]); c.hidden = !ok; any = any || ok } s.hidden = !any }
+      for (const s of $$('.shelf')) { let any = false; for (const c of $$('.good', s)) { const ok = fits(goods[c.id]); c.hidden = !ok; any = any || ok } s.hidden = !any; $('.goods', s).scrollLeft = 0 }      // on phones a shelf begins at its first product again
       const n = count(); none.hidden = n > 0; if (state.colour) for (const p of R.products) if (fits(p) && !tone(state.colour)[2].includes(pick[p.id])) { pick[p.id] = p.finishes.find(f => tone(state.colour)[2].includes(f.id)).id; show(p) }
     }
     if (!quick && document.startViewTransition && !calm.matches) document.startViewTransition(run); else run()
     const n = count(), on = K.some(k => state[k]); wipe.hidden = !on; told.textContent = `${n} ${n === 1 ? 'product' : 'products'}`
     tabs.forEach(b => { b.setAttribute('aria-pressed', b.dataset.cat === state.cat); const m = count('cat', p => !b.dataset.cat || p.cat === b.dataset.cat); $('small', b).textContent = m; b.classList.toggle('faint', !m) })
     knobs.forEach(b => { const v = state[b.dataset.k], s = SETS[b.dataset.k]; b.setAttribute('aria-pressed', !!v); $('span', b).textContent = v ? s.say(v) : s.name; b.setAttribute('aria-label', v ? `${s.name}: ${s.say(v)}` : s.name) })
-    $$('.maker').forEach(b => b.setAttribute('aria-pressed', b.dataset.maker === state.maker)); if (window.ScrollTrigger) setTimeout(() => ScrollTrigger.refresh(), quick ? 0 : 700)
+    tell(n); $$('.maker').forEach(b => b.setAttribute('aria-pressed', b.dataset.maker === state.maker)); if (window.ScrollTrigger) setTimeout(() => ScrollTrigger.refresh(), quick ? 0 : 700)
   }
   /** the choices of one filter, under its button. Only what would find something is offered */
   function unfold (k) {
@@ -74,12 +74,47 @@
   /** back to the first shelf, when one stands further down, or when the bar has not arrived at the top yet */
   const up = () => { const y = shelfTop(); if (scrollY > y + 4) go(y) }
   const set = (k, v) => { state[k] = state[k] === v ? '' : v; sort(); up() }
-  tabs.forEach(b => b.addEventListener('click', () => { unfold(''); state.cat = b.dataset.cat; if (!count()) clear(); sort(); const y = shelfTop(); if (scrollY > y + 4 || innerHeight * .8 < $('.pd-shelves').getBoundingClientRect().top) go(y); b.scrollIntoView({ block: 'nearest', inline: 'center' }) }))
+  tabs.forEach(b => b.addEventListener('click', () => { unfold(''); state.cat = b.dataset.cat; if (!count()) clear(); sort(); const y = shelfTop(); if (scrollY > y + 4 || innerHeight * .8 < $('.pd-shelves').getBoundingClientRect().top) go(y); const r = b.parentElement; r.scrollTo({ left: b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? 'auto' : 'smooth' }) }))
   row.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) unfold(unfolded === b.dataset.k ? '' : b.dataset.k) })
   panel.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; const k = unfolded; unfold(''); set(k, b.dataset.v); knobs.find(b => b.dataset.k === k).focus({ preventScroll: true }) })
   document.addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) { unfold(''); clear(); if (!count()) state.cat = ''; sort(); up() } })
   document.addEventListener('pointerdown', (e) => { if (unfolded && !e.target.closest('.pd-panel, .pd-picks')) unfold('') }); addEventListener('keydown', (e) => { if (e.key === 'Escape' && unfolded) { const b = knobs.find(b => b.dataset.k === unfolded); unfold(''); b.focus() } })
   more.addEventListener('scroll', () => { if (unfolded) unfold('') }, { passive: true }); addEventListener('resize', () => { if (unfolded) unfold(unfolded) })
+
+  // ---- on phones all filters stand in one sheet that comes up from below. Nothing changes on the page until Apply is pressed
+  const sheet = document.createElement('dialog'), sift = document.createElement('div'); let draft = { ...state }
+  sift.className = 'pd-sift'; sift.innerHTML = `<button type="button" class="chip pd-open-sheet" aria-haspopup="dialog">${ICON['adjustments-horizontal']}<span>Filter</span><small></small></button><span class="pd-chosen"></span><span class="pd-sum"></span>`; $('.wrap', bar).append(sift)
+  sheet.className = 'pd-sheet paper'; sheet.setAttribute('aria-labelledby', 'sheet-title'); sheet.dataset.lenisPrevent = ''
+  sheet.innerHTML = `<div class="sheet-head"><h2 id="sheet-title">Filter</h2><button type="button" class="sheet-shut" aria-label="Close the filters">${ICON.x}</button></div><div class="sheet-body">${K.map(k => `<fieldset class="sheet-set"><legend>${SETS[k].name}</legend><div class="chips">${SETS[k].of().map(v => `<button type="button" class="chip" data-k="${k}" data-v="${esc(v)}">${SETS[k].dot ? `<i style="--c:${SETS[k].dot(v)}"></i>` : ''}${esc(SETS[k].say(v))} <small></small></button>`).join('')}</div></fieldset>`).join('')}</div><div class="sheet-foot"><button type="button" class="button line sheet-reset">Reset</button><button type="button" class="button prime sheet-apply"><span></span></button></div>`
+  document.body.append(sheet)
+  const choices = $$('.sheet-set .chip', sheet), apply = $('.sheet-apply', sheet), reset = $('.sheet-reset', sheet), opener = $('.pd-open-sheet', sift), chosen = $('.pd-chosen', sift), many = (n) => `${n} ${n === 1 ? 'product' : 'products'}`
+  /** the sheet: what is chosen in it, and how many products each choice would leave */
+  const mark = () => {
+    choices.forEach(b => { const { k, v } = b.dataset, on = draft[k] === v, n = count(k, p => SETS[k].test(p, v), draft); b.setAttribute('aria-pressed', on); b.disabled = !n && !on; $('small', b).textContent = n }); const n = count('', null, draft)
+    $('span', apply).textContent = n ? `Apply, ${many(n)}` : 'No product matches'; apply.disabled = !n; reset.disabled = !K.some(k => draft[k])
+  }
+  /** the page: what is applied */
+  function tell (n) {
+    const on = K.filter(k => state[k]); $('small', opener).textContent = on.length || ''; opener.setAttribute('aria-label', on.length ? `Filter, ${on.length} applied` : 'Filter'); $('.pd-sum', sift).textContent = many(n)
+    chosen.innerHTML = on.map(k => `<button type="button" class="chip" data-k="${k}" aria-label="Remove the filter ${esc(SETS[k].name)}: ${esc(SETS[k].say(state[k]))}">${SETS[k].dot ? `<i style="--c:${SETS[k].dot(state[k])}"></i>` : ''}${esc(SETS[k].say(state[k]))}${ICON.x}</button>`).join('')
+  }
+  const hold = (on) => { const l = KE.header.lenis; if (l) on ? l.stop() : l.start(); document.documentElement.style.overflow = on ? 'hidden' : '' }
+  const shutSheet = (then) => {
+    if (!sheet.open || sheet.classList.contains('goes')) return; const end = () => { sheet.classList.remove('goes'); sheet.style.cssText = ''; sheet.close(); hold(false); opener.focus({ preventScroll: true }); if (then) then() }
+    if (calm.matches) return end(); sheet.classList.add('goes'); setTimeout(end, 250)
+  }
+  opener.addEventListener('click', () => { draft = { ...state }; mark(); hold(true); sheet.showModal(); $('.sheet-body', sheet).scrollTop = 0 })
+  $('.sheet-shut', sheet).addEventListener('click', () => shutSheet()); sheet.addEventListener('cancel', (e) => { e.preventDefault(); shutSheet() }); sheet.addEventListener('click', (e) => { if (e.target === sheet) { const r = sheet.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right) shutSheet() } })
+  $('.sheet-body', sheet).addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; const { k, v } = b.dataset; draft[k] = draft[k] === v ? '' : v; mark() })
+  reset.addEventListener('click', () => { for (const k of K) draft[k] = ''; mark(); choices[0].focus({ preventScroll: true }) })
+  apply.addEventListener('click', () => shutSheet(() => { for (const k of K) state[k] = draft[k]; sort(); up() }))
+  chosen.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { state[b.dataset.k] = ''; sort(); up(); opener.focus({ preventScroll: true }) } })
+  // the head of the sheet can be pulled down to close it
+  { const head = $('.sheet-head', sheet); let y0 = null, y = 0, t0 = 0
+    head.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; y0 = e.clientY; y = 0; t0 = e.timeStamp; head.setPointerCapture(e.pointerId); sheet.style.animation = 'none' })
+    head.addEventListener('pointermove', (e) => { if (y0 === null) return; y = Math.max(0, e.clientY - y0); sheet.style.transform = `translateY(${y}px)` })
+    for (const n of ['pointerup', 'pointercancel']) head.addEventListener(n, (e) => { if (y0 === null) return; y0 = null; const quick = y / Math.max(1, e.timeStamp - t0) > .5; if (n === 'pointerup' && (y > 110 || (quick && y > 24))) { sheet.style.cssText = `--pull: ${y}px`; return shutSheet() } sheet.style.transition = 'transform .35s cubic-bezier(.16, 1, .3, 1)'; sheet.style.transform = ''; setTimeout(() => { if (sheet.open && y0 === null) sheet.style.transition = '' }, 360) }) }
+  matchMedia('(max-width: 760px), (max-height: 500px) and (pointer: coarse)').addEventListener('change', (e) => { unfold(''); if (!e.matches) shutSheet() })
 
   // ---------------------------------------------------------------- the makers: their logos pass by slowly. They can be pushed, and a click shows what we have from that maker
   const strip = $('.maker-strip'), ul = $('ul', strip)

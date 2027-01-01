@@ -14,7 +14,8 @@
     hit (i, x, y) { const h = this.hits[i], on = x !== undefined; if (on !== !!h.on) { h.on = on; h.style.visibility = on ? 'visible' : 'hidden' } if (on) h.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)` }
     size () { this.small = matchMedia('(max-aspect-ratio: 37/40)').matches; for (const i of this.items) if (i) i.at = null }
     /** upright screens: where the words of each annotation begin, as a share of the height of the picture */
-    tops (height) { return this.small ? this.items.map(i => i ? (i.rule.getBoundingClientRect().top - i.el.closest('.view').getBoundingClientRect().top) / height : 0) : null }
+    /** where the words begin, as a share of the height. spare = how much higher they stand when the bars of a phone browser are out */
+    tops (height, spare = 0) { return this.small ? this.items.map(i => i ? (i.rule.getBoundingClientRect().top - i.el.closest('.view').getBoundingClientRect().top - spare) / height : 0) : null }
     /** spots: beat, then x, y, in sight for the end of the line and for each number, as the picture on screen has them */
     draw (spots, reel, clock, near = 0, part = 0) {
       const it = spots.length ? this.items[spots[0]] : null, b = it && it.b; if (!it || b.reel !== reel) return this.clear()

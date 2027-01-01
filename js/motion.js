@@ -31,9 +31,23 @@
   }
   /** the footer: the rows of seats come in, and a light follows the pointer */
   function seats () {
-    const box = $('.seats'); if (!box) return; once([box], () => box.classList.add('in'), '-8%'); if (KE.reduced || !matchMedia('(hover: hover)').matches) return
+    const box = $('.seats'); if (!box) return
+    // it starts when a good part of it is on the screen, never before, and is ready to start again once it has left the screen
+    new IntersectionObserver((L) => { const e = L[L.length - 1]; if (e.intersectionRatio >= .38) box.classList.add('in'); else if (!e.isIntersecting) box.classList.remove('in') }, { threshold: [0, .38] }).observe(box)
+    if (KE.reduced || !matchMedia('(hover: hover)').matches) return
     const svg = $('svg', box), lit = $('.seats-lit', box); box.parentElement.addEventListener('pointermove', (e) => { const m = svg.getScreenCTM(); if (!m) return; lit.style.setProperty('--x', ((e.clientX - m.e) / m.a).toFixed(1) + 'px'); lit.style.setProperty('--y', ((e.clientY - m.f) / m.d).toFixed(1) + 'px') }, { passive: true })
   }
+  /** Read more: on phones a text shows its first two lines, the button below it opens the rest */
+  $$('.brief').forEach((box) => {
+    const text = $('p', box), knob = $('.fold-knob', box), say = $('span', knob)
+    const fits = () => { if (!box.classList.contains('open')) box.classList.toggle('whole', text.scrollHeight <= text.clientHeight + 2) }; document.fonts.ready.then(fits); addEventListener('resize', fits)      // nothing is hidden: no button
+    knob.addEventListener('click', () => {
+      const open = !box.classList.contains('open'), was = text.offsetHeight; knob.setAttribute('aria-expanded', open); say.textContent = open ? 'Read less' : 'Read more'; gsap.killTweensOf(text, 'height'); text.style.height = ''
+      box.classList.toggle('open', open); const now = text.offsetHeight; if (KE.reduced) return
+      if (!open) box.classList.add('open', 'folding')                                                                    // all lines stay until it is closed
+      gsap.fromTo(text, { height: was }, { height: now, duration: .55, ease: 'power3.inOut', onComplete: () => { text.style.height = ''; if (!open) box.classList.remove('open', 'folding') } })
+    })
+  })
   KE.motion = function () {
     once($$('[data-in]'), (e) => e.classList.add('in'))
     if (KE.strip) { KE.strip($('.strip')); KE.carpet($('.carpet')); KE.cut($('.cut')); } seats(); if (KE.reduced) return
