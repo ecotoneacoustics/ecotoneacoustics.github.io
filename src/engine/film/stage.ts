@@ -493,19 +493,15 @@ export class Stage {
     const s = S(),
       drawn = signature(s)
     if (this.rig.lean(dt)) this.need = true
-    const wave = s.sound > 0.002 && (s.place ? this.rooms && this.rooms.wave : this.waves)
-    if (wave) {
-      wave.tick(dt)
-      this.need = true
-    }
+    // the sound of the hall, and of the room one is in. It plays once, then nothing has to be drawn any more
+    if (this.waves && this.waves.tick(dt, s, !s.place)) this.need = true
+    if (this.rooms && this.rooms.wave && this.rooms.wave.tick(dt, s, !!s.place)) this.need = true
     const soak =
       s.near > 0.002 &&
       s.soak > 0.002 &&
       (s.bay > 0.01 ? this.soak : s.layers > 0.01 ? this.rooms && this.rooms.soak : null)
-    if (soak) {
-      soak.tick(dt)
-      this.need = true
-    }
+    for (const panel of [this.soak, this.rooms && this.rooms.soak]) if (panel && panel !== soak) panel.rewind()
+    if (soak && soak.tick(dt)) this.need = true
     if (s.near > 0 && this.rig.inside(s, dt)) this.need = true
     if (this.build && this.build.hoverTick && this.build.hoverTick(dt)) this.need = true
     if (drawn !== this.last) {

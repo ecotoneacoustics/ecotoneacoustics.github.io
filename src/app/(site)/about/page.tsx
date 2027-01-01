@@ -1,6 +1,6 @@
 import { AboutHero } from '@/components/about/about-hero'
 import { AboutFigures } from '@/components/about/about-figures'
-import { AboutMakers } from '@/components/about/about-makers'
+import { AboutClients } from '@/components/about/about-clients'
 import { AboutSectors } from '@/components/about/about-sectors'
 import { AboutManner } from '@/components/about/about-manner'
 import { AboutSteps } from '@/components/about/about-steps'
@@ -25,7 +25,7 @@ export default async function AboutPage() {
     <InnerPage name="about" controls={<AboutControls shots={shots} />} facts={facts}>
       <AboutHero />
       <AboutFigures />
-      <AboutMakers />
+      <AboutClients />
       <AboutSectors />
       <AboutManner />
       <AboutSteps />

@@ -5,6 +5,8 @@
    inside the room, it has come the longer way, and it has lost what the surface keeps. A slatted surface breaks it up and spreads it.
    Two things are drawn: the fronts in the air (this file) and the line of light where a front runs over seats, walls and ceiling (sound() in engine/materials/surfaces.ts). Both follow the same numbers.
    This is an illustration of the principles, not a calculated simulation.
+   The sound is played once when it comes into view. Then it rests and nothing is drawn any more, until the visitor leaves it and comes back (tick()).
+   Where the bare hall is compared with the finished one (Before and after), each half has waves of its own, see SIDES.
    The film sends: sound (how visible), reach (metres the first front has come), calm (0 = bare room, 1 = finished room), echoes (how much of what comes back is shown),
    paths (a few straight ways of the sound as thin lines) g1, g2, g3 (the groups of loudspeakers) and gap (1, less when the camera is close to a loudspeaker, so more than one front fits into the picture) */
 
@@ -20,7 +22,9 @@ const RAD = Math.PI / 180,
              gain, far = metres until it has faded, wait = metres the main sound has come when this one joins in (loudspeakers further back are delayed, so everything arrives together)
      walls:  the surfaces that send sound back: axis and place of the plane, share that comes back in the bare and in the finished room, spread = how much it is broken up
      echoes: which loudspeaker is seen in which walls, one after the other
-     paths:  straight ways: loudspeaker, walls on the way, listener */
+     paths:  straight ways: loudspeaker, walls on the way, listener
+     more:   further fronts that spring back from a hard surface, each from its own place
+     crisp:  those that come back are drawn as thin edges only, so that many of them can cross without a haze */
 const side = (x, z, y, k) => ({
     at: [x, y, z],
     look: [k, -0.1, (-1.6 - z) * 0.045],
@@ -96,6 +100,64 @@ const mirrored = (o, m, names) => {
   const last = o.walls[names[names.length - 1]]
   return { ...m, at, look, bare, done, spread: [sb, sd], turns: names.length, least: Math.abs(at[last.axis] - last.at) }
 }
+/* The same waves in the same hall, for the comparison: bare and finished. Both use the loudspeakers and the drawing of the hall, only what the room does with the sound differs.
+   Bare: wherever the sound meets concrete a new front springs back at the moment it arrives, so fronts from all sides cross each other.
+   Finished: the fronts of one loudspeaker run through the hall one after the other, and nothing worth seeing comes back. */
+const [LEFT, RIGHT] = HALL.mouths
+/** a front that springs back from a hard surface: where, which way, how strong and how far. It starts when the first sound has reached this place */
+const bounce = (at: number[], look: number[], gain: number, far: number) => ({
+  at,
+  look,
+  gain,
+  far,
+  wide: [66, 60],
+  group: 1,
+  turns: 1,
+  wait: Math.min(...[LEFT, RIGHT].map((m) => Math.hypot(...m.at.map((v, c) => v - at[c])))),
+})
+const BARE = {
+    ...HALL,
+    step: 1.9,
+    crisp: true,
+    room: [-2.43, 27.95, 0.1, 12, -18.4, 8.9],
+    top: '8.55',
+    mouths: [
+      { ...LEFT, far: 30 },
+      { ...RIGHT, far: 24, gain: 0.8 },
+    ],
+    echoes: [],
+    paths: [],
+    more: [
+      // the wall on the right
+      bounce([27.9, 4.6, -5.4], [-1, -0.05, 0.1], 1, 20),
+      bounce([27.9, 6.2, 0.6], [-1, -0.2, -0.3], 0.9, 17),
+      bounce([25.8, 4.2, -12.6], [-1, 0, 0.25], 1, 18),
+      // the ceiling
+      bounce([8.6, 8.5, -11.5], [0.25, -1, 0.1], 0.9, 13),
+      bounce([15, 8.5, -8.6], [-0.2, -1, 0.1], 0.95, 14),
+      bounce([21.4, 8.5, -5.4], [-0.35, -1, 0], 0.9, 13),
+      bounce([12, 8.5, -2], [0.3, -1, -0.2], 0.7, 11),
+      // the wall behind the stage
+      bounce([9.5, 4.4, -18.3], [0.85, 0.1, 0.5], 0.9, 15),
+      bounce([18.6, 5.2, -18.3], [-0.85, 0.05, 0.5], 0.9, 15),
+      // the floor, and the wall on the left
+      bounce([12.4, 0.2, -6.2], [0.15, 1, 0.1], 0.8, 11),
+      bounce([20.6, 0.3, -4.2], [-0.3, 1, -0.1], 0.8, 11),
+      bounce([-2.4, 5, -7], [1, 0, -0.1], 0.9, 18),
+    ],
+  },
+  FINISHED = { ...HALL, step: 2.8, mouths: [{ ...LEFT, far: 30 }], echoes: [], paths: [] }
+/** long: seconds until the waves rest, way: metres the first front has come by then */
+const SIDES = [
+  { place: BARE, long: 7.5, way: 58 },
+  { place: FINISHED, long: 5.5, way: 27.6 },
+]
+/** seconds until the waves of every other place rest */
+const LONG = 5
+/** a half begins when this much of it is seen */
+const PART = 0.25
+/** seconds until the finished half begins, when both halves come into view at once */
+const LATER = 0.9
 const num = (n) => Number(n).toFixed(4)
 const HEAD = `precision highp float; precision highp int; precision highp sampler2D; uniform mat4 viewMatrix, projectionMatrix; uniform vec4 uWave; uniform vec4 uWaveMix; uniform vec3 uGroups, uEye;` // uWave: how visible, reach, how far the newest front is, distance of two fronts. uWaveMix: calm, echoes, paths
 const LEVEL = (o) => `
@@ -125,7 +187,7 @@ void main() {
   float q = vAt.y * ${num(57.2958 / 2.5)}, w = fwidth(q); vec3 p = vP, e = uEye - p; float far = length(e), edge = 1. - abs(dot(vN, e / far)), e2 = edge * edge, limb = .45 * e2 + .75 * e2 * e2 * e2 * edge, dim = vGain * vCover, most = dim * (.07 + 1.3 * limb); if (most < .010) discard;
   vec2 x = vec2(p.x - ${num(o.room[0])}, ${num(o.room[1])} - p.x), z = vec2(p.z - ${num(o.room[4])}, ${num(o.room[5])} - p.z); float inside = min(min(min(x.x, x.y), min(z.x, z.y)), min(p.y - ${num(o.room[2])}, ${o.top} - p.y)); if (inside <= 0.) discard;
   dim *= smoothstep(.010, .022, most) * smoothstep(0., ${num(0.7 * o.unit)}, inside) * smoothstep(${num(0.7 * o.unit)}, ${num(3.2 * o.unit)}, far); float line = (1. - smoothstep(0., 1.5 * w + .03, abs(fract(q) - .5) - .012)) * (1. - smoothstep(.22, .5, w));                // seen from the side a front is a thin edge, from the front hardly there: only its fine lines
-  float broken = vSpread < .02 ? 1. : mix(1., smoothstep(.30, .78, cloud(vAt * 9. + vTurns * 5.)) * 1.25, vSpread), a = dim * broken * (vTurns > .5 ? .018 + .50 * limb + .16 * line * limb : .030 + .86 * limb + .40 * line * limb);
+  float broken = vSpread < .02 ? 1. : mix(1., smoothstep(.30, .78, cloud(vAt * 9. + vTurns * 5.)) * 1.25, vSpread), a = dim * broken * (vTurns > .5 ? ${o.crisp ? '.003 + 1.15 * e2 * e2 * e2 * e2 + .10 * e2 * e2' : '.018 + .50 * limb + .16 * line * limb'} : .030 + .86 * limb + .40 * line * limb);
   o = vec4((vTurns > .5 ? vec3(.93, .885, .80) : mix(vec3(1., .70, .36), vec3(1., .80, .55), limb)) * min(a, .8), 1.);
 }`
 const WAY = (o) =>
@@ -160,8 +222,17 @@ export class Acoustics {
   >
   mouths: any
   phase!: number
+  /** the fronts in the air of this place itself */
+  private air!: THREE.Mesh
+  /** the bare and the finished hall, for the comparison. Only the hall has them */
+  private sides: Acoustics[] = []
+  /** what is played now, and for how many seconds already, in each half */
+  private playing: 'nothing' | 'room' | 'both' = 'nothing'
+  private time = [0, 0]
+  /** has the finished half a right to begin? */
+  private next = false
 
-  constructor(place = HALL) {
+  constructor(place: any = HALL) {
     const o = (this.o = place),
       small = device.phone,
       unit = (v) => {
@@ -170,7 +241,8 @@ export class Acoustics {
       }
     const heard = o.mouths.map((m) => ({ ...m, bare: 1, done: 1, spread: [0, 0], turns: 0 })),
       back = o.echoes.slice(0, small ? 4 : 99).map(([i, ...names]) => mirrored(o, o.mouths[i], names)),
-      all = [...heard, ...back].map((m) => ({ wait: 0, least: 0, ...m, look: unit(m.look) }))
+      more = (o.more || []).map((m) => ({ ...m, bare: 1, done: 1, spread: [0, 0] })),
+      all = [...heard, ...back, ...more].map((m) => ({ wait: 0, least: 0, ...m, look: unit(m.look) }))
     // ---- fronts in the air: one curved piece, drawn once for every front
     const RINGS = small ? 10 : 12,
       TURNS = small ? 32 : 40,
@@ -235,7 +307,7 @@ export class Acoustics {
     this.own = own
     this.mesh = new THREE.Group()
     this.mesh.name = 'Sound'
-    const fronts = new THREE.Mesh(g, material(SHELL(o), SKIN(o)))
+    const fronts = (this.air = new THREE.Mesh(g, material(SHELL(o), SKIN(o))))
     // ---- a few straight ways of the sound, mirrored at the surfaces they meet
     const V: any[] = [],
       D: any[] = []
@@ -312,16 +384,72 @@ export class Acoustics {
       list: mouths,
     }
     this.phase = 0
+    if (place === HALL) {
+      this.sides = SIDES.map((half) => new Acoustics(half.place))
+      this.mesh.add(...this.sides.map((half) => half.mesh))
+    }
   }
   alive(s) {
     return s.sound > 0.002
   }
-  tick(dt) {
-    this.phase = (this.phase + dt * this.o.speed) % this.o.step
+  /** is the bare hall compared with the finished one? Then everything that comes back is shown and all loudspeakers play */
+  private compared(s) {
+    return this.sides.length > 0 && s.echoes > 0.5 && s.g3 > 0.5 && !(s.near > 0.002) && !s.place
+  }
+  /** The sound runs once and comes to rest softly. here: is this the place one is in? Returns whether the picture has to be drawn again */
+  tick(dt, s, here) {
+    if (!here || !this.alive(s)) {
+      this.playing = 'nothing'
+      return false
+    }
+    const t = this.time,
+      now = this.compared(s) ? 'both' : 'room'
+    if (now !== this.playing) {
+      this.playing = now
+      t.fill(0)
+      this.next = false
+    }
+    if (now === 'room') {
+      if (t[0] >= LONG) return false
+      t[0] = Math.min(LONG, t[0] + dt)
+      this.phase = (this.o.speed * t[0] * (1 - t[0] / LONG / 2)) % this.o.step
+      return true
+    }
+    // the finished half follows when the bare one has been seen: at once if that has filled the screen, otherwise a moment later
+    const finished = s.calm > 0.5
+    if (finished || s.split >= 0.9995) this.next = true
+    const seen = [!finished && s.split > PART, finished || (s.split < 1 - PART && (this.next || t[0] > LATER))]
+    let more = false
+    SIDES.forEach(({ long }, i) => {
+      if (!seen[i] || t[i] >= long) return
+      t[i] = Math.min(long, t[i] + dt)
+      more = true
+    })
+    return more
+  }
+  /** shows the waves of the half that is drawn now */
+  private compare(s) {
+    const half = s.calm > 0.5 ? 1 : 0
+    this.sides.forEach((side, i) => {
+      side.mesh.visible = false
+      if (i !== half) return
+      const { long, way } = SIDES[i],
+        left = 1 - this.time[i] / long,
+        reach = way * (1 - left * left) // quick at first, then it comes to rest
+      side.phase = reach % side.o.step
+      side.set({ ...s, reach, gap: 1, paths: 0 })
+    })
   }
   set(s) {
     this.mesh.visible = this.alive(s)
     if (!this.mesh.visible) return
+    const both = this.compared(s)
+    this.air.visible = !both
+    if (both) {
+      this.lines.visible = false
+      return this.compare(s)
+    }
+    for (const side of this.sides) side.mesh.visible = false
     const o = this.o,
       g = [s.g1, s.g2, s.g3],
       M = this.mouths,

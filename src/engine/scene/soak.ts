@@ -1,5 +1,6 @@
 /* What a wall panel does with sound, seen from close by while its layers are pulled apart (features/film/legend.ts). Fronts of sound come out of the room, go through the board and into the soft core.
    Every layer takes a part of them away, and nothing comes out at the back. A little is sent back by the board and gets lost in front of it.
+   It is played once when the panel is opened, then it rests.
    Drawn as in scene/acoustics.ts: pieces of spheres around a loudspeaker that stands far away. An illustration of the principle, not a calculation. */
 
 import * as THREE from 'three'
@@ -11,6 +12,8 @@ const PLACES: Dict = {
   hall: { from: [21.6, 2.42, -4.035], half: 0.47, wide: 1.25, step: 0.26, start: 24.9, end: 28 },
   theatre: { from: [43.8, 1.0, -16.62], half: 0.62, wide: 0.95, step: 0.19, start: 46.0, end: 48 },
 }
+/** seconds until the sound rests */
+const LONG = 7
 /* The sound is drawn as it would look on still water: a level sheet through the middle of the panel, with one bright line for every front */
 export class Soak {
   o: any
@@ -72,8 +75,17 @@ void main () {
     this.mesh.visible = false
     this.mesh.name = 'Soak'
   }
+  private time = 0
+  /** runs once and comes to rest softly. Returns whether the picture has to be drawn again */
   tick(dt) {
-    this.u.uRun.value = (this.u.uRun.value + dt * 1.15) % 1
+    if (this.time >= LONG) return false
+    this.time = Math.min(LONG, this.time + dt)
+    this.u.uRun.value = (1.15 * this.time * (1 - this.time / LONG / 2)) % 1
+    return true
+  }
+  /** the panel is closed: the next time it is played from the beginning */
+  rewind() {
+    this.time = 0
   }
   /** on: how visible, a, b, c: where the board, the core and the wall stand now */
   set(on, a, b, c) {
