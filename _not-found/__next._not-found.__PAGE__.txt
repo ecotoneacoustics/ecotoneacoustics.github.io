@@ -1,0 +1,27 @@
+2:"$Sreact.fragment"
+3:"/_next/static/chunks/2-w9rtvodn672.js"
+4:"/_next/static/chunks/0nou4j69cj0ex.js"
+5:"/_next/static/chunks/2957l1_21i_-n.js"
+6:"/_next/static/chunks/0nhdzlwwer8yd.js"
+7:I[39756,["$3","$4","$5","$6"],"default"]
+8:I[37457,["$3","$4","$5","$6"],"default"]
+d:I[97367,["$3","$4","$5","$6"],"OutletBoundary"]
+e:"$Sreact.suspense"
+11:"ViewportBoundary"
+12:I[97367,["$3","$4","$5","$6"],"$11"]
+13:"MetadataBoundary"
+14:I[97367,["$3","$4","$5","$6"],"$13"]
+15:I[27201,["$3","$4","$5","$6"],"IconMark"]
+a:X
+a:C
+b:X
+c:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[null,null,["$","$Ld",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@f"}]}]]}],"p":"$@10","v":null,"s":"$b"}}]]
+1:[["children",{"s":"/_not-found","h":64,"d":{"r":["$","$2","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}],"p":"$@9","v":"$a","s":"$b"},"c":"$Qc"}]]
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L12",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#2B2B2A"}]]}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Page not found | Khushnuma Enterprise"}],["$","meta","1",{"name":"description","content":"This page does not exist."}],["$","meta","2",{"name":"application-name","content":"Khushnuma Enterprise"}],["$","link","3",{"rel":"manifest","href":"/manifest.webmanifest"}],["$","meta","4",{"name":"robots","content":"noindex"}],["$","meta","5",{"name":"format-detection","content":"telephone=no"}],["$","meta","6",{"property":"og:title","content":"Page not found | Khushnuma Enterprise"}],["$","meta","7",{"property":"og:description","content":"This page does not exist."}],["$","meta","8",{"property":"og:site_name","content":"Khushnuma Enterprise"}],["$","meta","9",{"property":"og:locale","content":"en_IN"}],["$","meta","10",{"property":"og:type","content":"website"}],["$","meta","11",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","12",{"name":"twitter:title","content":"Page not found | Khushnuma Enterprise"}],["$","meta","13",{"name":"twitter:description","content":"This page does not exist."}],["$","link","14",{"rel":"icon","href":"/assets/images/khushnuma-icon.svg","type":"image/svg+xml"}],["$","link","15",{"rel":"icon","href":"/assets/images/khushnuma-icon.png","sizes":"180x180"}],["$","link","16",{"rel":"apple-touch-icon","href":"/assets/images/khushnuma-icon.png"}],["$","$L15","17",{}]]}]}],null]}],null]}],"p":"$@16","v":null,"s":"$b"}},"u":"$@17","b":"pKcccuatBRvFTtITiMmkh"}
+f:null
+17:true
+b:300
+b:C
+9:"$undefined"
+16:"$undefined"
+10:"$undefined"

@@ -1,6 +1,6 @@
 # Read by Netlify and Cloudflare Pages. Other hosts ignore this file.
 # The 3D files are asked for with a version (?v=...), so browsers may keep them for a year.
-# After changing one of them, run tools/make-offline.py: it writes a new version.
+# The version is made by the build (next.config.ts), nothing has to be done by hand.
 /assets/models/*
   Cache-Control: public, max-age=31536000, immutable
 /assets/light/*
@@ -17,18 +17,16 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/shell.json
   Cache-Control: public, max-age=31536000, immutable
-/assets/fonts/*
-  Cache-Control: public, max-age=31536000, immutable
 # Pictures: a week, then the browser looks for a new one
 /assets/images/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 # The recognition of the camera mode (VR page)
 /assets/ar/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
-# Libraries
-/vendor/*
-  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
-# The page, css and js are checked at every visit, so your changes are seen at once
+# Scripts, styles and fonts. Their names change with their content
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+# The pages are checked at every visit, so changes are seen at once
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
