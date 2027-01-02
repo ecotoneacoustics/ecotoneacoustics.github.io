@@ -234,7 +234,7 @@
 }
 .film .item-name {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0 16px;
   width: 100%;
@@ -258,10 +258,13 @@
   color: var(--pale);
   text-wrap: pretty;
 }
-.item-name .icon {
+.item-icon {
+  --icon: 30px;
+}
+.item-plus {
   transition: transform 0.6s var(--ease);
 }
-.now > .item-name .icon {
+.now > .item-name .item-plus {
   transform: rotate(135deg);
 }
 .film .item-name:focus-visible {

@@ -15,7 +15,7 @@ interface Item {
   rule: HTMLElement
   /** its point in a scene */
   mark: HTMLElement | null
-  /** upright screens: the words of a component stand in a field of their own, and the line ends on its upper edge */
+  /** upright screens: the words of a component stand in a field of their own, and the line ends above the first of them */
   field: HTMLElement | null
   parts: HTMLElement[]
   /** where the words stand on the screen */
@@ -129,7 +129,7 @@ export class Annotation {
     // measured once, for the words stand still while they are read, and again while they open and close
     if (!it.at || !b.walk) {
       const r = ((this.small && it.field) || it.rule).getBoundingClientRect()
-      it.at = { left: r.left, right: r.right, y: r.top + 0.5 }
+      it.at = { left: r.left, right: r.right, y: this.small && it.field ? this.above(it.field) : r.top + 0.5 }
     }
     const { at } = it
     const [, x, y] = spots
@@ -168,6 +168,10 @@ export class Annotation {
       if (on) e.style.transform = `translate3d(${numberOf(nx)}px, ${numberOf(ny)}px, 0) scale(${q.toFixed(3)})`
     })
   }
+  /** upright screens: the names stand at the foot of their field. Where the first of them begins, and the picture above it ends */
+  private above(field: HTMLElement): number {
+    return Math.max(field.getBoundingClientRect().top, field.firstElementChild!.getBoundingClientRect().top) + 0.5
+  }
   /** the dark below the words */
   private dark(v: number): void {
     const o = smooth(v).toFixed(3)
@@ -204,11 +208,11 @@ export class Annotation {
     for (const it of this.told) if (!told.includes(it)) it.mark!.style.visibility = 'hidden'
     if (this.told.length && !told.length) for (const t of this.threads) this.thread(t, null, 0, 0, 0)
     this.told = told
+    const end = told.length && this.small ? this.above(told[0].field!) - 12 : innerHeight - 16
     told.forEach((it, i) => {
       const [x, y, front] = spots.slice(1 + i * 3)
       const mark = it.mark!
       const r = it.rule.getBoundingClientRect()
-      const end = this.small ? it.field!.getBoundingClientRect().top - 12 : innerHeight - 16
       const much = smooth(this.legend.line.v * 1.5 - 0.25 * i)
       const on =
         front && much > 0.002 && x > 12 && x < innerWidth - 12 && y > 62 && y < end && (this.small || x > r.right + 20)

@@ -1,5 +1,6 @@
 /* The icons: one family (Tabler, MIT licence), one line width (.icon in the styles). Only the drawing inside the svg.
-   Each one is its own export, so a script takes along only what it uses. */
+   Each one is its own export, so a script takes along only what it uses.
+   Those at the end are our own, drawn in the same way: the ceilings, walls and floors of the rooms in the film. */
 
 export const adjustmentsHorizontal =
   '<path d="M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 6l8 0"/><path d="M16 6l4 0"/><path d="M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 12l2 0"/><path d="M10 12l10 0"/><path d="M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 18l11 0"/><path d="M19 18l1 0"/>'
@@ -73,3 +74,32 @@ export const wall =
 export const window =
   '<path d="M12 3c-3.866 0 -7 3.272 -7 7v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1 -1v-10c0 -3.728 -3.134 -7 -7 -7"/><path d="M5 13l14 0"/><path d="M12 3l0 18"/>'
 export const x = '<path d="M18 6l-12 12"/><path d="M6 6l12 12"/>'
+export const armchair =
+  '<path d="M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2"/><path d="M5 11v-5a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v5"/><path d="M6 19v2"/><path d="M18 19v2"/>'
+export const armchairWide =
+  '<path d="M5 10v-4a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v4"/><path d="M16 15v-2a3 3 0 1 1 3 3v3h-14v-3a3 3 0 1 1 3 -3v2"/><path d="M8 12h8"/><path d="M7 19v2"/><path d="M17 19v2"/>'
+export const deviceSpeaker =
+  '<path d="M5 5a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -14"/><path d="M9 14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M12 7l0 .01"/>'
+export const stack = '<path d="M12 4l-8 4l8 4l8 -4l-8 -4"/><path d="M4 12l8 4l8 -4"/><path d="M4 16l8 4l8 -4"/>'
+
+// ---- our own
+export const boards =
+  '<path d="M3 5h18v14h-18z"/><path d="M3 9.667h18"/><path d="M3 14.333h18"/><path d="M9 5v4.667"/><path d="M15 9.667v4.667"/><path d="M8 14.333v4.667"/>'
+export const ceilingBaffles =
+  '<path d="M3 4h18"/><path d="M4.5 4v13h3v-13"/><path d="M10.5 4v13h3v-13"/><path d="M16.5 4v13h3v-13"/>'
+export const ceilingDiscs =
+  '<path d="M3 4h18"/><path d="M7 4v7"/><path d="M17 4v11"/><path d="M2.5 12.5a4.5 1.7 0 1 0 9 0a4.5 1.7 0 1 0 -9 0"/><path d="M12.5 16.5a4.5 1.7 0 1 0 9 0a4.5 1.7 0 1 0 -9 0"/>'
+export const ceilingSlats =
+  '<path d="M3 4h18"/><path d="M7 4v5"/><path d="M17 4v5"/><path d="M3 9h18"/><path d="M4.5 13h15"/><path d="M6 17h12"/>'
+export const ceilingWaves =
+  '<path d="M3 4h18"/><path d="M3 10c3 0 3 3.5 6 3.5s3 -3.5 6 -3.5s3 3.5 6 3.5"/><path d="M3 16c3 0 3 3.5 6 3.5s3 -3.5 6 -3.5s3 3.5 6 3.5"/>'
+export const glassWall =
+  '<path d="M4 3h16v18h-16z"/><path d="M12 3v18"/><path d="M7 11l2 -2"/><path d="M15 15l2 -2"/><path d="M15 10l2 -2"/>'
+export const panelsFabric =
+  '<path d="M4 5l5 -2v16l-5 2z"/><path d="M12 4.5l4 -1.5v16l-4 1.5z"/><path d="M19 4l2 -.5v15.5l-2 .8z"/>'
+export const panelsSoft =
+  '<path d="M4 4h6v9h-6z"/><path d="M14 4h6v5h-6z"/><path d="M4 17h6v3h-6z"/><path d="M14 13h6v7h-6z"/>'
+export const panelPerforated =
+  '<path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1v-16a1 1 0 0 1 1 -1"/><path d="M9 8v.01"/><path d="M12 8v.01"/><path d="M15 8v.01"/><path d="M9 12v.01"/><path d="M12 12v.01"/><path d="M15 12v.01"/><path d="M9 16v.01"/><path d="M12 16v.01"/><path d="M15 16v.01"/>'
+export const wallSlats =
+  '<path d="M4 4v16"/><path d="M8 4v16"/><path d="M12 4v16"/><path d="M16 4v16"/><path d="M20 4v16"/>'

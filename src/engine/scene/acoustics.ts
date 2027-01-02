@@ -107,7 +107,7 @@ const mirrored = (o, m, names) => {
    Bare: wherever the sound meets concrete a new front springs back at the moment it arrives, so fronts from all sides cross each other.
    How many there are decides how much the picture costs: step (fewer, further apart), the list of bounces, and lines (how many of them run over seats and walls, worked out for every point of the picture).
    Finished: the fronts of one loudspeaker run through the hall one after the other, and nothing worth seeing comes back. */
-const [LEFT, RIGHT] = HALL.mouths
+const [LEFT] = HALL.mouths
 /** a front that springs back from a hard surface: where, which way, how strong and how far. It starts when the first sound has reached this place */
 const bounce = (at: number[], look: number[], gain: number, far: number) => ({
   at,
@@ -117,42 +117,36 @@ const bounce = (at: number[], look: number[], gain: number, far: number) => ({
   wide: [66, 60],
   group: 1,
   turns: 1,
-  wait: Math.min(...[LEFT, RIGHT].map((m) => Math.hypot(...m.at.map((v, c) => v - at[c])))),
+  wait: Math.hypot(...LEFT.at.map((v, c) => v - at[c])),
 })
 const BARE = {
     ...HALL,
-    step: 3.4,
+    step: 5.6,
     crisp: true,
-    lines: 4,
+    lines: 2,
     room: [-2.43, 27.95, 0.1, 12, -18.4, 8.9],
     top: '8.55',
-    mouths: [
-      { ...LEFT, far: 30 },
-      { ...RIGHT, far: 24, gain: 0.8 },
-    ],
+    mouths: [{ ...LEFT, far: 30 }],
     echoes: [],
     paths: [],
+    // one front from each of three surfaces is enough to see that the sound comes back. More of them cover the hall, and every one costs time
     more: [
       // the wall on the right
       bounce([27.9, 4.6, -5.4], [-1, -0.05, 0.1], 1, 20),
-      bounce([25.8, 4.2, -12.6], [-1, 0, 0.25], 1, 18),
       // the ceiling
-      bounce([8.6, 8.5, -11.5], [0.25, -1, 0.1], 0.9, 13),
-      bounce([15, 8.5, -8.6], [-0.2, -1, 0.1], 0.95, 14),
+      bounce([13, 8.5, -9.6], [-0.1, -1, 0.1], 0.95, 13),
       // the wall behind the stage
-      bounce([9.5, 4.4, -18.3], [0.85, 0.1, 0.5], 0.9, 15),
-      bounce([18.6, 5.2, -18.3], [-0.85, 0.05, 0.5], 0.9, 15),
-      // the floor, and the wall on the left
-      bounce([12.4, 0.2, -6.2], [0.15, 1, 0.1], 0.8, 11),
-      bounce([-2.4, 5, -7], [1, 0, -0.1], 0.9, 18),
+      bounce([9.5, 4.4, -18.3], [0.85, 0.1, 0.5], 0.85, 15),
     ],
   },
   FINISHED = { ...HALL, step: 2.8, mouths: [{ ...LEFT, far: 30 }], echoes: [], paths: [] }
-/** long: seconds until the waves rest, way: metres the first front has come by then */
+/** long: seconds until the waves rest, from: metres the first front has come at the beginning, so something is seen at once, way: metres it has come at the end. Both halves run at the same calm speed */
 const SIDES = [
-  { place: BARE, long: 7.5, way: 58 },
-  { place: FINISHED, long: 5.5, way: 27.6 },
+  { place: BARE, long: 11, from: 4, way: 33 },
+  { place: FINISHED, long: 9, from: 4, way: 27.6 },
 ]
+/** how the waves come to rest: 1 = they stop at once, 2 = quick at first and slower all the time */
+const REST = 1.4
 /** seconds until the waves of every other place rest */
 const LONG = 5
 /** a half begins when this much of it is seen */
@@ -520,9 +514,9 @@ export class Acoustics {
     this.sides.forEach((side, i) => {
       side.mesh.visible = false
       if (i !== half) return
-      const { long, way } = SIDES[i],
-        left = 1 - this.time[i] / long,
-        reach = way * (1 - left * left) // quick at first, then it comes to rest
+      const { long, from, way } = SIDES[i],
+        left = Math.max(0, 1 - this.time[i] / long),
+        reach = way - (way - from) * left ** REST
       side.phase = reach % side.o.step
       side.set({ ...s, reach, gap: 1, paths: 0 })
     })

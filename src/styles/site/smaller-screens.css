@@ -390,7 +390,7 @@
     max-width: 34rem;
     translate: none;
   }
-  /* a scene: the names stand below the picture, and once more beside their points */
+  /* a scene: the names stand at the foot of the picture, right above the bar, and once more beside their points */
   .film .focus {
     left: 0;
     right: 0;
@@ -398,11 +398,15 @@
     bottom: 76px;
     width: auto;
     height: calc(var(--view) * 0.41);
-    align-content: start;
+    align-content: safe end;
     padding: 14px var(--side) 0;
   }
   .film .item-name {
+    gap: 0 14px;
     padding: 10px 0 13px;
+  }
+  .item-icon {
+    --icon: 26px;
   }
   .item-name b {
     font-size: clamp(1.15rem, 4.9vw, 1.6rem);
@@ -474,6 +478,13 @@
       rgba(9, 9, 9, 0.62) 50%,
       rgba(9, 9, 9, 0) 68%
     );
+  }
+  /* only the names are there, at the foot: the dark below them stays lower, and more of the room is seen */
+  .told-left {
+    transition: translate 0.9s var(--ease);
+  }
+  .film:has(.focus.on:not(.reading)) .told-left {
+    translate: 0 11%;
   }
   .film .steps {
     font-size: 0.76rem;
@@ -1075,7 +1086,19 @@
   .film .focus {
     top: 58px;
     bottom: 6px;
+    align-content: safe end;
     width: min(23rem, 40vw);
+  }
+  .film .item-name {
+    gap: 0 12px;
+    padding: 9px 0 12px;
+  }
+  .item-icon {
+    --icon: 24px;
+  }
+  .item-line {
+    padding-top: 3px;
+    font-size: 0.875rem;
   }
   /* while the details are open, the other names make room for them */
   .film .focus-items:has(.beat.open) .item:not(.now) {
