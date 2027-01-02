@@ -1,19 +1,20 @@
-/* The film, in three reels that follow each other without a gap: 1 the auditorium and the home theatre, 2 the office, 3 the classroom (one file each). A reel is one GSAP timeline, moved by the scroll bar.
-   One second on a timeline is one step of scrolling. A reel changes its own set of numbers (lamps, building progress, sound) and its texts;
-   the camera reads the same clock. The numbers of the reel on screen are copied into filmStore.state, from which the picture is drawn.
-   Between two reels the camera stands before the model of all rooms (zoom.ts), so the last picture of one is the first of the next. */
+/* The film in four reels: 1 the auditorium, which is scrolled, and the three rooms that one goes into when one chooses them: 2 the office, 3 the classroom, 4 the mini theatre (one file each).
+   A reel is one GSAP timeline. Reel 1 is moved by the scroll bar: one second on its timeline is one step of scrolling. The clock of a room runs by itself (film-page.ts).
+   A reel changes its own set of numbers (lamps, building progress, sound) and its texts; the camera reads the same clock. The numbers of the reel on screen are copied into filmStore.state, from which the picture is drawn.
+   Reel 1 ends before the model of all rooms (zoom.ts), and every room begins there, so the last picture of one is the first of the next. */
 
 import { gsap } from '@/lib/gsap'
 import { createFilmState, type FilmState } from '@/engine/film/state'
 import { auditorium } from '@/features/film/reels/auditorium'
 import { classroom } from '@/features/film/reels/classroom'
 import { office } from '@/features/film/reels/office'
+import { theatre } from '@/features/film/reels/theatre'
 import type { Reel } from '@/features/film/reels/types'
 import { filmTexts } from '@/features/film/texts'
 
-/** the three reels for one visit of the page. Each has its own numbers, so they start from the beginning every time */
+/** the four reels for one visit of the page. Each has its own numbers, so they start from the beginning every time */
 export const createReels = (): Reel[] =>
-  [auditorium, office, classroom].map((plan, k) => ({
+  [auditorium, office, classroom, theatre].map((plan, k) => ({
     ...plan,
     i: k + 1,
     s: createFilmState({
@@ -43,7 +44,7 @@ export const drawBlueprint = (S: FilmState, speed = 1): gsap.core.Timeline =>
     .to(S, { planLight: 1, duration: 1.8 }, 5.6)
     .timeScale(speed)
 
-/** builds the timeline of one reel, if that has not happened yet. film.time(t) is the clock of the reel. Office and classroom begin with the way into the room, before 0 on their clock.
+/** builds the timeline of one reel, if that has not happened yet. film.time(t) is the clock of the reel. The rooms begin with the way into them, before 0 on their clock.
       GSAP knows no times below 0, so there everything is moved along by `early` */
 export function buildReel(r: Reel): Reel {
   if (!r.film) {

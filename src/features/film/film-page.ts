@@ -1,6 +1,7 @@
 /* Starts the landing page: loading, scrolling, the film, and the links into it.
-   The film has three reels (reels/) that follow each other in one scroll: the hall is built out of the drawing, auditorium and home theatre are told, the camera rises to all rooms,
-   goes down into the office, rises, goes down into the classroom, rises. The scroll bar moves everything, also the ways from room to room. */
+   The film is one scroll: the hall is built out of the drawing, told, shown without its finish and left through the passage. Before the entrance of the mini theatre the camera rises, all rooms are seen from outside, and the page goes on below.
+   Nobody is led through the small rooms. One goes into the mini theatre, the office or the classroom by choosing it (enter), its clock runs by itself, and one comes back to the picture of all rooms (leave), from where the scroll goes on.
+   What can be looked at from close by in a room is in features/film/legend.ts. */
 
 import { gsap, ScrollTrigger } from '@/lib/gsap'
 import { $, $$, easeInOut } from '@/lib/dom'
@@ -23,6 +24,8 @@ import { playIntro } from '@/features/film/intro'
 import { Legend } from '@/features/film/legend'
 import { Pace } from '@/features/film/pace'
 import { buildReel, createReels } from '@/features/film/reels'
+import { rooms as roomOf, told } from '@/features/film/reels/marks'
+import { WALL } from '@/features/film/reels/office'
 import type { Need, Reel } from '@/features/film/reels/types'
 import { MODEL, STILL, WAY } from '@/features/film/zoom'
 import { toggleMenu } from '@/features/navigation/header'
@@ -31,17 +34,19 @@ import { beginOpening, openWithPicture } from '@/features/opening/opening'
 import { canPlayFilm } from '@/features/opening/first-paint'
 import { jumpTo, smooth as scroller, startSmoothScroll } from '@/features/scroll/smooth-scroll'
 
-const NAMES = ['', 'the auditorium and mini theatre', 'the office', 'the classroom']
-/** where the way into a room ends when a link leads there */
-const ARRIVE = 0.3
+const NAMES = ['', 'the auditorium', 'the office', 'the classroom', 'the mini theatre']
+/** which piece of the model a reel plays in */
+const PIECE = [0, 0, 2, 3, 1]
+/** a turn of the wheel or a swipe of this many pixels leads out of a room */
+const PUSH = 90
 
 /** the numbers of the picture on the way out of a room: S = where it began, p = how far it is, at = how deep in the room, now = clock of its reel */
-function wayOutNumbers(S: FilmState, p: number, at: number, now: number): any {
+function wayOutNumbers(S: FilmState, p: number, at: number): any {
   const T: any = MODEL
   const plain: any = createFilmState(T)
   const from: any = S
   const s: any = { ...S }
-  const into = S.reel === 1 ? (now > filmTime(17.15, 1) ? 1 : 0) : S.reel
+  const into = PIECE[S.reel]
   const k = smooth(clamp(p / 0.45))
   for (const n in plain) if (typeof plain[n] === 'number') s[n] = lerp(from[n], plain[n], k)
   for (const n of ['cutaway', 'model', 'hallOn', 'theatre', 'office', 'classroom']) s[n] = T[n]
@@ -67,6 +72,8 @@ function wayOutNumbers(S: FilmState, p: number, at: number, now: number): any {
 export function mountFilm(scope: Scope): void {
   const html = document.documentElement
   const filmOn = canPlayFilm()
+  /** there is no 3D here, or it failed: the same page with pictures */
+  let flat = !filmOn
   if (filmOn) html.classList.add('film')
   scope.end(() => html.classList.remove('film', 'drawn-here'))
   const worker = filmOn ? startFilmWorker() : null // the 3D begins to load right away
@@ -77,33 +84,36 @@ export function mountFilm(scope: Scope): void {
   const hall: HTMLElement = $('.hall')
   const have: Record<Need, boolean> = { ready: false, shell: false, rooms: false, ways: false }
   const reels = createReels()
-  const clock = new FilmClock(reels, hall)
-  const { film, stops, total } = clock
+  const clock = new FilmClock(reels[0], hall)
+  const { film, stop, total } = clock
   const curtain = new Curtain(scope)
   const list = new ChapterList(scope)
   const halves = new Comparison(scope, hall)
   scope.end(() => reels.forEach((r) => r.film?.kill()))
 
   let stage: FilmStage | null = null
-  let pace: any = null
-  let gates: any = null
-  let words: any = null
-  let legend: any = null
+  let pace: Pace | null = null
+  let gates: Gates | null = null
+  let words: Annotation | null = null
+  let legend: Legend | null = null
   /** the reel on screen, or none when a page covers the picture */
   let reel: Reel | null = null
   /** the time on its clock */
   let now = 0
+  /** the room one has gone into, and its clock. While it is open the page stands still */
+  let room: Reel | null = null
+  const roomClock = { t: 0 }
   /** pictures drawn so far */
   let drawn = 0
   let started = false
-  /** on the way into a room or out of it, without the scroll bar */
+  /** on the way into a room or out of it */
   let busy = false
   let flight: { numbers(): object } | null = null
   /** the keyboard was used last */
   let keys = false
 
   // ---------------------------------------------------------------- scrolling
-  const wish = (id: string) => (filmOn ? clock.wish(id) : null)
+  const wish = (id: string) => (flat ? null : clock.wish(id))
   const placeOf = (id: string): number | null => {
     const g = wish(id)
     if (g !== null) return clock.yOf(g)
@@ -122,17 +132,16 @@ export function mountFilm(scope: Scope): void {
     const since = performance.now()
     while (wanted() && drawn < n + 3 && performance.now() - since < 1500) await scope.wait(30)
   }
-  /** waits until everything has arrived that the film needs at a place */
-  const loaded = async (g: number) => {
-    const r = clock.reelAt(g)
-    const t = clock.timeAt(r, g)
-    const needs = r.gates.filter((q) => q[0] < t)
+  /** waits until everything has arrived that the film needs at a place, or a room */
+  const loaded = async (g: number, r = clock.reel) => {
+    const needs = r.gates.filter((q) => q[0] < g)
     while (stage && needs.some((q) => !have[q[1]])) await scope.wait(60)
-    r.limit = Math.max(r.limit, t)
+    r.limit = Math.max(r.limit, g)
   }
   const dark = async (where: () => number | null) => {
     if (pace) pace.cutting = true // the browser may move the page as well (back button): this way goes first
     await curtain.close(0.34)
+    quit()
     const y = where()
     if (y !== null) {
       if (y < film.b) await loaded(clock.gOf(y))
@@ -148,26 +157,27 @@ export function mountFilm(scope: Scope): void {
   }
   /** the scroll bar was pulled, or something else made the page jump: go dark until it rests, and come back there */
   const cut = async () => {
-    pace.cutting = true
+    pace!.cutting = true
     await curtain.close(0.24)
-    while (performance.now() - pace.native < 170) await scope.wait(40)
+    while (performance.now() - pace!.native < 170) await scope.wait(40)
     if (clock.inside()) await loaded(clock.gOf(scrollY))
-    pace.fresh = true
+    pace!.fresh = true
     await shown(() => clock.inside())
-    pace.cutting = false
+    pace!.cutting = false
     curtain.open(0.1)
   }
   async function go(y: number | null, quick = false, wanted = () => true) {
     if (y === null) return
     const { lenis } = scroller
     const far = Math.abs(y - scrollY) / innerHeight
-    const steps = filmOn && clock.inside() && y < film.b + 1 ? Math.abs(clock.gOf(y) - clock.gOf(scrollY)) : 0
-    if (quick) jump(y)
+    const steps = !flat && clock.inside() && y < film.b + 1 ? Math.abs(clock.gOf(y) - clock.gOf(scrollY)) : 0
+    if (room) await dark(() => y)
+    else if (quick) jump(y)
     else if (device.reduced || !lenis) scrollTo({ top: y, behavior: device.reduced ? 'instant' : 'smooth' })
     else if (far > 9 || steps > 2.6) await dark(() => (wanted() ? y : null))
     else if (steps) {
       // about the pace of the film
-      pace.auto = true
+      pace!.auto = true
       lenis.scrollTo(y, {
         duration: Math.max(1.1, steps * 1.25),
         easing: (t) => 0.5 - Math.cos(Math.PI * t) / 2,
@@ -181,82 +191,195 @@ export function mountFilm(scope: Scope): void {
     $('#said').textContent = text
   }
   /** what the browser keeps of the place one leaves, for its back button and when the page is loaded again */
-  const here = () => (!filmOn || !started ? null : clock.inside() ? { g: clock.gOf(scrollY) } : { y: scrollY })
+  const here = () =>
+    flat || !started ? null : clock.inside() ? { g: clock.gOf(scrollY), room: room?.id } : { y: scrollY }
   const note = () => {
     const place = here()
     if (place) history.replaceState(place, '')
   }
-  /** the way into office or classroom moves the scroll bar itself, so the visitor can take over at any moment */
-  const land = (i: number) => {
-    pace.auto = true
-    scroller.lenis!.scrollTo(clock.yOf(clock.at(i, ARRIVE)), {
-      duration: 3.2,
-      easing: (t) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t)),
-      lock: false,
-      force: true,
-    })
+  /** the clock of the room that is open goes on to a time, or back */
+  const play = (to: number, duration = Math.abs(to - roomClock.t) * 1.05, ease = 'sine.inOut') => {
+    gsap.killTweensOf(roomClock)
+    return scope.hold(gsap.to(roomClock, { t: to, duration, ease }))
   }
-  /** into a room. All three stops before the model show the same picture, so from any of them the way into any room is one flight. From everywhere else the picture goes dark first */
-  async function enter(i: number) {
+  /** the room is there, at a time on its clock. The page stands still while it is open */
+  function open(r: Reel, t: number) {
+    scroller.lenis!.stop()
+    buildReel(r)
+    roomClock.t = t
+    room = r
+    r.box!.classList.add('on')
+    html.classList.add('in-room')
+  }
+  /** the room is closed at once: behind the curtain, or after the flight out of it */
+  function quit() {
+    if (!room) return
+    legend!.end()
+    gsap.killTweensOf(roomClock)
+    room.box!.classList.remove('on')
+    html.classList.remove('in-room')
+    room = null
+    pace!.fresh = true
+    scroller.lenis!.start()
+  }
+  /** Into a room, by way of the picture of all rooms: from there it is one flight. From everywhere else the picture goes dark first. tell: what to look at there */
+  async function enter(i: number, tell: string | null = null) {
+    const r = reels[i - 1]
+    if (room === r) return show(tell)
     busy = true
-    gates.held = true
-    const s = clock.stopNear()
-    const off = clock.gOf(scrollY) - stops[s]
-    const here = clock.inside() && Math.abs(off) <= STILL / 2 + 0.02
-    const begin = stops[i - 2]
-    if (i === 1) await dark(() => clock.yOf(wish('auditorium')!))
-    else if (!here) await dark(() => clock.yOf(begin))
-    else if (s !== i - 2) {
-      await scope.hold(gsap.to('.gates', { opacity: 0, duration: 0.25, ease: 'power1.out' }))
-      jump(clock.yOf(begin + clamp(off, -STILL / 2, STILL / 2)))
-      gsap.to('.gates', { opacity: 1, duration: 0.25, clearProps: 'opacity' })
-    }
-    $(i === 1 ? '#opening' : '#' + ROOMS[i]).focus({ preventScroll: true })
-    say(`You are in ${NAMES[i]}. Scroll to move through it. Escape leads back to all rooms.`)
-    gates.held = false
-    gates.point(-1)
+    gates!.held = true
+    const y = clock.yOf(stop)
+    if (!room && scrollY > y && scrollY < film.b + film.h * 0.9) {
+      // the page below is already on its way over the picture: it goes down again first
+      scroller.lenis!.scrollTo(y, { duration: 0.5, easing: easeInOut, force: true })
+      await scope.wait(540)
+      pace!.fresh = true
+    } else if (room || !clock.atStop()) await dark(() => clock.yOf(stop))
+    await loaded(r.to, r)
+    open(r, r.from)
+    r.box!.focus({ preventScroll: true })
+    say(`You are in ${NAMES[i]}. Choose what to look at. Scroll or press Escape to go back to all rooms.`)
+    gates!.held = false
+    gates!.point(-1)
+    gates!.seen(ROOMS[i])
+    still = performance.now()
     busy = false
-    if (i > 1) land(i)
+    // the camera goes down into the room, then the room is completed
+    gsap.to(roomClock, {
+      t: 0,
+      duration: 2.7,
+      ease: 'sine.in',
+      onComplete: () => void gsap.to(roomClock, { t: r.rest, duration: 2.5, ease: 'sine.out' }),
+    })
+    if (!tell) return
+    while (room === r && !busy && roomClock.t < 1) await scope.wait(60)
+    if (room === r && !busy) show(tell)
   }
-  /** out of a room, from any place in it, to the next stop before the model: the room goes back to how it stands in the model while the camera rises out of it. This one runs by itself, it takes two seconds */
+  /** something in the room that is open, or null: all of it */
+  async function show(tell: string | null) {
+    const { rest } = room!
+    if (tell === 'partition') {
+      legend!.close()
+      return void play(WALL.shut)
+    }
+    if (!tell) legend!.close()
+    if (roomClock.t > rest! + 0.01) await play(rest!, 1)
+    if (tell) legend!.open(beat(tell))
+  }
+  /** the buttons around the movable wall */
+  const wall: Record<string, () => void> = {
+    partition: () => void play(WALL.shut),
+    divider: () => void play(WALL.near),
+    async rest() {
+      await play(WALL.back)
+      roomClock.t = room!.rest! // the picture is the same as before the wall came out
+    },
+  }
+  for (const b of $$('[data-play]')) scope.on(b, 'click', () => room && !busy && wall[b.dataset.play!]())
+  /** one step back, for the wheel, a swipe, and the keys that scroll: what is open closes, then the room is left */
+  function back(way: number) {
+    if (!room || busy || performance.now() - still < 700) return
+    still = performance.now()
+    if (legend!.on) return legend!.close()
+    if (roomClock.t > room.rest! + 0.3) {
+      // the movable wall: on to the next picture of it, or back
+      const near = roomClock.t > (WALL.shut + WALL.near) / 2
+      if (way > 0) return near ? wall.rest() : wall.divider()
+      return void (near ? play(WALL.shut) : play(room.rest!))
+    }
+    if (roomClock.t > -WAY * 0.4) void travel('spaces')
+  }
+  /** when something was done last. What a wheel or a finger still sends after that does not count */
+  let still = 0
+  /** Out of a room, or out of the hall, to the picture of all rooms: the room goes back to how it stands in the model while the camera rises out of it. This runs by itself, it takes two seconds */
   async function leave() {
     const r = reel!
     const S = { ...filmStore.state }
     const view = $('.view', r.box!)
-    const hidden = S.passage || S.shell || S.strip || !have.rooms || (r.i === 1 && now < 1)
+    const hidden = !!(S.passage || S.shell || S.strip || !have.rooms || (r.i === 1 && now < 1))
     const at = S.model > 0 ? S.dive : 1
-    const end = () => clock.yOf(stops[r.i - 1])
-    const fading = [view, '.told'] as any
+    const end = () => clock.yOf(stop)
+    const fading = [view, '.told', `.veil-${r.id} .shade-corner`] as any
     busy = true
     list.toggle(false)
     scroller.lenis!.stop()
+    gsap.killTweensOf(roomClock)
     gsap.to(fading, { opacity: 0, duration: 0.24, ease: 'power1.out' })
     if (hidden) await dark(end)
     else {
       const f = { p: 0 }
-      flight = { numbers: () => wayOutNumbers(S, f.p, at, now) }
+      flight = { numbers: () => wayOutNumbers(S, f.p, at) }
       if (at > 0.02) await scope.hold(gsap.to(f, { p: 1, duration: 0.5 + 1.7 * at, ease: 'none' }))
+      quit()
+      scroller.lenis!.stop()
       jump(end())
       await scope.wait(40)
       flight = null
     }
     gsap.killTweensOf(fading, 'opacity')
-    gsap.set(fading, { clearProps: 'opacity' })
+    gsap.set([view, '.told'], { clearProps: 'opacity' })
     busy = false
-    say('All rooms from outside. Scroll on, or choose a room.')
+    say('All rooms from outside. Choose a room, or scroll on.')
     if (keys) $(`[data-gate=${ROOMS[r.i]}]`).focus({ preventScroll: true })
     await rest()
   }
   /** the wheel of a trackpad goes on for a moment after the hand has left it. It should not push the picture away again */
   let wheel = 0
+  let pushed = 0
+  /** something that scrolls by itself, like long words on a small screen */
+  const scrolls = (e: Event) => {
+    const field = (e.target as Element).closest?.('[data-lenis-prevent]')
+    const box = field && (field.querySelector('.focus-words') ?? field)
+    return !!box && box.scrollHeight > box.clientHeight + 1
+  }
   scope.on(
     window,
     'wheel',
-    () => {
+    (e) => {
+      const since = performance.now() - wheel
       wheel = performance.now()
+      if (!room || e.ctrlKey) return
+      if (scrolls(e)) return
+      if (e.cancelable) e.preventDefault()
+      if (since > 180) pushed = 0
+      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return
+      // a wheel that is still running out after the last step does not do the next one
+      if (wheel - still < 700) still = Math.max(still, wheel - 480)
+      pushed += e.deltaY * (e.deltaMode === 1 ? 32 : 1)
+      if (Math.abs(pushed) < PUSH) return
+      back(pushed)
+      pushed = 0
+    },
+    { passive: false },
+  )
+  let finger: number | null = null
+  scope.on(
+    window,
+    'touchstart',
+    (e) => {
+      finger = room && e.touches.length === 1 && !scrolls(e) ? e.touches[0].clientY : null
     },
     { passive: true },
   )
+  scope.on(
+    window,
+    'touchend',
+    (e) => {
+      if (finger === null) return
+      const way = finger - e.changedTouches[0].clientY
+      finger = null
+      if (Math.abs(way) > PUSH * 0.7) back(way)
+    },
+    { passive: true },
+  )
+  scope.on(window, 'keydown', (e) => {
+    if (!room || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || scrolls(e)) return
+    const way = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1, Home: -1, End: 1 }[e.key as string]
+    if (!way || (e.target as Element).closest('input, .where') || (e.key === ' ' && e.target.closest('a, button')))
+      return
+    e.preventDefault()
+    back(way)
+  })
   const rest = async () => {
     const { lenis } = scroller
     if (device.touch) return lenis!.start()
@@ -266,8 +389,7 @@ export function mountFilm(scope: Scope): void {
     lenis!.start()
   }
   /** is the camera inside a room, or on the way in or out? */
-  const inside = () =>
-    !!reel && !busy && (reel.i > 1 || now > 0.95) && now > reel.from + STILL / 2 && now < reel.out + WAY
+  const inside = () => !!reel && !busy && (reel === room ? now > -WAY + 0.05 : now > 0.95 && now < reel.out)
   /** follows a link, or the browser's back button. place: where one was before */
   let next: [string, boolean, any] | null = null
   async function travel(id: string, push = true, place: any = null): Promise<void> {
@@ -279,12 +401,27 @@ export function mountFilm(scope: Scope): void {
       note()
       if (location.hash !== '#' + id) history.pushState({}, '', '#' + id)
     }
-    const i = ROOMS.indexOf(id)
-    if (place?.g !== undefined) await go(clock.yOf(place.g))
+    const open3d = !flat && !!scroller.lenis
+    const part = told[id]
+    const i = roomOf[id] ?? (part ? beat(part).reel : 0)
+    if (place?.room) await enter(ROOMS.indexOf(place.room))
+    else if (place?.g !== undefined)
+      await (room && Math.abs(place.g - stop) < STILL / 2 ? leave() : go(clock.yOf(place.g)))
     else if (place?.y !== undefined) await go(place.y)
-    else if (filmOn && scroller.lenis && i > 0) await enter(i)
-    else if (filmOn && scroller.lenis && id === 'spaces' && inside()) await leave()
-    else await go(placeOf(id || 'home'))
+    else if (open3d && i > 1) await enter(i, id === 'partition' ? id : part)
+    else if (open3d && part) {
+      // in the hall: to where it stands finished, then to the component
+      if (room || Math.abs(clock.gOf(scrollY) - clock.wish('hall')!) > 0.3 || !clock.inside())
+        await go(clock.yOf(wish('hall')!))
+      const since = performance.now()
+      while (Math.abs(now - clock.wish('hall')!) > 0.06 && performance.now() - since < 4000) await scope.wait(60)
+      if (!room && reel?.i === 1) legend!.open(beat(part))
+    } else if (open3d && id === 'spaces' && inside()) await leave()
+    else {
+      if (flat && i > 1) $$('.room').forEach((e) => e.classList.toggle('chosen', e.id === reels[i - 1].id))
+      if (!room && legend?.on) legend.close()
+      await go(placeOf(part && flat ? 'in-' + part : id || 'home'))
+    }
     if (next && !busy) {
       const n = next
       next = null
@@ -295,7 +432,7 @@ export function mountFilm(scope: Scope): void {
     const a = e.target.closest('a[href^="#"]')
     if (!a || e.metaKey || e.ctrlKey) return
     const id = a.getAttribute('href').slice(1)
-    if (placeOf(id) === null) return
+    if (placeOf(id) === null && !roomOf[id] && !told[id]) return
     e.preventDefault()
     toggleMenu(false)
     void travel(id)
@@ -321,11 +458,9 @@ export function mountFilm(scope: Scope): void {
     (e) => {
       keys = true
       if (e.key !== 'Escape') return
-      if (legend?.on) {
-        const { knob } = legend.parts.get(legend.on)
-        legend.close()
-        knob.focus({ preventScroll: true })
-      } else if (inside() && !list.isOpen && !$('#menu').classList.contains('open')) void travel('spaces')
+      if (list.isOpen || $('#menu').classList.contains('open')) return
+      if (legend?.on) legend.close()
+      else if (inside()) void travel('spaces')
     },
     { capture: true },
   )
@@ -341,9 +476,10 @@ export function mountFilm(scope: Scope): void {
   // ---------------------------------------------------------------- the film
   /** no 3D here: the same page with pictures */
   function stillPage() {
+    flat = true
     void opening.open()
-    html.classList.remove('film', 'drawn-here')
-    $$('.chapter, .chapter *, .shade, .steps, .divider, .gates').forEach((e) => e.removeAttribute('style'))
+    html.classList.remove('film', 'drawn-here', 'in-room')
+    $$('.chapter, .chapter *, .shade, .steps, .divider, .gates, .gates *').forEach((e) => e.removeAttribute('style'))
     ScrollTrigger.refresh()
   }
   function glide() {
@@ -355,9 +491,8 @@ export function mountFilm(scope: Scope): void {
       total,
       cut,
       hold: () => {
-        const r = reel || clock.reelAt(pace.g)
-        const q = r.gates.find((q) => !have[q[1]])
-        return q ? r.at + q[0] - r.from : total
+        const q = reels[0].gates.find((q) => !have[q[1]])
+        return q ? q[0] : total
       },
     })
   }
@@ -368,8 +503,8 @@ export function mountFilm(scope: Scope): void {
     let y = 0
     let over = 1
     let moved = false
-    const from = beat('hall-ceiling')
-    const to = beat('hall-walls')
+    /** the components on which the light follows the mouse */
+    const LIT = ['hall-ceiling', 'hall-walls']
     scope.on(
       window,
       'pointermove',
@@ -388,7 +523,7 @@ export function mountFilm(scope: Scope): void {
     scope.tick(() => {
       if (!moved || !reel) return
       moved = false
-      const on = reel.i === 1 && now > from && now < to
+      const on = !!legend?.on && legend.part < 0 && LIT.includes(legend.on.id)
       stage.lean(x, y, over)
       stage.point(on ? x : 9, on ? -y : 9)
     })
@@ -433,17 +568,13 @@ export function mountFilm(scope: Scope): void {
       },
       { passive: true },
     )
-    words = new Annotation(scope, $('.told'))
     legend = new Legend(scope, say)
-    words.press = (b: any, i: number) => {
-      if (i < 0) legend.open(b)
-      else legend.pick(i)
-    }
+    words = new Annotation(scope, $('.told'), legend)
     gates = new Gates(scope, $('.gates'))
     // with the keyboard one gets to the names from anywhere on the page, and the picture follows
     scope.on($('.gates'), 'focusin', () => {
-      if (keys && !busy && !gates.live)
-        void go(clock.yOf(stops[clock.stopNear()]), false, () => $('.gates').contains(document.activeElement))
+      if (keys && !busy && !gates!.live)
+        void go(clock.yOf(stop), false, () => $('.gates').contains(document.activeElement))
     })
     const bars = scope.put(document.createElement('i')) // as high as the screen with the bars of the browser out
     bars.style.cssText =
@@ -452,16 +583,16 @@ export function mountFilm(scope: Scope): void {
     scope.on(window, 'resize', () => {
       if (innerHeight === high) return
       high = innerHeight
-      words.size()
-      gates.size()
+      words!.size()
+      gates!.size()
     }) // the bars came or went: the words stand at another height, the picture stays
     const size = () => {
       const back = innerWidth !== width ? placed : null
       width = innerWidth // the phone was turned: the page has another length now, but the visitor stays at the same place
       S.size(...exactSize(hall))
-      words.size()
-      gates.size()
-      S.fit(words.tops(hall.clientHeight, Math.max(0, $('.view').offsetHeight - bars.offsetHeight)))
+      words!.size()
+      gates!.size()
+      S.fit(words!.tops(hall.clientHeight, Math.max(0, $('.view').offsetHeight - bars.offsetHeight)))
       clock.measure()
       if (back) {
         settle(back)
@@ -470,34 +601,38 @@ export function mountFilm(scope: Scope): void {
     }
     for (const r of reels) {
       r.box = document.getElementById(r.id)
-      r.box!.style.setProperty('--steps', (r.to - r.from).toFixed(3))
-      r.limit = Math.max(r.from, r.gates[0][0])
-    } // the page is as long as the film
-    buildReel(clock.reel(1))
+      r.limit = r.i === 1 ? r.gates[0][0] : r.from
+    }
+    reels[0].box!.style.setProperty('--steps', total.toFixed(3)) // the page is as long as the film
+    buildReel(reels[0])
     size()
     S.onDraw = (cut: number, spots: any, points: any) => {
       drawn++
       halves.seam(cut)
-      if (reel) words.draw(spots, reel.i, now, filmStore.state.near, filmStore.state.part)
-      gates.draw(points, reel ? filmStore.state.names : 0, filmStore.state.dive === 0)
+      const s = filmStore.state
+      if (reel) words!.draw(spots, reel.i, now, flight ? 0 : s.legend * (1 - s.near), flight ? 0 : s.near)
+      gates!.draw(points, reel ? s.names : 0, s.dive === 0)
     }
-    scope.after(document.fonts.ready, () => words.size())
+    scope.after(document.fonts.ready, () => {
+      words!.size()
+      gates!.size()
+    })
     scope.size(hall, size)
     scope.watch(new ResizeObserver(clock.measure)).observe(document.body)
     ScrollTrigger.addEventListener('refresh', clock.measure)
     scope.end(() => ScrollTrigger.removeEventListener('refresh', clock.measure))
-    const chapters = () => list.update(reel, now, scrollY < film.b + 2 && !flight)
-    let g = 0
+    const chapters = () => list.update(reel, now, scrollY < film.b + 2 && !flight, legend!.on?.id ?? null)
     /** another reel, or none when a page covers the film. The one before it is left at its end or at its beginning, so none of its words stay */
     const turn = (r: Reel | null) => {
-      if (reel) reel.film!.time(r && r.i < reel.i ? reel.from : reel.to)
+      if (reel) reel.film!.time(reel.i > 1 ? reel.from : reel.to)
       reel = r
       hall.classList.toggle('asleep', !r)
       for (const q of reels) $('.veil-' + q.id).style.visibility = q === r ? 'visible' : 'hidden'
       if (!r) {
         chapters()
-        words.clear()
-        gates.draw(null, 0)
+        legend!.end()
+        words!.draw([], 0, 0, 0, 0)
+        gates!.draw(null, 0)
         return
       }
       buildReel(r)
@@ -505,54 +640,76 @@ export function mountFilm(scope: Scope): void {
       const q = r.gates.find((q) => !have[q[1]])
       r.limit = Math.max(r.limit, q ? q[0] : r.to)
     }
+    let bounds = innerWidth * innerHeight
+    let sized = 0
     scope.tick((t, ms) => {
       const y = scrollY
       const dt = Math.min(ms / 1000, 0.1)
-      if (y >= film.b + film.h - 2) {
+      if (y >= film.b + film.h - 2 && !room) {
         if (reel) turn(null)
         return
       }
-      g = pace.tick(dt)
-      const r = clock.reelAt(g)
+      if (room) {
+        if (!scroller.lenis!.isStopped) scroller.lenis!.stop() // the menu lets it run again
+        if (innerWidth * innerHeight !== bounds) {
+          bounds = innerWidth * innerHeight
+          sized = performance.now()
+        }
+        // the scroll bar was pulled: the picture goes dark and comes back where the page is now
+        if (!busy && Math.abs(clock.gOf(y) - stop) > STILL / 2 + 0.05 && performance.now() - sized > 800) {
+          busy = true
+          void dark(() => scrollY).then(() => (busy = false))
+        }
+      }
+      const r = room ?? reels[0]
+      const g = room ? 0 : pace!.tick(dt)
       if (r !== reel) turn(r)
-      const to = clock.timeAt(r, g)
+      const to = room ? roomClock.t : g
       const gate = r.gates.find((q) => !have[q[1]])
-      const end = gate ? gate[0] : r.to
+      const end = gate ? Math.max(r.from, gate[0]) : r.to
       if (r.limit < end) {
         r.limit = Math.min(end, r.limit + dt * Math.max(2.4, (to - r.limit) * 1.6))
         if (r.limit >= to + 1) r.limit = end
       } // whatever arrives late is caught up with, not jumped to
       now = Math.min(to, r.limit)
-      const moves = r.now !== now
-      if (moves) {
+      if (r.now !== now) {
         r.film!.time(now)
         r.now = now
       }
       const s: any = filmStore.state
       Object.assign(s, r.s)
-      legend.apply(s, now)
+      legend!.apply(s, room ? 0 : now)
       if (flight) Object.assign(s, flight.numbers())
-      gates.stop(now > r.from + WAY + STILL ? r.i : Math.max(1, r.i - 1))
-      if (s.names > 0) for (const k in gates.numbers) s[k] = lerp(s[k], gates.numbers[k], s.names)
-      else if (gates.shown) gates.draw(null, 0) // the part below the pointer
+      if (s.names > 0) for (const k in gates!.numbers) s[k] = lerp(s[k], gates!.numbers[k], s.names)
+      else if (gates!.shown) gates!.draw(null, 0) // the part below the pointer
       halves.apply(s, now, r.i === 1)
       chapters()
       late += dt
-      if (!device.touch || late > (moves || !s.sound ? 0.0105 : 0.03)) {
+      if (!device.touch || late > 0.0105) {
         S.frame(late)
         late = 0
-      } // phones and tablets: at most 60 pictures a second, 30 while only the sound moves. That saves battery and heat
+      } // phones and tablets: at most 60 pictures a second, also where the screen could show 120. That saves battery and heat
     })
-    Object.assign(filmStore.state, clock.reel(1).s)
+    Object.assign(filmStore.state, reels[0].s)
     S.draft(BLUEPRINT)
     await scope.hold(S.start())
     hover(S)
     // where this visit begins: at the top, at a link, or where the browser was before
     const kept: any = (visit.returns() && history.state) || {}
     const from = location.hash.slice(1)
-    const room = ROOMS.indexOf(from)
+    const part = told[from]
+    const known = kept.g !== undefined || kept.y !== undefined
+    const into = kept.room ? ROOMS.indexOf(kept.room) : known ? 0 : (roomOf[from] ?? (part ? beat(part).reel : 0))
     const first: number =
-      kept.g !== undefined ? kept.g : kept.y !== undefined ? 0 : room > 1 ? stops[room - 2] : wish(from) || 0
+      kept.g !== undefined
+        ? kept.g
+        : kept.y !== undefined
+          ? 0
+          : into > 1
+            ? stop
+            : part
+              ? clock.wish('hall')!
+              : wish(from) || 0
     const idle = () => new Promise<void>((ok) => scope.idle(ok))
     const deep = first > 0.5
     const loading = scope.hold(S.load()).then(() => {
@@ -562,8 +719,7 @@ export function mountFilm(scope: Scope): void {
     // everything else arrives in the order it is needed, behind the opening
     const others = loading.then(async () => {
       if (!deep) await scope.wait(1200)
-      const order =
-        clock.reelAt(first).i > 1 ? (['rooms', 'ways', 'shell'] as const) : (['shell', 'rooms', 'ways'] as const)
+      const order = first > stop - 3 ? (['rooms', 'ways', 'shell'] as const) : (['shell', 'rooms', 'ways'] as const)
       for (const n of order) {
         if (!deep) await idle()
         await scope.hold(load[n]())
@@ -586,10 +742,13 @@ export function mountFilm(scope: Scope): void {
     else if (from && placeOf(from) !== null) void go(placeOf(from), true)
     started = true
     void opening.open()
-    scope.run(() => playIntro(clock.reel(1), opening.on))
-    if (room > 1 && kept.g === undefined && kept.y === undefined)
+    scope.run(() => playIntro(reels[0], opening.on))
+    if (into > 0 && (into > 1 || part))
       scope.delay(() => {
-        if (Math.abs(clock.gOf(scrollY) - first) < 0.05) land(room)
+        // a link into a room, or to something in it
+        if (Math.abs(clock.gOf(scrollY) - first) > 0.1 || busy) return
+        if (into > 1) void travel(kept.room ?? from, false)
+        else legend!.open(beat(part))
       }, 900)
     await scope.wait(900)
     for (const r of reels) {
@@ -610,9 +769,18 @@ export function mountFilm(scope: Scope): void {
   })
   if (process.env.NEXT_PUBLIC_DEBUG) {
     // for the tests: see where the film is, and go anywhere
-    const at = (i: number, t: number) => jump(clock.yOf(clock.at(i, t)))
+    const at = async (i: number, t: number) => {
+      quit()
+      jump(clock.yOf(i > 1 ? stop : t))
+      if (i === 1) return
+      reels[i - 1].limit = reels[i - 1].to
+      open(reels[i - 1], t)
+    }
     const numbers = { now: () => now, reel: () => reel?.i ?? 0, busy: () => busy, stage: () => stage }
     const parts = { store: filmStore, build: buildReel, reels, Annotation, filmTime, BEATS, STILL, WAY }
-    Object.assign(window, { gsap, film: { at, travel, stops, clock, numbers, ...parts } })
+    Object.assign(window, {
+      gsap,
+      film: { at, travel, stop, clock, numbers, legend: () => legend, roomClock, ...parts },
+    })
   }
 }

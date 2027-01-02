@@ -52,7 +52,8 @@ export function mountHeaderTone(scope: Scope): void {
           if (e.isIntersecting) inside.add(e.target)
           else inside.delete(e.target)
         }
-        const el = parts.filter((e) => inside.has(e)).pop() // where two overlap, the later one lies on top
+        // where two overlap, the later one lies on top. The rooms of the film lie over the page all the time, but they are only seen when one is open
+        const el = parts.filter((e) => inside.has(e) && !(filmOn() && e.classList.contains('room'))).pop()
         if (!el) return
         top.dataset.tone = el.dataset.tone
         top.classList.toggle('glass', !(filmOn() && el.classList.contains('reel')))

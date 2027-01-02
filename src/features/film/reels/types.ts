@@ -20,7 +20,9 @@ export interface ReelTools {
 }
 export interface ReelPlan {
   /** the part of the page it belongs to */
-  id: 'opening' | 'office' | 'classroom'
+  id: 'opening' | 'office' | 'classroom' | 'theatre'
+  /** a room that one goes into from the model: when it is complete, its clock rests here */
+  rest?: number
   /** its clock */
   from: number
   to: number

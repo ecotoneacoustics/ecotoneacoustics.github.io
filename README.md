@@ -41,13 +41,14 @@ npm run lint && npm run typecheck && npm run format
 
 ## Change content
 
-| What                    | Where                                                                                                                                                                                                                          |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Phone, email, addresses | `src/data/company.json`. They stand there once                                                                                                                                                                                 |
-| A project               | Add it to `src/data/projects.json`, its photos to `public/assets/images/projects` and `src/data/photos.json`. The page, the list, the filters and the sitemap follow. Then `npm run pictures` for the picture of a shared link |
-| A service               | The same with `src/data/services.json`                                                                                                                                                                                         |
-| A product               | `src/data/products.json`. It appears on the Products page and in VR. `"room": false` keeps it out of VR, `"only": "vr"` out of the Products page                                                                               |
-| Landing page texts      | `src/data/landing.json` and `src/components/home`                                                                                                                                                                              |
+| What                     | Where                                                                                                                                                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Phone, email, addresses  | `src/data/company.json`. They stand there once                                                                                                                                                                                 |
+| A project                | Add it to `src/data/projects.json`, its photos to `public/assets/images/projects` and `src/data/photos.json`. The page, the list, the filters and the sitemap follow. Then `npm run pictures` for the picture of a shared link |
+| A service                | The same with `src/data/services.json`                                                                                                                                                                                         |
+| A product                | `src/data/products.json`. It appears on the Products page and in VR. `"room": false` keeps it out of VR, `"only": "vr"` out of the Products page                                                                               |
+| Landing page texts       | `src/data/landing.json` and `src/components/home`                                                                                                                                                                              |
+| The two groups of a room | `GROUPS` in `src/engine/film/stories.ts`. The names and texts of their parts are in `src/data/landing.json`                                                                                                                    |
 
 ## Connect a backend
 

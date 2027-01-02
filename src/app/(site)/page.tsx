@@ -9,6 +9,7 @@ import { MaterialStrip } from '@/components/home/material-strip'
 import { ReelAuditorium } from '@/components/home/reel-auditorium'
 import { ReelClassroom } from '@/components/home/reel-classroom'
 import { ReelOffice } from '@/components/home/reel-office'
+import { ReelTheatre } from '@/components/home/reel-theatre'
 import { VrTeaser } from '@/components/home/vr-teaser'
 import { WhatWeDo } from '@/components/home/what-we-do'
 import { WhereYouAre } from '@/components/home/where-you-are'
@@ -34,6 +35,7 @@ export default async function HomePage() {
       <main id="start">
         <ReelAuditorium />
         <Gates />
+        <ReelTheatre />
         <ReelOffice />
         <ReelClassroom />
         <WhatWeDo />

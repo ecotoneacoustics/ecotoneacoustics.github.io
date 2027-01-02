@@ -1,4 +1,4 @@
-/* all rooms from outside: the three parts of the model are links. features/film/gates.ts puts the areas over the picture and the names beside it */
+/* all rooms from outside: the four parts of the model are links, and each has its button. features/film/gates.ts puts the areas over the picture and the buttons beside it */
 .gates {
   position: relative;
   padding: clamp(64px, 8vw, 130px) var(--side);
@@ -20,11 +20,11 @@
 @media (min-width: 900px) {
   html:not(.film) .gates {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0 var(--side);
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0 var(--gap);
     padding-block: clamp(90px, 12vh, 130px) clamp(48px, 7vh, 84px);
   }
-  html:not(.film) .gates > :is(h2, img) {
+  html:not(.film) .gates > :is(.gates-head, img) {
     grid-column: 1 / -1;
   }
   html:not(.film) .gates-still {
@@ -38,29 +38,48 @@
 }
 .gate-tag {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  gap: 0 16px;
+  gap: 12px;
   max-width: 34rem;
 }
-.gate-name {
-  font: 400 var(--t-name)/1.1 var(--head);
-  letter-spacing: -0.03em;
+/* the button of a room: an outline of its own, so that it is seen as a button over any picture */
+.gate-go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 54px;
+  padding: 0 18px 0 20px;
+  border: 1.5px solid rgba(255, 255, 255, 0.86);
+  background: rgb(var(--veil) / 0.66);
+  color: var(--bright);
+  font: 500 1rem/1.2 var(--body);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s;
 }
-.gate-rule {
-  grid-column: 1 / -1;
-  height: 1px;
-  margin: 14px 0 12px;
-  background: rgba(255, 255, 255, 0.82);
+.gate.on .gate-go,
+.gate:focus-visible .gate-go {
+  background: var(--lit);
+  border-color: var(--lit);
+  color: var(--lit-text);
+}
+@media (hover: hover) {
+  .gate:hover .gate-go {
+    background: var(--lit);
+    border-color: var(--lit);
+    color: var(--lit-text);
+  }
+}
+.gate:active .gate-go {
+  background: var(--lit-over);
 }
 .gate-text {
-  grid-column: 1 / -1;
   font-size: 0.95rem;
   line-height: 1.5;
   color: var(--pale);
-}
-.gate .run {
-  margin-bottom: 2px;
 }
 .film .gates {
   position: fixed;
@@ -73,14 +92,19 @@
   visibility: hidden;
   --p: 0;
 }
-.film .gates h2 {
+.film .gates-head {
   position: absolute;
   left: var(--side);
   top: clamp(104px, 15.5vh, 170px);
-  max-width: 9.4em;
-  line-height: 1.07;
+  display: grid;
+  justify-items: start;
+  gap: clamp(14px, 2.2vh, 22px);
   opacity: clamp(0, var(--p) * 1.6, 1);
   translate: 0 calc((1 - clamp(0, var(--p) * 1.4, 1)) * 24px);
+}
+.film .gates h2 {
+  max-width: 9.4em;
+  line-height: 1.07;
 }
 .film .gates > svg {
   display: block;
@@ -118,22 +142,27 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: var(--tag, clamp(13rem, 21.5vw, 21rem));
+  z-index: 1; /* above the areas of all rooms */
+  width: clamp(14.2rem, 18.4vw, 19rem);
   opacity: clamp(0, var(--p) * 2 - 0.8, 1);
   transition: opacity 0.4s;
-}
-.gate:first-of-type {
-  --tag: clamp(15.6rem, 21.5vw, 21rem);
 }
 .gates-cue {
   display: none;
 }
 .film .gates-cue {
-  position: absolute;
-  left: 50%;
-  bottom: clamp(18px, 3.4vh, 34px);
-  transform: translateX(-50%);
-  opacity: clamp(0, var(--p) * 2 - 1, 1);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--pale);
+}
+.gates-cue .mouse {
+  width: 20px;
+  height: 33px;
+  --far: 11px;
+}
+.gates-cue .mouse::after {
+  top: 6px;
 }
 .film .gate-area,
 .film .gate-tag {
@@ -143,18 +172,12 @@
   pointer-events: auto;
   cursor: pointer;
 }
-.film .gate-name {
-  font-size: clamp(1.3rem, 1.75vw, 2.05rem);
-}
-.film .gate-rule {
-  margin: 10px 0 10px;
-}
 .film .gate-text {
   font-size: 0.92rem;
   line-height: 1.45;
 }
 .film .gate.off .gate-tag {
-  opacity: calc(clamp(0, var(--p) * 2 - 0.8, 1) * 0.42);
+  opacity: calc(clamp(0, var(--p) * 2 - 0.8, 1) * 0.55);
 }
 .gate.seen .gate-text::before {
   content: 'Visited. ';
@@ -163,9 +186,9 @@
 .gate:focus-visible {
   outline: 0;
 }
-.gate:focus-visible .gate-tag {
+.gate:focus-visible .gate-go {
   outline: 2px solid var(--bright);
-  outline-offset: 8px;
+  outline-offset: 4px;
 }
 
 /* where we are: the way out to all spaces, the name of the chapter and how far it is, with the list of chapters behind it */
@@ -280,9 +303,11 @@
 .where:not([data-room='auditorium']) [data-of='auditorium'],
 .where:not([data-room='office']) [data-of='office'],
 .where:not([data-room='classroom']) [data-of='classroom'],
+.where:not([data-room='theatre']) [data-of='theatre'],
 .where[data-room='auditorium'] [data-not='auditorium'],
 .where[data-room='office'] [data-not='office'],
-.where[data-room='classroom'] [data-not='classroom'] {
+.where[data-room='classroom'] [data-not='classroom'],
+.where[data-room='theatre'] [data-not='theatre'] {
   display: none;
 }
 .where-other {

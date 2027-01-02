@@ -66,8 +66,17 @@ const EMPTY = {
   soak: 0, // the same for the floors, a felt baffle of the office, a round panel and a wall panel of the classroom. soak: sound on its way through a wall panel (scene/soak.ts)
   near: 0,
   nearOf: 0,
-  part: 0,
-  hold: 1, // an open annotation (features/film/legend.ts): how far the camera is with it, which beat, which part of it, how dark everything else is
+  part: -1,
+  deep: 0,
+  legend: 0,
+  turn: 0,
+  hx: 0,
+  hy: 0,
+  hz: 0,
+  hsx: 1,
+  hsy: 1,
+  hsz: 1,
+  held: 0, // a component that is looked at (features/film/legend.ts): how far the camera is with it, which beat, which part of it (-1 = all of it), how far its inside is open. legend: the small numbers on the whole room are there. turn: counts on whenever something of this changes. hx to held: the box around the component, its middle and half its size, and how dark everything outside is
   dots: 1,
   run: 1,
   low: 1,
@@ -84,7 +93,8 @@ const EMPTY = {
   cutaway: 0, // the model of all rooms between two reels (scene/model.ts): is it drawn, the way from it (0) into a room (1), which room, the ground, the names of the rooms, the near walls of the hall taken away
   lit0: 1,
   lit1: 1,
-  lit2: 1, // the light on auditorium and home theatre, office, classroom
+  lit2: 1,
+  lit3: 1, // the light on auditorium, office, classroom, mini theatre
   roof1: 1,
   roof2: 1,
   roof3: 1,
@@ -128,6 +138,7 @@ export const signature = (s: FilmState): string =>
     s.lit0,
     s.lit1,
     s.lit2,
+    s.lit3,
     s.up0,
     s.up1,
     s.up2,
@@ -138,6 +149,11 @@ export const signature = (s: FilmState): string =>
     s.cutaway,
     s.table,
     s.near,
+    s.nearOf,
     s.part,
+    s.legend,
+    s.turn,
+    s.screen + s.row + s.passLamps,
+    s.sound > 0.002 ? 1 : 0,
     s.peel + s.bay + s.layers + s.lid + s.slits + s.hang + s.disc + s.pull,
   ].join()

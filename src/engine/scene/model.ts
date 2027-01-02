@@ -5,7 +5,7 @@
    Numbers from the film (features/film/reels, features/film/zoom.ts):
      dive         0 the model from outside, 1 inside the room `into`
      table        the ground below the model, names = the names of the rooms
-     lit0..2      light on the three parts                roof1..3, up0..3   the ceilings, and how far they hover above the rooms */
+     lit0..3      light on hall, office, classroom, theatre   roof1..3, up0..3   the ceilings, and how far they hover above the rooms */
 
 import * as THREE from 'three'
 import { uniforms } from '@/engine/materials/surfaces'
@@ -13,7 +13,7 @@ import { lerp, smooth } from '@/lib/math'
 
 const R2 = Math.SQRT1_2,
   U = uniforms
-/* the pieces. box: the room, with its floor. group: which of the three parts it belongs to. s: scale, yaw: quarter turns. wide and tall: where it stands (x, z of its middle) on wide and on upright screens, seen from the camera: to the right, and to the front */
+/* the pieces. box: the room, with its floor. group: which of the four previews it is. s: scale, yaw: quarter turns. wide and tall: where it stands (x, z of its middle) on wide and on upright screens, seen from the camera: to the right, and to the front */
 const PIECES: Record<string, any>[] = [
   {
     id: 'hall',
@@ -33,7 +33,7 @@ const PIECES: Record<string, any>[] = [
   },
   {
     id: 'theatre',
-    group: 0,
+    group: 1,
     box: [
       [41.36, -0.3, -19.68],
       [47.96, 2.7, -11.48],
@@ -48,7 +48,7 @@ const PIECES: Record<string, any>[] = [
   },
   {
     id: 'office',
-    group: 1,
+    group: 2,
     box: [
       [53.38, -0.3, -28.08],
       [62.88, 3.35, -17.08],
@@ -67,7 +67,7 @@ const PIECES: Record<string, any>[] = [
   },
   {
     id: 'classroom',
-    group: 2,
+    group: 3,
     box: [
       [64.975, -0.3, -19.3],
       [75.375, 3.4, -8.7],
@@ -461,7 +461,7 @@ export class Model {
     this.aim(s)
     r.setViewport(0, 0, S.w, S.h)
     r.setScissorTest(false)
-    const dim = [s.lit0, s.lit0, s.lit1, s.lit2],
+    const dim = [s.lit0, s.lit3, s.lit1, s.lit2],
       alone = smooth(s.dive * 1.7 - 0.25)
     this.pieces.forEach((p, i) => {
       const [, n] = YAW[p.yaw],
@@ -516,6 +516,7 @@ export class Model {
       r.autoClear = first
       r.render(S.scene, c)
       first = false
+      if (i === 1) this.tunnel(s, p, c)
     }
     r.autoClear = true
     U.uFade.value = U.uGarden.value = 1
@@ -524,13 +525,34 @@ export class Model {
     this.gates(s)
     this.show(-9, s)
   }
-  /** for the page: where the three parts are on the screen. For each: the corners of its pieces, x and y in pixels, one after the other */
+  /** The film ends in the passage, in front of the mini theatre, and the camera rises out of it. The passage is no piece of the model: its walls sink into the ground while the camera lifts off, and what is left of it goes dark, so the theatre behind it stands free */
+  tunnel(s, p, c) {
+    const S = this.stage,
+      part = S.rooms && S.rooms.list.passage,
+      left = smooth((s.dive - 0.5) / 0.36)
+    if (!part || s.into !== 1 || !s.passage || left < 0.004) return
+    const [a, b] = p.box,
+      high = lerp(b[1] + 1.6, a[1] + 0.02, smooth((1 - s.dive) / 0.2))
+    this.show(1, s)
+    p.edge.visible = false
+    S.rooms.list.theatre.group.visible = false
+    part.group.visible = true
+    U.uFade.value = left
+    U.uPlot.value.set(-1e4, 1e4, -1e4, 1e4)
+    U.uOpen.value.set(1e4, 0, 1, high)
+    S.rooms.mirror(S.renderer, c, S.w, S.h, S.ratio)
+    S.renderer.setViewport(0, 0, S.w, S.h)
+    S.renderer.autoClear = false // the theatre is already there
+    S.renderer.render(S.scene, c)
+    part.group.visible = false
+  }
+  /** for the page: where the four previews are on the screen. For each: the corners of its pieces, x and y in pixels, one after the other */
   gates(s) {
     const S = this.stage,
       v = new THREE.Vector3(),
       c = this.camera
     if (s.names <= 0) return
-    const out = (S.gates = [[], [], []] as number[][])
+    const out = (S.gates = [[], [], [], []] as number[][])
     this.stand(null, c)
     for (const p of this.pieces)
       for (const x of [0, 1])

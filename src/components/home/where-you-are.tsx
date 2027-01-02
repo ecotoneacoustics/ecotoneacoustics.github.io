@@ -25,6 +25,20 @@ export function WhereYouAre() {
               <a href="#hall">The finished hall</a>
             </li>
             <li>
+              <a href="#untreated">Without treatment</a>
+            </li>
+            <li>
+              <a href="#compare">Before and after</a>
+            </li>
+            <li>
+              <a href="#passage">The way out</a>
+            </li>
+          </ul>
+        </div>
+        <div data-of="auditorium">
+          <p>Look closer</p>
+          <ul>
+            <li>
               <a href="#speakers">Speakers</a>
             </li>
             <li>
@@ -34,32 +48,30 @@ export function WhereYouAre() {
               <a href="#hall-walls">Acoustic panels</a>
             </li>
             <li>
-              <a href="#hall-seats">Seating and floor</a>
+              <a href="#hall-seats">Seating</a>
+            </li>
+            <li>
+              <a href="#hall-floor">Flooring</a>
             </li>
           </ul>
         </div>
-        <div data-of="auditorium">
-          <p>What the finish does</p>
-          <ul>
-            <li>
-              <a href="#untreated">Without treatment</a>
-            </li>
-            <li>
-              <a href="#compare">Before and after</a>
-            </li>
-          </ul>
-        </div>
-        <div data-of="auditorium">
+        <div data-of="theatre">
           <p>Mini Theatre</p>
           <ul>
             <li>
-              <a href="#passage">The way there</a>
+              <a href="#theatre">The whole room</a>
             </li>
             <li>
-              <a href="#home-theatre">Mini Theatre</a>
+              <a href="#theatre-walls">Acoustic wall</a>
             </li>
             <li>
-              <a href="#theatre-parts">Part by part</a>
+              <a href="#theatre-ceiling">Acoustic ceiling</a>
+            </li>
+            <li>
+              <a href="#theatre-seats">Seating</a>
+            </li>
+            <li>
+              <a href="#theatre-floor">Flooring</a>
             </li>
           </ul>
         </div>
@@ -67,13 +79,19 @@ export function WhereYouAre() {
           <p>Office</p>
           <ul>
             <li>
-              <a href="#office">The bare room</a>
+              <a href="#office">The whole room</a>
             </li>
             <li>
-              <a href="#office-ceiling">The ceiling comes in</a>
+              <a href="#office-ceiling">Suspended ceiling</a>
             </li>
             <li>
-              <a href="#office-parts">Part by part</a>
+              <a href="#office-glass">Glass partition</a>
+            </li>
+            <li>
+              <a href="#office-panels">Soft wall panels</a>
+            </li>
+            <li>
+              <a href="#office-slats">Slatted wall with insulation</a>
             </li>
             <li>
               <a href="#partition">The movable wall</a>
@@ -84,16 +102,19 @@ export function WhereYouAre() {
           <p>Classroom</p>
           <ul>
             <li>
-              <a href="#classroom">The bare room</a>
+              <a href="#classroom">The whole room</a>
             </li>
             <li>
-              <a href="#class-ceiling">The ceiling comes in</a>
+              <a href="#class-ceiling">Acoustic ceiling</a>
             </li>
             <li>
-              <a href="#class-parts">Part by part</a>
+              <a href="#class-walls">Wall panels</a>
             </li>
             <li>
-              <a href="#last-row">The last row</a>
+              <a href="#class-floor">Flooring</a>
+            </li>
+            <li>
+              <a href="#class-slats">Slatted wall</a>
             </li>
           </ul>
         </div>
@@ -101,7 +122,10 @@ export function WhereYouAre() {
           <p>Go straight to</p>
           <ul>
             <li data-not="auditorium">
-              <a href="#auditorium">Auditorium &amp; Mini Theatre</a>
+              <a href="#auditorium">Auditorium</a>
+            </li>
+            <li data-not="theatre">
+              <a href="#theatre">Mini Theatre</a>
             </li>
             <li data-not="office">
               <a href="#office">Office</a>

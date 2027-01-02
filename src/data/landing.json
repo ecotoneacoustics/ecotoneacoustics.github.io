@@ -276,13 +276,6 @@
         ]
       }
     },
-    "office-oak": {
-      "label": "Oak finish, office",
-      "still": "office-oak",
-      "alt": "The grain of the oak slats from close by",
-      "title": "Oak finish",
-      "text": "Real oak veneer with a matte, open grain. Next to felt and glass it gives the room its\u00a0warmth."
-    },
     "office-divider": {
       "label": "Sliding partition, office",
       "title": "Sliding\u00a0partition",

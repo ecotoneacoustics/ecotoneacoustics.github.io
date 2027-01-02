@@ -25,9 +25,15 @@ export function FilmPicture() {
         <div className="shade shade-foot" />
         <div className="shade shade-corner" />
       </div>
+      <div className="veil-theatre">
+        <div className="shade shade-top" />
+        <div className="shade shade-left" />
+        <div className="shade shade-right" />
+        <div className="shade shade-foot" />
+        <div className="shade shade-corner" />
+      </div>
       <div className="told">
         <div className="told-left" />
-        <div className="told-right" />
         <svg>
           <polyline className="told-under" />
           <polyline />

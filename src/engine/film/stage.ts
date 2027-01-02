@@ -5,7 +5,7 @@ import { assets } from '@/engine/core/assets'
 import { sharpness, device, pixelRatio } from '@/engine/core/device'
 import { pixels, table, texture } from '@/engine/core/pictures'
 import { filmStore, signature } from '@/engine/film/state'
-import { filmTime, focus, BEATS, beatAt } from '@/engine/film/stories'
+import { filmTime, BEATS, noteAt, toldIn, viewOf } from '@/engine/film/stories'
 import { uniforms } from '@/engine/materials/surfaces'
 import { Acoustics } from '@/engine/scene/acoustics'
 import { Blueprint } from '@/engine/scene/blueprint'
@@ -413,17 +413,8 @@ export class Stage {
     U.uSpot.value.set(s.sxx, s.syy, s.szz)
     U.uSpotColor.value.set(0.95, 0.72, 0.5).multiplyScalar(s.spot)
     U.uSpotSize.value = s.spotSize
-    const told = focus(s.reel, s.t),
-      much = told.much * s.hold * (s.model > 0 ? smooth((s.dive - 0.6) / 0.4) : 1)
-    U.uHold.value.w = much
-    if (told.box) {
-      const [a, b] = told.box,
-        own = s.near > 0 && BEATS[s.nearOf].inside.box,
-        mix = (x, y) => (own ? x + (y - x) * smooth(s.near) : x)
-      const [c, d] = own || told.box
-      U.uHold.value.set(mix(a[0], c[0]), mix(a[1], c[1]), mix(a[2], c[2]), much)
-      U.uHoldSize.value.set(mix(b[0], d[0]), mix(b[1], d[1]), mix(b[2], d[2]), 0.4)
-    }
+    U.uHold.value.set(s.hx, s.hy, s.hz, s.held * s.hold * (s.model > 0 ? smooth((s.dive - 0.6) / 0.4) : 1))
+    U.uHoldSize.value.set(s.hsx, s.hsy, s.hsz, 0.4)
     this.build.update(s)
     this.hall.flush()
     this.seats.relight(U.uLamps.value)
@@ -537,20 +528,28 @@ export class Stage {
     if (this.onDraw) this.onDraw(s.split, this.spots, this.gates)
     return true
   }
-  /** where the thin line of the annotation on screen ends, and its small numbers, in pixels of the page: beat, then x, y and whether it lies in front of the camera, for each point (engine/film/stories.ts) */
+  /** points of the room, in pixels of the page, for the drawing on the page (features/film/annotation.ts): first which component they belong to, then x, y and whether it lies in front of the camera, for each point.
+      A component that is looked at: the end of its line, and the small numbers of its parts. -1: the whole room, one point for each component */
   notes(s, view, x, y, w, h) {
-    const b = s.near > 0 ? BEATS[s.nearOf] : beatAt(s.reel, s.t),
+    const b = s.near > 0 ? BEATS[s.nearOf] : noteAt(s.reel, s.t),
       c = this.rig.camera,
-      v = this.noteAt || (this.noteAt = new THREE.Vector3())
-    if (!b || b.shot) return
-    // an open annotation: the numbers of those parts that are looked at from the same place
-    const tall = h > w,
-      up = tall && b.tall,
-      parts = s.near > 0 ? b.inside.parts : [],
-      place = parts.length && parts[s.part].view,
-      marks = parts.map((p) => (p.view === place ? (tall && (p.tall || {}).mark) || p.mark : null))
-    this.spots.push(b.i)
-    for (const p of [up.point || b.point, ...marks]) {
+      v = this.noteAt || (this.noteAt = new THREE.Vector3()),
+      tall = h > w
+    let points: any[]
+    if (b) {
+      const parts = b.inside && !b.walk ? b.inside.parts : [],
+        place = s.part >= 0 && viewOf(b, s.part)
+      // the numbers of those parts that are looked at from the same place
+      points = [
+        (tall && b.tall.point) || b.point,
+        ...parts.map((p) => (p.view === place ? (tall && (p.tall || {}).mark) || p.mark : null)),
+      ]
+      this.spots.push(b.i)
+    } else if (s.legend > 0) {
+      points = toldIn(s.reel).map((b) => (tall && b.tall.spot) || b.spot || b.point)
+      this.spots.push(-1)
+    } else return
+    for (const p of points) {
       if (!p) {
         this.spots.push(0, 0, 0)
         continue

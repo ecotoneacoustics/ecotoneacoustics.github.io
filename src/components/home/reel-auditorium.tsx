@@ -1,11 +1,11 @@
 import { ButtonLink } from '@/components/ui/button-link'
 import { Icon } from '@/components/ui/icon'
 import { ReadMore } from '@/components/ui/read-more'
+import { Focus, Groups } from '@/components/home/legend'
 import { Still } from '@/components/home/still'
-import { Story } from '@/components/home/story'
 import { arrowsHorizontal } from '@/icons/paths'
 
-/** First reel: the hall is built, auditorium and mini theatre are told */
+/** The film that is scrolled: the hall is built, told, shown without its finish, and left through the passage that leads to the mini theatre */
 export function ReelAuditorium() {
   return (
     <div className="reel" id="opening" data-tone="dark" tabIndex={-1}>
@@ -50,7 +50,7 @@ export function ReelAuditorium() {
           <li>Ceiling</li>
           <li>Light</li>
         </ol>
-        <section className="chapter low" id="hall" aria-label="The finished hall">
+        <section className="chapter low stop" id="hall" aria-label="The finished hall">
           <i id="auditorium" />{' '}
           <Still name="beyond" alt="The finished auditorium with its curved oak ceiling and lit timber walls" />
           <div className="copy">
@@ -58,13 +58,10 @@ export function ReelAuditorium() {
               <span className="see">Beautiful to look&nbsp;at.</span>{' '}
               <span className="feel">Better to&nbsp;experience.</span>
             </h2>
+            <Groups reel={1} />
           </div>
         </section>
-        <Story id="hall-speakers" />
-        <Story id="hall-ceiling" />
-        <Story id="hall-walls" />
-        <Story id="hall-seats" />
-        <Story id="hall-floor" />
+        <Focus reel={1} back="Auditorium" />
         <section className="chapter low" id="untreated">
           <Still
             name="echo"
@@ -112,34 +109,6 @@ export function ReelAuditorium() {
             <p>Every surface does its part, and the room becomes&nbsp;calm.</p>
             <p className="actions pair">
               <ButtonLink href="/vr-visualisation/?room=auditorium" look="prime" arrow>
-                Explore VR Visualisation
-              </ButtonLink>
-              <ButtonLink href="/contact/" look="line">
-                <span>Contact Us</span>
-              </ButtonLink>
-            </p>
-          </div>
-        </section>
-        <section className="chapter low place" id="home-theatre" aria-label="Mini Theatre">
-          <Still
-            name="home-theatre"
-            alt="A mini theatre with eight leather recliners, fabric wall panels with light between them and a slatted timber ceiling"
-          />
-          <div className="copy">
-            <h3>Mini Theatre</h3>
-            <p>The film fills the room and stays in&nbsp;it.</p>
-          </div>
-        </section>
-        <Story id="theatre-walls" />
-        <Story id="theatre-ceiling" />
-        <Story id="theatre-seats" />
-        <Story id="theatre-floor" />
-        <section className="chapter low place last" id="listening">
-          <Still name="listening" alt="The mini theatre from the last row, eight leather recliners before the screen" />
-          <div className="copy">
-            <h3>A space is more than what you see. It is also how you experience&nbsp;it.</h3>
-            <p className="actions pair">
-              <ButtonLink href="/vr-visualisation/?room=theatre" look="prime" arrow>
                 Explore VR Visualisation
               </ButtonLink>
               <ButtonLink href="/contact/" look="line">

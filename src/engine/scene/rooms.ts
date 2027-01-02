@@ -452,9 +452,9 @@ export class Rooms {
       theatre,
       s.theatre,
       s.theatreLamps,
-      `${s.layers.toFixed(4)} ${s.lid.toFixed(4)} ${s.roof1.toFixed(4)} ${s.up1.toFixed(3)} ${s.cutaway.toFixed(3)} ${s.reel === 1 ? s.peel.toFixed(4) : 0}`,
+      `${s.layers.toFixed(4)} ${s.lid.toFixed(4)} ${s.roof1.toFixed(4)} ${s.up1.toFixed(3)} ${s.model ? s.dive.toFixed(3) : 1} ${s.reel === 4 ? s.peel.toFixed(4) : 0}`,
       (h) => {
-        h.leaves(s.reel === 1 ? s.peel : 0)
+        h.leaves(s.reel === 4 ? s.peel : 0)
         const a = smoother(s.layers),
           b = smoother(clamp(s.layers * 1.25 - 0.25)),
           lit = smooth(s.layers)
@@ -465,20 +465,29 @@ export class Rooms {
         // the ceiling is cut open from the back of the room: first the slats one after the other, then the dark board, so the wool above it can be seen
         const n = this.slats.length,
           on = s.lid > 0.0005,
-          whole = s.cutaway < 0.002 ? 1 : 0
+          // the board above the slats comes down with the first of them. In the model it is not there, or one would not see the slats
+          above = clamp(s.roof1 * 1.6),
+          whole = s.model ? smooth((s.dive - 0.8) / 0.15) * (above > 0.01 ? 1 : 0) : above > 0.01 ? 1 : 0,
+          high = s.up1 + 1.2 * (1 - easeOut(above))
         this.slats.forEach((q, i) => {
           const t = smoother(stagger(clamp(s.lid * 1.3), i, n, 12)),
             r = stagger(s.roof1, i, n, 9)
           h.put(q, 0, -0.12 * t + s.up1 + 1.2 * (1 - easeOut(r)), 0, r > 0.01 ? lerp(1, 0.444, t) : 0)
         })
-        h.put(h.part('Lid_Board'), 0, -0.03 * smoother(s.lid), 0, whole * lerp(1, 0.6, smoother(s.lid * 1.4 - 0.4)))
-        h.put(h.part('Lid_Wool'), 0, 0, 0, on ? whole : 0)
+        h.put(
+          h.part('Lid_Board'),
+          0,
+          high - 0.03 * smoother(s.lid),
+          0,
+          whole * lerp(1, 0.6, smoother(s.lid * 1.4 - 0.4)),
+        )
+        h.put(h.part('Lid_Wool'), 0, high, 0, on ? whole : 0)
       },
     )
     theatre.own.uLamps.value.w = s.screen * s.theatreLamps
     this.run(theatre, 2, s.row, s.row, 1, 9.4)
     this.soak.set(
-      s.reel === 1 && s.nearOf && s.layers > 0.01 ? s.soak * smooth(s.layers * 2 - 0.8) : 0,
+      s.reel === 4 && s.layers > 0.01 ? s.soak * smooth(s.layers * 2 - 0.8) : 0,
       ...((this.soak.at || [47.9, 47.91, 47.96]) as Args),
     )
     if (ways) this.one(ways, s.ways, 1, '', null)

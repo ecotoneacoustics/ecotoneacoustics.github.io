@@ -1,9 +1,9 @@
-/* The way from one room to the next. It is the same everywhere: the ceiling lifts off, the camera rises out of the room and the model of all rooms comes together below it,
-   stands still for a moment, and the camera goes down into the next room. Both ways are moved by the scroll bar, take the same distance and follow the same curve, so they can only be changed together, here.
+/* The ways between the rooms and the model of all rooms. They are the same everywhere: the ceiling lifts off, the camera rises out of the room and the model comes together below it; and the other way round when one goes into a room.
+   At the end of the scrolled film the scroll bar moves the way out. The ways into a room and back are flights that run by themselves (film-page.ts). Both follow the same curve, so they can only be changed together, here.
    The path of the camera between the two is worked out in engine/scene/model.ts, fly(). */
 
 const WAY = 2.2,
-  STILL = 1.0,
+  STILL = 1.3,
   EASE = 'sine.inOut' // steps of scrolling: one way in or out, and how long the model stands still
 /** the numbers of the model at rest: all rooms are there and lit, the ceilings of the small ones are off */
 export const MODEL = {
@@ -22,6 +22,7 @@ export const MODEL = {
   lit0: 1,
   lit1: 1,
   lit2: 1,
+  lit3: 1,
   hallOn: 1,
   floor: 1,
   stage: 1,
@@ -44,7 +45,7 @@ export const MODEL = {
   officeLamps: 1,
   classLamps: 1,
 }
-/** out of a room, from `at` on the clock of its reel. more: numbers of the room that end here. Gives the time at which the reel ends, in the middle of the rest */
+/** out of a room, from `at` on the clock of its reel. more: numbers of the room that end here. */
 export const wayOut = ({ to, set }, room, at, more?) => {
   const { dive, table, names, ['roof' + room]: roof, ...rest } = MODEL as Record<string, number>
   set({ ...rest, ...more, into: room, dive: 1, table: 0, names: 0 }, at)
@@ -56,15 +57,14 @@ export const wayOut = ({ to, set }, room, at, more?) => {
   set({ ways: 0 }, at + WAY * 0.5)
   to({ names: 1 }, at + WAY * 0.9, 0.3)
 }
-/** into a room, so that its clock is 0 when the camera has arrived. gone: the rooms that nobody sees from there */
-export const wayIn = ({ to, set }, gone) => {
+/** into a room, so that its clock is 0 when the camera has arrived. own: numbers that are different from then on, the other rooms are gone */
+export const wayIn = ({ to, set }, own) => {
   to({ names: 0 }, -WAY, 0.3)
   to({ dive: 1 }, -WAY, WAY, EASE)
   to({ table: 0 }, -WAY * 0.43, WAY * 0.36)
   set({ ways: 1 }, -WAY * 0.7)
-  set({ model: 0, cutaway: 0, hallOn: 0, theatre: 0, ...gone }, 0)
+  set({ model: 0, cutaway: 0, hallOn: 0, theatre: 0, office: 0, classroom: 0, ...own }, 0)
 }
-/** where a reel begins if it starts before the model, and where it ends if its way out begins at a certain time */
-export const before = -WAY - STILL / 2
-export const after = (at) => at + WAY + STILL / 2 + 0.02
+/** where a reel ends if its way out begins at a certain time */
+export const after = (at) => at + WAY + STILL + 0.02
 export { WAY, STILL }

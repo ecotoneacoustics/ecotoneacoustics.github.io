@@ -200,21 +200,8 @@
   outline: 0;
 } /* the last screen lets the next page slide over the picture */
 .film #opening {
-  --steps: 53;
-}
-.film #office {
-  --steps: 22;
-}
-.film #classroom {
-  --steps: 19;
+  --steps: 23.5;
 } /* features/film/film-page.ts puts in the exact length */
-.film #opening,
-.film #office {
-  --long: 100vh;
-}
-.film .reel ~ .reel {
-  margin-top: -100vh;
-} /* a reel begins where the one before it ends: there both show the same picture, all rooms from outside */
 .film .reel + .paper {
   position: relative;
   z-index: 2;
@@ -228,17 +215,28 @@
   .film .reel {
     --long: 200lvh;
   }
-  .film #opening,
-  .film #office {
-    --long: 100lvh;
-  }
-  .film .reel ~ .reel {
-    margin-top: -100lvh;
-  }
   .film .reel + .paper {
     margin-top: -100lvh;
     min-height: 120lvh;
   }
+}
+/* the three rooms lie over the picture. Only the one that was chosen is seen */
+.room {
+  outline: 0;
+}
+.film .room {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: var(--view);
+  pointer-events: none;
+}
+.film .room:not(.on),
+.film .room:not(.on) * {
+  visibility: hidden !important;
+}
+html:not(.film) .room:not(.chosen, :target) {
+  display: none;
 }
 .film .still,
 .film .chapter::before {
@@ -337,6 +335,16 @@
     rgba(10, 10, 10, 0) 66%
   );
 }
+/* the two bright rooms need a little more of it below their words */
+:is(.veil-office, .veil-classroom) .shade-corner {
+  background: radial-gradient(
+    112% 112% at 0 100%,
+    rgba(10, 10, 10, 0.95) 0,
+    rgba(10, 10, 10, 0.86) 30%,
+    rgba(10, 10, 10, 0.5) 50%,
+    rgba(10, 10, 10, 0) 72%
+  );
+}
 .film .shade-top {
   opacity: 1;
   bottom: auto;
@@ -411,8 +419,41 @@ html:not(.film) .aside .button {
 .say span {
   display: block;
 }
-.film .last h3 {
-  max-width: 13em;
+/* a room that stands still: its name, its two groups and the ways on. When one looks closer at something, these words step back */
+.film .stop .copy {
+  transition: none;
+}
+.swap {
+  display: grid;
+  max-width: 30rem;
+  font-size: var(--t-lead);
+  line-height: 1.45;
+  color: var(--pale);
+}
+.film .swap > * {
+  grid-area: 1 / 1;
+}
+.film .stop {
+  transition:
+    opacity 0.45s var(--ease),
+    translate 0.9s var(--ease);
+}
+.film .telling .stop {
+  opacity: 0;
+  translate: 0 18px;
+  pointer-events: none;
+}
+.film .telling .stop :is(a, button) {
+  pointer-events: none;
+}
+.film .shade-corner {
+  transition: filter 0.9s;
+}
+.film:has(.telling) .shade-corner {
+  filter: opacity(0);
+}
+html:not(.film) .play {
+  display: none;
 }
 .film .right .copy {
   justify-self: end;
@@ -548,8 +589,7 @@ html:not(.film) .aside .button {
 }
 
 /* the sign to scroll: a mouse whose wheel runs down */
-.film .hint,
-.film .gates-cue {
+.film .hint {
   display: grid;
   justify-items: center;
   gap: 12px;

@@ -7,6 +7,9 @@
    This is an illustration of the principles, not a calculated simulation.
    The sound is played once when it comes into view. Then it rests and nothing is drawn any more, until the visitor leaves it and comes back (tick()).
    Where the bare hall is compared with the finished one (Before and after), each half has waves of its own, see SIDES.
+   Only what can be seen is drawn. Seen from the front a wave is nearly invisible, it shows where one looks along it: at its edge. Those that come back are drawn as exactly this edge (RIM), a narrow ring that turns with the camera,
+   instead of a whole sphere for each of them, and a front that stands around the camera is left out. So a hundred of them cost about as much as a few, on every screen.
+   Time is taken in even steps (Even), so the waves run smoothly whatever the refresh rate of the screen is.
    The film sends: sound (how visible), reach (metres the first front has come), calm (0 = bare room, 1 = finished room), echoes (how much of what comes back is shown),
    paths (a few straight ways of the sound as thin lines) g1, g2, g3 (the groups of loudspeakers) and gap (1, less when the camera is close to a loudspeaker, so more than one front fits into the picture) */
 
@@ -117,8 +120,9 @@ const bounce = (at: number[], look: number[], gain: number, far: number) => ({
 })
 const BARE = {
     ...HALL,
-    step: 1.9,
+    step: 2.75,
     crisp: true,
+    lines: 6,
     room: [-2.43, 27.95, 0.1, 12, -18.4, 8.9],
     top: '8.55',
     mouths: [
@@ -136,7 +140,6 @@ const BARE = {
       bounce([8.6, 8.5, -11.5], [0.25, -1, 0.1], 0.9, 13),
       bounce([15, 8.5, -8.6], [-0.2, -1, 0.1], 0.95, 14),
       bounce([21.4, 8.5, -5.4], [-0.35, -1, 0], 0.9, 13),
-      bounce([12, 8.5, -2], [0.3, -1, -0.2], 0.7, 11),
       // the wall behind the stage
       bounce([9.5, 4.4, -18.3], [0.85, 0.1, 0.5], 0.9, 15),
       bounce([18.6, 5.2, -18.3], [-0.85, 0.05, 0.5], 0.9, 15),
@@ -165,6 +168,13 @@ float group(float g) { return g < 1.5 ? uGroups.x : g < 2.5 ? uGroups.y : uGroup
 float level(float way, float r, float far) {                                        // how strong a front still is: way = metres since the start, r = metres from its own loudspeaker
   float ahead = uWave.y - way; return smoothstep(0., ${num(o.step * 0.8)}, ahead) * (.62 + .75 * exp(-ahead / ${num(o.step * 1.3)})) * smoothstep(0., ${num(0.55 * o.unit)}, r) * smoothstep(far, far * .45, r) / (1. + r / (far * .55));
 }`
+const CLOUD = `
+float cloud(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec4 h = fract(sin(vec4(dot(i, vec2(12.99, 78.23)), dot(i + vec2(1., 0.), vec2(12.99, 78.23)), dot(i + vec2(0., 1.), vec2(12.99, 78.23)), dot(i + 1., vec2(12.99, 78.23)))) * 43758.5); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }`
+/** only inside the room, softly at its walls and close to the camera */
+const INSIDE = (o) => `
+  vec2 x = vec2(p.x - ${num(o.room[0])}, ${num(o.room[1])} - p.x), z = vec2(p.z - ${num(o.room[4])}, ${num(o.room[5])} - p.z); float inside = min(min(min(x.x, x.y), min(z.x, z.y)), min(p.y - ${num(o.room[2])}, ${o.top} - p.y)); if (inside <= 0.) discard;
+  dim *= smoothstep(0., ${num(0.7 * o.unit)}, inside) * smoothstep(${num(0.7 * o.unit)}, ${num(3.2 * o.unit)}, far);`
+/** a whole front: the sound that comes straight from a loudspeaker */
 const SHELL = (o) =>
   HEAD +
   LEVEL(o) +
@@ -180,14 +190,43 @@ void main() {
 }`
 const SKIN = (o) =>
   HEAD +
+  CLOUD +
   `
 in vec3 vP, vN; in vec2 vAt; in float vCover; flat in float vGain, vTurns, vSpread; out vec4 o;
-float cloud(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec4 h = fract(sin(vec4(dot(i, vec2(12.99, 78.23)), dot(i + vec2(1., 0.), vec2(12.99, 78.23)), dot(i + vec2(0., 1.), vec2(12.99, 78.23)), dot(i + 1., vec2(12.99, 78.23)))) * 43758.5); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
 void main() {
-  float q = vAt.y * ${num(57.2958 / 2.5)}, w = fwidth(q); vec3 p = vP, e = uEye - p; float far = length(e), edge = 1. - abs(dot(vN, e / far)), e2 = edge * edge, limb = .45 * e2 + .75 * e2 * e2 * e2 * edge, dim = vGain * vCover, most = dim * (.07 + 1.3 * limb); if (most < .010) discard;
-  vec2 x = vec2(p.x - ${num(o.room[0])}, ${num(o.room[1])} - p.x), z = vec2(p.z - ${num(o.room[4])}, ${num(o.room[5])} - p.z); float inside = min(min(min(x.x, x.y), min(z.x, z.y)), min(p.y - ${num(o.room[2])}, ${o.top} - p.y)); if (inside <= 0.) discard;
-  dim *= smoothstep(.010, .022, most) * smoothstep(0., ${num(0.7 * o.unit)}, inside) * smoothstep(${num(0.7 * o.unit)}, ${num(3.2 * o.unit)}, far); float line = (1. - smoothstep(0., 1.5 * w + .03, abs(fract(q) - .5) - .012)) * (1. - smoothstep(.22, .5, w));                // seen from the side a front is a thin edge, from the front hardly there: only its fine lines
+  float q = vAt.y * ${num(57.2958 / 2.5)}, w = fwidth(q); vec3 p = vP, e = uEye - p; float far = length(e), edge = 1. - abs(dot(vN, e / far)), e2 = edge * edge, limb = .45 * e2 + .75 * e2 * e2 * e2 * edge, dim = vGain * vCover, most = dim * (.07 + 1.3 * limb); if (most < .010) discard;${INSIDE(o)}
+  dim *= smoothstep(.010, .022, most); float line = (1. - smoothstep(0., 1.5 * w + .03, abs(fract(q) - .5) - .012)) * (1. - smoothstep(.22, .5, w));                // seen from the side a front is a thin edge, from the front hardly there: only its fine lines
   float broken = vSpread < .02 ? 1. : mix(1., smoothstep(.30, .78, cloud(vAt * 9. + vTurns * 5.)) * 1.25, vSpread), a = dim * broken * (vTurns > .5 ? ${o.crisp ? '.003 + 1.15 * e2 * e2 * e2 * e2 + .10 * e2 * e2' : '.018 + .50 * limb + .16 * line * limb'} : .030 + .86 * limb + .40 * line * limb);
+  o = vec4((vTurns > .5 ? vec3(.93, .885, .80) : mix(vec3(1., .70, .36), vec3(1., .80, .55), limb)) * min(a, .8), 1.);
+}`
+/* The edge of a front. position: across the ring, -1 its outer border, 0 the edge itself, 1 its inner border, and once around.
+   C = where the front comes from, E = the camera. Seen from a point on the sphere, i is the angle between its normal and the way to the camera: at 90 degrees one looks along the front.
+   Only the part where i is close enough to 90 degrees to be seen is drawn: from i0 to 180 - i0. least = the smallest light that is still worth drawing, so weak fronts are narrower than strong ones */
+const RIM = (o) =>
+  HEAD +
+  LEVEL(o) +
+  `
+in vec2 position; in vec4 iAt, iLook, iWide, iGain; in vec2 iSpread;
+out vec3 vP; flat out vec3 vC, vF; flat out vec2 vW; flat out float vGain, vTurns, vSpread, vFrom;
+void main() {
+  float way = uWave.z + iWide.w * uWave.w, r = way - iAt.w, calm = uWaveMix.x; vTurns = iLook.w; vSpread = mix(iSpread.x, iSpread.y, calm); vC = iAt.xyz; vF = iLook.xyz; vW = iWide.xy;
+  vGain = uWave.x * mix(iGain.x, iGain.y, calm) * group(iWide.z) * level(way, r, iGain.z) * (iLook.w > .5 ? uWaveMix.y : 1.); gl_Position = vec4(2., 2., 2., 1.);
+  if (vGain < .008 || r <= 0.) return;
+  float least = .006 / vGain; vFrom = vTurns > .5 ? sqrt(sqrt((sqrt(.01 + 4.6 * least) - .1) / 2.3)) : max(.16, sqrt(least * 2.6)); if (vFrom > .96) return;
+  vec3 e = uEye - iAt.xyz; float D = max(length(e), 1e-3), i0 = acos(1. - vFrom), s0 = r / D * sin(i0); if (s0 >= 1.) return;      // the front stands around the camera: nothing of it is seen from the side
+  e /= D; float p0 = asin(s0), from = abs(i0 - p0), to = 3.14159265 - i0 - p0, mid = acos(min(r / D, D / r)), a = position.x < 0. ? mix(mid, from, -position.x) : mix(mid, to, position.x);
+  float g = clamp(dot(e, vF), -.9999, .9999), wide = cos(min(max(vW.x, vW.y), 3.1)); vec3 s = normalize(vF - e * g), u = cross(e, s), q = vec3(from, mid, to), c = (wide - cos(q) * g) / max(sin(q) * sqrt(1. - g * g), vec3(1e-4));      // the ring is only as long as the loudspeaker covers
+  float b = (position.y * 2. - 1.) * min(3.14159265, acos(clamp(min(min(c.x, c.y), c.z), -1., 1.)) + .05); vP = iAt.xyz + r * (cos(a) * e + sin(a) * (cos(b) * s + sin(b) * u)); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);
+}`
+const EDGE = (o) =>
+  HEAD +
+  CLOUD +
+  `
+in vec3 vP; flat in vec3 vC, vF; flat in vec2 vW; flat in float vGain, vTurns, vSpread, vFrom; out vec4 o;
+void main() {
+  vec3 p = vP, n = normalize(p - vC), s = normalize(vec3(vF.z, 0., -vF.x)), u = cross(vF, s), e = uEye - p; vec2 at = vec2(atan(dot(n, s), dot(n, vF)), asin(clamp(dot(n, u), -1., 1.))); float across = length(at / vW); if (across >= 1.) discard;
+  float far = length(e), edge = 1. - abs(dot(n, e / far)), e2 = edge * edge, dim = vGain * pow(cos(across * 1.5708), 1.5);${INSIDE(o)}
+  float limb = .45 * e2 + .75 * e2 * e2 * e2 * edge, broken = vSpread < .02 ? 1. : mix(1., smoothstep(.30, .78, cloud(at * 9. + vTurns * 5.)) * 1.25, vSpread), a = dim * broken * smoothstep(vFrom, vFrom + .09, edge) * (vTurns > .5 ? ${o.crisp ? '1.15 * e2 * e2 * e2 * e2 + .10 * e2 * e2' : '.018 + .50 * limb'} : .030 + .86 * limb);
   o = vec4((vTurns > .5 ? vec3(.93, .885, .80) : mix(vec3(1., .70, .36), vec3(1., .80, .55), limb)) * min(a, .8), 1.);
 }`
 const WAY = (o) =>
@@ -204,10 +243,86 @@ void main() {
   float ahead = uWave.y - vWay; if (ahead < 0.) discard; float x = fract((uWave.z - vWay) / uWave.w), crest = exp(-x * 9.) + exp(-(1. - x) * 30.), a = vGain * smoothstep(0., ${num(o.step * 0.5)}, ahead) * smoothstep(0., ${num(o.unit)}, vWay) * ((vTurns > .5 ? .13 : .20) + .5 * crest);
   o = vec4((vTurns > .5 ? vec3(.93, .885, .80) : vec3(1., .76, .46)) * a, 1.);
 }`
+/** a piece of a sphere: 0 its middle to 1 its border, and once around */
+function cap(rings: number, turns: number): Flat {
+  const at = [0, 0]
+  const faces: number[] = []
+  for (let r = 1; r <= rings; r++) for (let t = 0; t <= turns; t++) at.push(r / rings, t / turns)
+  const n = (r: number, t: number) => 1 + (r - 1) * (turns + 1) + t
+  for (let t = 0; t < turns; t++) {
+    faces.push(0, n(1, t), n(1, t + 1))
+    for (let r = 1; r < rings; r++)
+      faces.push(n(r, t), n(r + 1, t), n(r + 1, t + 1), n(r, t), n(r + 1, t + 1), n(r, t + 1))
+  }
+  return { at, faces }
+}
+/** a ring: -1 its outer border, 0 its middle, 1 its inner border, and once around */
+function ring(half: number, turns: number): Flat {
+  const at: number[] = []
+  const faces: number[] = []
+  for (let r = -half; r <= half; r++) for (let t = 0; t <= turns; t++) at.push(r / half, t / turns)
+  const n = (r: number, t: number) => r * (turns + 1) + t
+  for (let r = 0; r < half * 2; r++)
+    for (let t = 0; t < turns; t++)
+      faces.push(n(r, t), n(r + 1, t), n(r + 1, t + 1), n(r, t), n(r + 1, t + 1), n(r, t + 1))
+  return { at, faces }
+}
+interface Flat {
+  at: number[]
+  faces: number[]
+}
+/** many fronts of one shape, in the order in which they set off */
+class Fronts {
+  readonly shape = new THREE.InstancedBufferGeometry()
+  private order: number[]
+
+  constructor({ at, faces }: Flat, list: { m: any; k: number; far: number }[]) {
+    this.order = list.map((q) => q.k)
+    const g = this.shape
+    g.setAttribute('position', new THREE.Float32BufferAttribute(at, 2))
+    g.setIndex(faces)
+    const give = (name: string, size: number, of: (q: { m: any; k: number; far: number }) => number[]) =>
+      g.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(of)), size))
+    give('iAt', 4, ({ m }) => [...m.at, m.wait])
+    give('iLook', 4, ({ m }) => [...m.look, m.turns])
+    give('iWide', 4, ({ m, k }) => [
+      Math.min(m.wide[0] * 1.5, 100) * RAD,
+      Math.min(m.wide[1] * 1.6, 80) * RAD,
+      m.group,
+      k,
+    ])
+    give('iGain', 4, ({ m, far }) => [m.gain * m.bare, m.gain * m.done, far, 0])
+    give('iSpread', 2, ({ m }) => m.spread)
+    g.instanceCount = 0
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 100)
+  }
+  /** only those that have set off already. steps: how many distances between two fronts the first one has come */
+  upTo(steps: number): void {
+    let n = 0
+    while (n < this.order.length && this.order[n] < steps) n++
+    this.shape.instanceCount = n
+  }
+}
+/** Time in even steps. The pictures do not come in exactly the same distance from each other, and the time measured between them jumps by a few thousandths of a second.
+    Waves that follow it directly tremble. So each step is close to the ones before it, and what is missing is made up for little by little */
+class Even {
+  private left = 0
+  private step = 1 / 60
+
+  take(dt: number): number {
+    if (!(dt > 0)) return 0
+    this.left += dt
+    this.step += (dt - this.step) * 0.12
+    const now = Math.min(this.left, Math.max(0, this.step + (this.left - this.step) * 0.1))
+    this.left -= now
+    return now
+  }
+}
 export class Acoustics {
   o: any
-  order!: any[]
-  fronts!: THREE.InstancedBufferGeometry
+  /** the fronts that are drawn as a whole, and those of which only the edge is drawn */
+  private whole: Fronts
+  private edges: Fronts
   own!: {
     uWave: { value: THREE.Vector4 }
     uWaveMix: { value: THREE.Vector4 }
@@ -223,12 +338,13 @@ export class Acoustics {
   mouths: any
   phase!: number
   /** the fronts in the air of this place itself */
-  private air!: THREE.Mesh
+  private air!: THREE.Mesh[]
   /** the bare and the finished hall, for the comparison. Only the hall has them */
   private sides: Acoustics[] = []
   /** what is played now, and for how many seconds already, in each half */
   private playing: 'nothing' | 'room' | 'both' = 'nothing'
   private time = [0, 0]
+  private even = new Even()
   /** has the finished half a right to begin? */
   private next = false
 
@@ -243,51 +359,20 @@ export class Acoustics {
       back = o.echoes.slice(0, small ? 4 : 99).map(([i, ...names]) => mirrored(o, o.mouths[i], names)),
       more = (o.more || []).map((m) => ({ ...m, bare: 1, done: 1, spread: [0, 0] })),
       all = [...heard, ...back, ...more].map((m) => ({ wait: 0, least: 0, ...m, look: unit(m.look) }))
-    // ---- fronts in the air: one curved piece, drawn once for every front
-    const RINGS = small ? 10 : 12,
-      TURNS = small ? 32 : 40,
-      P = [0, 0],
-      I: any[] = []
-    for (let r = 1; r <= RINGS; r++) for (let t = 0; t <= TURNS; t++) P.push(r / RINGS, t / TURNS)
-    const at = (r, t) => 1 + (r - 1) * (TURNS + 1) + t
-    for (let t = 0; t < TURNS; t++) {
-      I.push(0, at(1, t), at(1, t + 1))
-      for (let r = 1; r < RINGS; r++)
-        I.push(at(r, t), at(r + 1, t), at(r + 1, t + 1), at(r, t), at(r + 1, t + 1), at(r, t + 1))
-    }
+    // ---- fronts in the air: one curved piece for those that come straight from a loudspeaker, one narrow ring for the edges of all others, each drawn once for every front
     const list: any[] = []
     for (const m of all) {
       const far = m.far * (m.turns ? 1.25 : 1)
       for (let k = Math.floor((m.wait + m.least) / o.step); k <= Math.ceil((far + m.wait) / o.step); k++)
         list.push({ m, k, far })
     } // a front that comes back is not in the room before it has reached the wall
-    const A: any[] = [],
-      L: any[] = [],
-      W: any[] = [],
-      G: any[] = [],
-      S: any[] = []
-    this.order = list.sort((a, b) => a.k - b.k).map((q) => q.k)
-    for (const { m, k, far } of list) {
-      A.push(...m.at, m.wait)
-      L.push(...m.look, m.turns)
-      W.push(Math.min(m.wide[0] * 1.5, 100) * RAD, Math.min(m.wide[1] * 1.6, 80) * RAD, m.group, k)
-      G.push(m.gain * m.bare, m.gain * m.done, far, 0)
-      S.push(...m.spread)
-    }
-    const g = new THREE.InstancedBufferGeometry()
-    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 2))
-    g.setIndex(I)
-    for (const [name, list, size] of <[string, number[], number][]>[
-      ['iAt', A, 4],
-      ['iLook', L, 4],
-      ['iWide', W, 4],
-      ['iGain', G, 4],
-      ['iSpread', S, 2],
-    ])
-      g.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(list), size))
-    g.instanceCount = 0
-    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 100)
-    this.fronts = g
+    list.sort((a, b) => a.k - b.k)
+    const rim = (q) => q.m.turns > 0 || !!o.crisp
+    this.whole = new Fronts(
+      cap(small ? 10 : 12, small ? 32 : 40),
+      list.filter((q) => !rim(q)),
+    )
+    this.edges = new Fronts(ring(3, small ? 44 : 64), list.filter(rim))
     const own = { uWave: U.uWave, uWaveMix: U.uWaveMix, uGroups: { value: new THREE.Vector3(1, 1, 1) }, uEye: U.uEye },
       material = (vertexShader, fragmentShader) =>
         new THREE.RawShaderMaterial({
@@ -307,7 +392,10 @@ export class Acoustics {
     this.own = own
     this.mesh = new THREE.Group()
     this.mesh.name = 'Sound'
-    const fronts = (this.air = new THREE.Mesh(g, material(SHELL(o), SKIN(o))))
+    this.air = [
+      new THREE.Mesh(this.whole.shape, material(SHELL(o), SKIN(o))),
+      new THREE.Mesh(this.edges.shape, material(RIM(o), EDGE(o))),
+    ]
     // ---- a few straight ways of the sound, mirrored at the surfaces they meet
     const V: any[] = [],
       D: any[] = []
@@ -350,7 +438,7 @@ export class Acoustics {
     l.setAttribute('position', new THREE.Float32BufferAttribute(V, 3))
     l.setAttribute('aWay', new THREE.Float32BufferAttribute(D, 4))
     this.lines = new THREE.LineSegments(l, material(WAY(o), STROKE(o)))
-    for (const m of [this.lines, fronts]) {
+    for (const m of [this.lines, ...this.air]) {
       m.frustumCulled = false
       m.renderOrder = 9
       this.mesh.add(m)
@@ -360,7 +448,7 @@ export class Acoustics {
     const main = all.filter((m) => m.group < 3 || o.unit < 1),
       mouths = [...main.filter((m) => !m.turns), ...main.filter((m) => m.turns === 1)].slice(
         0,
-        small ? Math.min(6, MOST) : MOST,
+        Math.min(MOST, o.lines ?? MOST, small ? 6 : MOST),
       ),
       v4 = (...a) => new THREE.Vector4(...a)
     this.mouths = {
@@ -398,6 +486,7 @@ export class Acoustics {
   }
   /** The sound runs once and comes to rest softly. here: is this the place one is in? Returns whether the picture has to be drawn again */
   tick(dt, s, here) {
+    dt = this.even.take(dt)
     if (!here || !this.alive(s)) {
       this.playing = 'nothing'
       return false
@@ -444,7 +533,7 @@ export class Acoustics {
     this.mesh.visible = this.alive(s)
     if (!this.mesh.visible) return
     const both = this.compared(s)
-    this.air.visible = !both
+    for (const m of this.air) m.visible = !both
     if (both) {
       this.lines.visible = false
       return this.compare(s)
@@ -454,9 +543,8 @@ export class Acoustics {
       g = [s.g1, s.g2, s.g3],
       M = this.mouths,
       step = o.step * s.gap
-    let n = 0
-    while (n < this.order.length && this.order[n] * step < s.reach) n++
-    this.fronts.instanceCount = n
+    this.whole.upTo(s.reach / step)
+    this.edges.upTo(s.reach / step)
     this.lines.visible = s.paths > 0.002
     this.own.uGroups.value.fromArray(g)
     U.uWave.value.set(s.sound, s.reach, this.phase * s.gap, step)
