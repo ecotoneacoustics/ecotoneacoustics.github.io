@@ -1,5 +1,6 @@
 /* The pace of the film. However fast somebody scrolls, the film goes on at one speed: scrolling says whether it runs and in which direction, not how fast.
    It starts and stops softly, and the scroll bar moves along with it, so the page is always where the picture is. The page below the film scrolls as usual.
+   One part is not scrolled at all: the climb from the entrance of the mini theatre to the picture of all rooms. Once the camera gets there it runs by itself to its end, and a turn of the wheel the other way turns it round.
    film-page.ts asks tick() once for every picture where the film is (g, in steps from the top of the page). Links, the back button and the ways into a room move the page themselves (auto, fresh). */
 
 import { device } from '@/engine/core/device'
@@ -13,6 +14,9 @@ const BRAKE = 2.2,
   START = 9 // how softly it stops and starts
 const TAKE = 2,
   REST = 160 // the scroll bar pulled further than this many steps: a cut instead of a race. After this many milliseconds without a movement the browser's own scrolling has come to rest
+const QUIET = 200,
+  LONGEST = 1300 // after the climb the page goes on when the wheel has been quiet for this many milliseconds, or after so many at the latest
+const TURN = 30 // pixels the other way that turn the climb round
 export class Pace {
   lenis: any
   film: any
@@ -28,15 +32,24 @@ export class Pace {
   native!: number
   cut: any
   hold: any
+  /** where the part that runs by itself begins and ends, in steps */
+  climb!: { a: number; b: number }
+  /** is it running, and which way: 1 up, -1 back, 0 not */
+  run!: number
+  /** pixels scrolled against it */
+  private against = 0
+  /** when it arrived at the picture of all rooms, and when the wheel was last moved */
+  private came = -1e4
+  private pushed = -1e4
 
-  /** lenis, film = { a, b } where the film begins and ends on the page (px), total = its steps, hold() = up to where everything is loaded, cut() = go dark, and come back where the page is now */
+  /** lenis, film = { a, b } where the film begins and ends on the page (px), total = its steps, climb = the part that runs by itself, hold() = up to where everything is loaded, cut() = go dark, and come back where the page is now */
   constructor(
     private scope: Scope,
     o,
   ) {
     Object.assign(
       this,
-      { g: 0, v: 0, goal: 0, y: 0, native: -1e4, auto: false, fresh: true, cutting: false, hand: null },
+      { g: 0, v: 0, goal: 0, y: 0, native: -1e4, auto: false, fresh: true, cutting: false, hand: null, run: 0 },
       o,
     )
     this.lenis.options.virtualScroll = (e) => this.take(e)
@@ -65,6 +78,17 @@ export class Pace {
   push(px) {
     const way = Math.sign(px)
     if (!way) return
+    const now = performance.now(),
+      quiet = now - this.pushed > QUIET
+    this.pushed = now
+    if (this.run) {
+      if (way === this.run) this.against = 0
+      else if (Math.abs((this.against += px)) > TURN) this.start(way)
+      return
+    }
+    // what the wheel still sends after the climb does not push the picture of all rooms away again
+    if (!quiet && now - this.came < LONGEST) return
+    this.came = -1e4
     if (this.auto || this.lenis.isScrolling === 'smooth') {
       this.auto = false
       this.set(scrollY)
@@ -79,12 +103,26 @@ export class Pace {
       this.total,
     )
   }
+  /** the climb begins, or turns round */
+  private start(way) {
+    this.run = way
+    this.against = 0
+    this.goal = way > 0 ? this.climb.b : this.climb.a
+  }
+  /** the page comes up from below the film: it stops at the picture of all rooms first. A finger that began below is scrolling the page itself, and its swipe may go on after that */
+  private land(now) {
+    const { b } = this.climb
+    if (this.goal >= b || this.g < b - 0.002 || (this.g < b + 0.002 && !device.touch)) return
+    this.goal = b
+    this.came = now
+  }
   /** wheel and finger, before Lenis gets them. false: they were for the film */
   take({ deltaX, deltaY, event: e }) {
     if (e.ctrlKey || this.lenis.isStopped || (e.target.closest && e.target.closest('[data-lenis-prevent]'))) return true
     const touch = e.type.startsWith('touch')
     if (e.type === 'touchstart') {
       this.hand = e.touches.length > 1 ? false : null
+      this.pushed = -1e4 // a new touch is always meant
       return true
     }
     if (e.type === 'touchend') {
@@ -133,6 +171,7 @@ export class Pace {
       now = performance.now()
     if (this.fresh) {
       this.fresh = false
+      this.run = 0
       this.g = this.goal = this.of(y)
       this.v = 0
       this.y = y
@@ -140,6 +179,7 @@ export class Pace {
     }
     if (L.isScrolling === 'smooth') {
       const g = this.of(y)
+      this.run = 0
       if (this.auto || y > this.film.b) {
         this.v = dt ? clamp((g - this.g) / dt, -SPEED, SPEED) : 0
         this.g = this.goal = g
@@ -150,6 +190,7 @@ export class Pace {
       this.set(y)
       this.g = this.of(y)
       this.goal = clamp(to, this.g - AHEAD, this.g + AHEAD) // the wheel has brought the page up into the film
+      this.land(now)
     } else {
       this.auto = false
       if (Math.abs(y - this.y) > 2) {
@@ -160,15 +201,23 @@ export class Pace {
         if (y > this.film.b) {
           this.g = this.goal = g
           this.v = 0
+          this.run = 0
           return g
         }
         if (!this.cutting) {
           if (Math.abs(g - this.g) > (device.touch ? 9 : TAKE)) this.cut()
-          else this.goal = device.touch ? clamp(g, this.g - AHEAD, this.g + AHEAD) : g
+          else if (!this.run) {
+            this.goal = device.touch ? clamp(g, this.g - AHEAD, this.g + AHEAD) : g
+            this.land(now)
+          }
         }
       }
     }
     if (this.cutting || L.isStopped || y > this.film.b + 1) return this.g
+    const { a, b } = this.climb
+    // the film never rests in the climb: whatever brings it there, it goes on to the end of it
+    if (!this.run && this.goal > a + 0.002 && this.goal < b - 0.002 && this.g > a - 0.002)
+      this.start(this.goal < this.g ? -1 : 1)
     const goal = Math.min(this.goal, Math.max(this.g, this.hold())),
       way = goal - this.g
     this.v += (clamp(way * BRAKE, -SPEED, SPEED) - this.v) * (1 - Math.exp(-dt * START))
@@ -176,6 +225,10 @@ export class Pace {
     if (Math.abs(way) < 6e-4 && Math.abs(this.v) < 0.006) {
       this.g = goal
       this.v = 0
+      if (this.run && goal === this.goal) {
+        if (this.run > 0) this.came = now
+        this.run = 0
+      }
     } else this.g = clamp(this.g + this.v * dt, 0, this.total)
     if (now - this.native > REST && (this.g !== was || Math.abs(y - this.at(this.g)) > 2)) this.set(this.at(this.g))
     return this.g

@@ -1,5 +1,5 @@
 /* The ways between the rooms and the model of all rooms. They are the same everywhere: the ceiling lifts off, the camera rises out of the room and the model comes together below it; and the other way round when one goes into a room.
-   At the end of the scrolled film the scroll bar moves the way out. The ways into a room and back are flights that run by themselves (film-page.ts). Both follow the same curve, so they can only be changed together, here.
+   At the end of the scrolled film the way out starts by itself and moves the scroll bar along (climb in pace.ts). The ways into a room and back are flights (film-page.ts). Both follow the same curve, so they can only be changed together, here.
    The path of the camera between the two is worked out in engine/scene/model.ts, fly(). */
 
 const WAY = 2.2,

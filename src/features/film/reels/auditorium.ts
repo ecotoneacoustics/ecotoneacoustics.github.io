@@ -98,7 +98,7 @@ export const auditorium: ReelPlan = {
     to({ screen: 1 }, 17.55, 0.6, 'power1.inOut')
     to({ row: 1 }, 17.9, 1.0, 'sine.inOut')
 
-    // ---- nobody goes in: the camera rises out of the passage, and all rooms are seen from outside
+    // ---- nobody goes in: the camera rises out of the passage without any scrolling (pace.ts), and all rooms are seen from outside
     wayOut(film, 1, walk(END), { doors: 0 })
     film.set({ passage: 0 }, walk(END) + WAY * 0.8)
   },

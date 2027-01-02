@@ -1,5 +1,5 @@
 /* Starts the landing page: loading, scrolling, the film, and the links into it.
-   The film is one scroll: the hall is built out of the drawing, told, shown without its finish and left through the passage. Before the entrance of the mini theatre the camera rises, all rooms are seen from outside, and the page goes on below.
+   The film is one scroll: the hall is built out of the drawing, told, shown without its finish and left through the passage. Before the entrance of the mini theatre the camera rises by itself, all rooms are seen from outside, and the page goes on below.
    Nobody is led through the small rooms. One goes into the mini theatre, the office or the classroom by choosing it (enter), its clock runs by itself. Each turn of the wheel leads on to the next scene of the room, and after the last one back to the picture of all rooms (leave), from where the scroll goes on.
    The scenes of a room, and what can be looked at from close by, are in features/film/legend.ts. */
 
@@ -510,6 +510,7 @@ export function mountFilm(scope: Scope): void {
       lenis,
       film,
       total,
+      climb: { a: reels[0].out - 0.35, b: stop }, // from just before the camera stands at the entrance
       cut,
       hold: () => {
         const q = reels[0].gates.find((q) => !have[q[1]])
