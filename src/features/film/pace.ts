@@ -14,8 +14,8 @@ const BRAKE = 2.2,
   START = 9 // how softly it stops and starts
 const TAKE = 2,
   REST = 160 // the scroll bar pulled further than this many steps: a cut instead of a race. After this many milliseconds without a movement the browser's own scrolling has come to rest
-const QUIET = 200,
-  LONGEST = 1300 // after the climb the page goes on when the wheel has been quiet for this many milliseconds, or after so many at the latest
+const QUIET = 120,
+  LONGEST = 500 // after the climb the page goes on when the wheel has been quiet for this many milliseconds, or after so many at the latest
 const TURN = 30 // pixels the other way that turn the climb round
 export class Pace {
   lenis: any
@@ -78,17 +78,14 @@ export class Pace {
   push(px) {
     const way = Math.sign(px)
     if (!way) return
-    const now = performance.now(),
-      quiet = now - this.pushed > QUIET
-    this.pushed = now
+    const late = this.late()
     if (this.run) {
       if (way === this.run) this.against = 0
       else if (Math.abs((this.against += px)) > TURN) this.start(way)
       return
     }
     // what the wheel still sends after the climb does not push the picture of all rooms away again
-    if (!quiet && now - this.came < LONGEST) return
-    this.came = -1e4
+    if (late) return
     if (this.auto || this.lenis.isScrolling === 'smooth') {
       this.auto = false
       this.set(scrollY)
@@ -103,6 +100,14 @@ export class Pace {
       this.total,
     )
   }
+  /** is this still the turn of the wheel that was going on when the picture of all rooms arrived? */
+  private late() {
+    const now = performance.now()
+    const late = now - this.pushed < QUIET && now - this.came < LONGEST
+    this.pushed = now
+    if (!late) this.came = -1e4
+    return late
+  }
   /** the climb begins, or turns round */
   private start(way) {
     this.run = way
@@ -112,7 +117,7 @@ export class Pace {
   /** the page comes up from below the film: it stops at the picture of all rooms first. A finger that began below is scrolling the page itself, and its swipe may go on after that */
   private land(now) {
     const { b } = this.climb
-    if (this.goal >= b || this.g < b - 0.002 || (this.g < b + 0.002 && !device.touch)) return
+    if (this.goal >= b || this.g < b - 0.002) return
     this.goal = b
     this.came = now
   }
@@ -142,7 +147,12 @@ export class Pace {
       if (e.touches.length > 1) this.hand = false
       if (this.hand === null && (deltaX || deltaY)) this.hand = !!ours && e.cancelable
       if (!this.hand) return true
-    } else if (!ours) return true // a finger belongs to one of the two from its first movement on
+    } else if (!ours) {
+      const late = this.late() // asked every time, so that it also knows the wheel that comes up from below
+      if (!late || way < 0 || side || !this.inside) return true
+      if (e.cancelable) e.preventDefault()
+      return false
+    } // a finger belongs to one of the two from its first movement on
     if (e.cancelable) e.preventDefault()
     this.push(touch ? deltaY * 1.3 : deltaY)
     return false
@@ -188,13 +198,14 @@ export class Pace {
       }
       const to = this.of(L.targetScroll)
       this.set(y)
-      this.g = this.of(y)
       this.goal = clamp(to, this.g - AHEAD, this.g + AHEAD) // the wheel has brought the page up into the film
       this.land(now)
+      if (this.goal !== this.climb.b) this.g = this.of(y)
     } else {
       this.auto = false
       if (Math.abs(y - this.y) > 2) {
         // the browser itself: the scroll bar, a finger that came from below, a search in the page
+        const below = device.touch || this.y > this.film.b + 1 || now - this.came < LONGEST
         this.y = y
         this.native = now
         const g = this.of(y)
@@ -208,7 +219,7 @@ export class Pace {
           if (Math.abs(g - this.g) > (device.touch ? 9 : TAKE)) this.cut()
           else if (!this.run) {
             this.goal = device.touch ? clamp(g, this.g - AHEAD, this.g + AHEAD) : g
-            this.land(now)
+            if (below) this.land(now)
           }
         }
       }
@@ -220,9 +231,10 @@ export class Pace {
       this.start(this.goal < this.g ? -1 : 1)
     const goal = Math.min(this.goal, Math.max(this.g, this.hold())),
       way = goal - this.g
-    this.v += (clamp(way * BRAKE, -SPEED, SPEED) - this.v) * (1 - Math.exp(-dt * START))
+    // up the climb nothing slows down at the end: the camera does that itself
+    this.v += ((this.run > 0 ? SPEED : clamp(way * BRAKE, -SPEED, SPEED)) - this.v) * (1 - Math.exp(-dt * START))
     const was = this.g
-    if (Math.abs(way) < 6e-4 && Math.abs(this.v) < 0.006) {
+    if (this.run > 0 ? way <= this.v * dt : Math.abs(way) < 6e-4 && Math.abs(this.v) < 0.006) {
       this.g = goal
       this.v = 0
       if (this.run && goal === this.goal) {

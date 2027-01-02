@@ -3,8 +3,8 @@
    The path of the camera between the two is worked out in engine/scene/model.ts, fly(). */
 
 const WAY = 2.2,
-  STILL = 1.3,
-  EASE = 'sine.inOut' // steps of scrolling: one way in or out, and how long the model stands still
+  STILL = 0.3,
+  EASE = 'sine.inOut' // steps of scrolling: one way in or out, and the rest of the film after the way out, in which the names come. Nothing moves after them, so the film ends there and the next scroll moves the page
 /** the numbers of the model at rest: all rooms are there and lit, the ceilings of the small ones are off */
 export const MODEL = {
   model: 1,

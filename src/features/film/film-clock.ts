@@ -11,7 +11,7 @@ export class FilmClock {
   readonly total: number
   /** where the film starts and ends on the page, and the height of its picture, in pixels. Its last screen is already covered by the page that follows */
   readonly film = { a: 0, b: 1, h: 1 }
-  /** where one sees all rooms from outside: in the middle of the time in which the model stands still */
+  /** where one sees all rooms from outside: at the very end of the film, so that the page goes on with the next scroll */
   readonly stop: number
 
   constructor(
@@ -20,7 +20,7 @@ export class FilmClock {
   ) {
     this.total = reel.to - reel.from
     reel.out = reel.to - STILL - WAY
-    this.stop = reel.out + WAY + STILL / 2
+    this.stop = this.total
   }
   measure = (): void => {
     const a = $('#opening').getBoundingClientRect()

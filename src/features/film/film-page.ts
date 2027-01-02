@@ -146,8 +146,8 @@ export function mountFilm(scope: Scope): void {
     quit()
     const y = where()
     if (y !== null) {
-      if (y < film.b) await loaded(clock.gOf(y))
-      const ready = shown(() => y < film.b)
+      if (y < film.b + 1) await loaded(clock.gOf(y))
+      const ready = shown(() => y < film.b + 1)
       jump(y)
       await ready
     }
@@ -231,7 +231,7 @@ export function mountFilm(scope: Scope): void {
     busy = true
     gates!.held = true
     const y = clock.yOf(stop)
-    if (!room && scrollY > y && scrollY < film.b + film.h * 0.9) {
+    if (!room && scrollY > y + 1 && scrollY < film.b + film.h * 0.9) {
       // the page below is already on its way over the picture: it goes down again first
       scroller.lenis!.scrollTo(y, { duration: 0.5, easing: easeInOut, force: true })
       await scope.wait(540)
