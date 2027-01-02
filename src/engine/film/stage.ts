@@ -23,7 +23,9 @@ import { smooth, smoother, clamp } from '@/lib/math'
 const U = uniforms,
   S = () => filmStore.state,
   WHOLE = [0, 0, 1, 1],
-  QUIET = { sound: 0 }
+  QUIET = { sound: 0 },
+  /** numbers of the film that change nothing in the picture of the hall itself */
+  ELSEWHERE = /^(t|split|sound|reach|calm|echoes|paths|g[123]|gap|plan.*)$/
 export class Stage {
   renderer!: THREE.WebGLRenderer
   texture!: (img: any, o?: object) => THREE.Texture<any, THREE.TextureEventMap>
@@ -70,6 +72,9 @@ export class Stage {
   onDraw: any
   noteAt!: THREE.Vector3
   private ended = false
+  /** the bare hall is compared with the finished one, and what each half shows of it, see compare() */
+  private comparing = false
+  private faces: string[] = []
 
   constructor(canvas) {
     const r = (this.renderer = new THREE.WebGLRenderer({
@@ -186,6 +191,7 @@ export class Stage {
       L[a] = { all: texture(rest[T.length + i * 2]), which: texture(rest[T.length + i * 2 + 1]) }
     })
     L.floor.bare = texture(rest[T.length + 10])
+    hall.again('Speaker_Floor_Left', 'Speaker_Monitor_Centre', -0.72, [14, 0.7, -10.69]) // the sound of the comparison starts here (scene/acoustics.ts)
     hall.slab('Bay_2_Core', '07_Acoustic_Wall', 'wall', 'Wool', [27.86, 0, -4.52], [27.93, 11.2, -3.55])
     hall.slab('Bay_2_Hollow', '07_Acoustic_Wall', 'wall', 'Hollow', [27.945, 0, -4.53], [27.955, 11.2, -3.5])
     hall.sheet('Leaf_1', 'Floor_Carpet', 'Carpet', 'Carpet', [2.3, -0.018, -5.95], [3.5, 0, -4.9])
@@ -208,6 +214,7 @@ export class Stage {
     if (this.renderer.compileAsync) {
       await this.renderer.compileAsync(this.scene, this.rig.camera)
       await this.renderer.compileAsync(this.still.front, this.rig.camera)
+      await this.renderer.compileAsync(this.still.copy, this.rig.camera)
     }
     this.warm('hall')
     this.ready = true
@@ -377,7 +384,7 @@ export class Stage {
     p.tx = x
     p.ty = y
     p.on = on
-    this.need = true
+    if (!this.comparing) this.need = true
   }
   /** look of the blueprint in the opening, any of the settings in blueprint-settings.js */
   draft(settings) {
@@ -389,7 +396,7 @@ export class Stage {
   point(x, y) {
     if (this.build) {
       this.build.point(x, y, this.rig.camera)
-      this.need = true
+      if (!this.comparing) this.need = true
     }
   }
   /** each picture on screen has its own table of places and its own light on the seats: 0 the hall, 1 the treated half */
@@ -457,28 +464,63 @@ export class Stage {
       { s: second, set: 1, box: tall ? [0, d, 1, 1 - d] : [d, 0, 1 - d, 1] },
     ]
   }
-  /** the hall stands still while its sound moves: it is drawn only when it has changed, the waves every time (scene/still.ts) */
-  compare(s, fresh) {
+  /** everything that decides how the hall looks, seen through the whole window: all its numbers and the place of the camera. The sound, the line between the halves and the scroll bar are no part of it */
+  face(s): string {
+    this.rig.apply(s.t, s.reel - 1)
+    const c = this.rig.camera,
+      n: (string | number)[] = [...c.matrixWorld.elements, ...c.projectionMatrix.elements].map((v) => v.toFixed(5))
+    for (const k in s) if (typeof s[k] === 'number' && !ELSEWHERE.test(k)) n.push(s[k])
+    return n.join()
+  }
+  /** The hall stands still while its sound moves: it is drawn only when it has changed, the waves every time (scene/still.ts).
+      moved: the line between the halves or the scroll bar is at another place. fresh: something else is new, so nothing that is kept can be used */
+  compare(s, moved, fresh) {
     const r = this.renderer,
-      c = r.getDrawingBufferSize(this.points),
+      p = this.ratio,
+      { still, rig } = this,
+      { x: W, y: H } = r.getDrawingBufferSize(this.points),
       views = this.views(s),
-      whole = views.length < 2
-    if (fresh || !this.still.has(c.x, c.y)) {
-      const t = this.still.get(c.x, c.y, this.smooth)
-      for (const v of views) this.paint(v, t)
+      whole = views.length < 2,
+      slide = whole || rig.mix <= 0.5
+    if (fresh) still.forget()
+    if (moved || fresh || !still.has(W, H)) {
+      this.faces = slide ? views.map((v) => this.face(v.s)) : []
+      if (slide)
+        views.forEach(({ s, set }, i) =>
+          still.want(r, this.faces[i], this.faces[1 - i], W, H, this.smooth, (t) =>
+            this.paint({ s, set, box: WHOLE }, t),
+          ),
+        )
+      else {
+        const t = still.get(W, H, this.smooth)
+        for (const v of views) this.paint(v, t)
+      }
       r.setRenderTarget(null)
     }
-    for (const { s, box } of views) {
-      const [x, y, w, h] = this.place(box)
-      if (w < 1 || h < 1) continue
+    views.forEach((view, i) => {
+      const { s, box } = view,
+        [x, y, w, h] = this.place(box)
+      if (w < 1 || h < 1) return
       this.waves.set(s)
-      this.rig.apply(s.t, s.reel - 1, whole ? 0 : w / h)
-      this.still.from(this.rig.camera)
+      rig.apply(s.t, s.reel - 1, whole ? 0 : w / h)
+      if (moved || fresh) this.notes(s, view, x, this.h - y - h, w, h)
+      let shift = 0
+      if (slide && !whole) {
+        // this half shows the middle of the picture, or what the lens shift of the camera makes of it. The picture is read point by point, so the camera of the waves moves by less than a point to fit
+        const m = rig.camera.projectionMatrix,
+          free = W - Math.round(w * p),
+          left = Math.round((free / 2) * (1 - m.elements[8]))
+        if (free > 0) m.elements[8] = 1 - (2 * left) / free
+        rig.camera.projectionMatrixInverse.copy(m).invert()
+        shift = left - Math.round(x * p)
+      }
+      still.lay(this.faces[i], shift)
+      still.from(rig.camera)
       r.setViewport(x, y, w, h)
       r.setScissorTest(!whole)
       if (!whole) r.setScissor(x, y, w, h)
-      r.render(this.still.front, this.rig.camera)
-    }
+      r.render(still.front, rig.camera)
+    })
   }
   /** a part of the window in pixels of the page, from the lower left */
   place(box) {
@@ -504,7 +546,7 @@ export class Stage {
     this.rig.apply(s.t, s.reel - 1, whole ? 0 : w / h)
     this.rig.near = 0
     if (this.rooms && whole) this.rooms.mirror(r, this.rig.camera, W, H, p)
-    this.notes(s, view, x0, H - y0 - h, w, h)
+    if (!target) this.notes(s, view, x0, H - y0 - h, w, h)
     if (target) {
       U.uWave.value.x = -1 // see answer() in engine/materials/surfaces.ts
       target.scissorTest = !whole
@@ -527,8 +569,11 @@ export class Stage {
       drawn = signature(s)
     // while the two halls are compared the camera does not lean with the pointer, so that only the waves have to be drawn
     const both = !!this.waves && !(s.model > 0) && this.waves.compared(s)
+    if (both !== this.comparing) this.need = true // once everything that belongs to the other scenes is put away or comes back
+    this.comparing = both
     if (!both && this.still) this.still.drop()
-    if (this.rig.lean(dt, both)) this.need = true
+    /** the camera or the film has moved on. In the comparison this alone is no reason to draw the hall again, see compare() */
+    let moved = this.rig.lean(dt, both)
     // the sound of the hall, and of the room one is in. It plays once, then nothing has to be drawn any more
     let sound = false
     if (this.waves && this.waves.tick(dt, s, !s.place)) {
@@ -546,12 +591,16 @@ export class Stage {
     if (this.build && this.build.hoverTick && this.build.hoverTick(dt)) this.need = true
     if (drawn !== this.last) {
       this.last = drawn
-      this.need = true
+      moved = true
     }
-    if (s.reel === 1 && this.blueprint.alive(s.t)) this.need = true
-    if (sound && !this.need && this.w) {
+    if ((moved && !both) || (s.reel === 1 && this.blueprint.alive(s.t))) this.need = true
+    if ((sound || moved) && !this.need && this.w) {
       const began = performance.now()
-      this.compare(s, false)
+      if (moved) {
+        this.spots = []
+        this.gates = null
+      }
+      this.compare(s, moved, false)
       this.renderer.setScissorTest(false)
       if (dt) this.watch(began)
       if (this.onDraw) this.onDraw(s.split, this.spots, this.gates) // the page waits for this before it asks for the next picture
@@ -578,7 +627,7 @@ export class Stage {
     if (s.model > 0) this.model.paint(s, dt)
     else {
       this.model.rest()
-      if (both) this.compare(s, true)
+      if (both) this.compare(s, true, true)
       else for (const v of this.views(s)) this.paint(v)
     }
     this.renderer.setScissorTest(false)

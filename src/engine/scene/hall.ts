@@ -88,6 +88,25 @@ export class Hall {
       bin = this.bins[atlas] || (this.bins[atlas] = [])
     bin.push({ part, geo, surface: surfaces[surface].id, matrix })
   }
+  /** an object of the model once more at another place. turn: around its own middle, at: where the middle of its foot stands */
+  again(from: string, name: string, turn: number, at: [number, number, number]) {
+    const box = new THREE.Box3(),
+      parts: { atlas: string; q: any }[] = []
+    for (const atlas in this.bins)
+      for (const q of this.bins[atlas])
+        if (q.part.name === from) {
+          q.geo.computeBoundingBox()
+          box.union(q.geo.boundingBox.clone().applyMatrix4(q.matrix))
+          parts.push({ atlas, q })
+        }
+    const c = box.getCenter(new THREE.Vector3()),
+      m = new THREE.Matrix4()
+        .makeTranslation(...at)
+        .multiply(new THREE.Matrix4().makeRotationY(turn))
+        .multiply(new THREE.Matrix4().makeTranslation(-c.x, -box.min.y, -c.z))
+    for (const { atlas, q } of parts)
+      this.bins[atlas].push({ ...q, part: this.piece(name, q.part.group), matrix: m.clone().multiply(q.matrix) })
+  }
   /** a plain block that is not in the model: what lies inside a component and only shows when the component is taken apart. a, b: two corners in metres */
   slab(name, group, atlas, surface, a, b) {
     const P: any[] = [],
