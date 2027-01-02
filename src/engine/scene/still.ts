@@ -21,7 +21,11 @@ vec3 along(vec3 p, ivec2 by) { vec3 a = p - place(-by), b = place(by) - p; retur
 void main() {
   ivec2 at = ivec2(gl_FragCoord.xy); float z = texelFetch(uFar, at, 0).r; vec4 c = texelFetch(uHall, at, 0); gl_FragDepth = z;
   vec3 p = place(ivec2(0)), px = along(p, ivec2(1, 0)), py = along(p, ivec2(0, 1)), n = cross(px, py); n /= max(length(n), 1e-9);
-  if (uWave.x > .002 && z < 1. && c.a < .999) { vec3 more = (c.rgb + .012) * (pow(1. + 4. * (1. / max(c.a, .004) - 1.) * sound(p, px, py, n, .45 * uWaveMix.x, 0., 0., uMouths.x), vec3(.5)) - 1.); c.rgb += max(more, more.r * mix(vec3(1., .9, .76), vec3(1., .65, .26), uWaveMix.x)); }
+  if (uWave.x > .002 && z < 1. && uWaveMix.x > .5) c.rgb = 1. - (1. - c.rgb) * (1. - vec3(.16, .48, 1.) * .95 * (1. - exp(-6. * sound(p, px, py, n, 1., 0., 0., uMouths.x).r)));      // in the finished hall the light of the sound is blue, also on orange wood
+  else if (uWave.x > .002 && z < 1. && c.a < .999) {
+    vec3 hit = sound(p, px, py, n, .25, 0., 0., uMouths.x); float back = clamp((hit.b / max(hit.r, 1e-4) - .32) / .48, 0., 1.);      // how much of it has come back
+    vec3 more = (c.rgb + .012) * (pow(1. + 1.5 * (1. / max(c.a, .004) - 1.) * hit, vec3(.5)) - 1.); c.rgb += more.r * .8 * mix(vec3(1., .76, .46), vec3(1., .40, .06), back);
+  }
   o = vec4(c.rgb, 1.);
 }`
 

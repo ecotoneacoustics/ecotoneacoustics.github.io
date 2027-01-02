@@ -93,7 +93,7 @@ vec3 sound(vec3 p, vec3 px, vec3 py, vec3 n, float soak, float spread, float see
   vec3 sum = vec3(0.); float off = spread * uWaveMix.w * .9 * (hash(seed) - .5), step = 1. / uWave.w, deep = mix(22., 8., soak), least = min(60., 1.2 / max((length(px) + length(py)) * step, .004));
   for (int i = 0; i < int(many + .5); i++) {
     vec3 v = p - uMouth[i].xyz; float d = length(v), way = d + off, near = uWave.y - way, far = uMouth[i].w, x = fract((uWave.z - way) * step); if (near < 0. || d > far || (x * deep > 5.3 && (1. - x) * least > 5.3)) continue;      // between two fronts there is nothing to be seen
-    if (dot(v, uMouthLook[i].xyz) <= 0.) continue; v /= d; float a = dot(v, uMouthSide[i].xyz), u = dot(v, uMouthUp[i].xyz), cover = 1. - a * a - u * u; if (cover <= 0.) continue;
+    if (dot(v, uMouthLook[i].xyz) < 0.) continue; v /= d; float a = dot(v, uMouthSide[i].xyz), u = dot(v, uMouthUp[i].xyz), cover = 1. - a * a - u * u; if (cover <= 0.) continue;
     float w = (abs(dot(px, v)) + abs(dot(py, v))) * step, crest = (exp(-x * deep) + exp(-(1. - x) * min(60., 1.2 / max(w, .004)))) / (1. + 9. * min(w, .5)), face = .25 + .75 * max(0., -dot(n, v)), fresh = near * step; d /= far;
     sum += (uMouthLook[i].w > .5 ? vec3(.80, .74, .64) : vec3(1., .66, .32)) * uMouthSide[i].w * cover * cover * crest * face * min(1., fresh * fresh * 1.6) * (.62 + .75 / (1. + fresh * (.6 + .5 * fresh))) * smoothstep(1., .45, d) / (1. + d * 1.82);
   }

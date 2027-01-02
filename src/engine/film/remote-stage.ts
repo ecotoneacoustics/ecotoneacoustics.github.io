@@ -20,7 +20,10 @@ export class RemoteStage {
   worker: any
   ready!: boolean
   awake: any
-  waiting!: boolean
+  /** pictures the thread has been asked for and has not drawn yet, when the last one was asked for, and whether the thread answers quickly */
+  waiting!: number
+  private asked: number[] = []
+  private quick = false
   dt!: number
   wait!: Record<string, any>
   canvas: any
@@ -42,14 +45,16 @@ export class RemoteStage {
     this.worker = worker
     this.ready = false
     this.awake = true
-    this.waiting = false
+    this.waiting = 0
     this.dt = 0
     this.wait = {}
     this.canvas = canvas
     worker.onmessage = (e) => {
       const m = e.data
       if (m.k === 'drawn') {
-        this.waiting = false
+        this.waiting -= m.count
+        const since = this.asked.splice(0, m.count)[0]
+        this.quick = performance.now() - since < 40
         this.awake = m.drew
         if (m.drew && this.onDraw) this.onDraw(m.split, m.spots, m.gates)
       } else if (m.k === 'progress') {
@@ -138,17 +143,19 @@ export class RemoteStage {
     this.worker.terminate()
     for (const k in this.wait) delete this.wait[k]
   }
-  /** one picture at a time: a slow device skips pictures instead of falling behind */
+  /** A slow device gets one picture at a time: it skips pictures instead of falling behind. A quick one is asked for the next picture while it still draws the last:
+      it draws when the screen is refreshed, so if the page waited for the answer, only every second refresh would bring a new picture */
   frame(dt) {
     const drawn = signature(filmStore.state)
     this.dt += dt
-    if (!this.begun || this.waiting) return false
+    if (!this.begun || this.waiting >= (this.quick ? 2 : 1)) return false
     if (!this.awake && drawn === this.drawn) {
       this.dt = 0
       return false
     }
     this.drawn = drawn
-    this.waiting = true
+    this.waiting++
+    this.asked.push(performance.now())
     this.say('frame', { s: numbers(), dt: Math.min(this.dt, 0.1) })
     this.dt = 0
     return true
