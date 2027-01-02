@@ -506,7 +506,7 @@ export class Stage {
     if (this.rooms && whole) this.rooms.mirror(r, this.rig.camera, W, H, p)
     this.notes(s, view, x0, H - y0 - h, w, h)
     if (target) {
-      U.uWave.value.x = 0
+      U.uWave.value.x = -1 // see answer() in engine/materials/surfaces.ts
       target.scissorTest = !whole
       target.viewport.set(x0 * p, y0 * p, w * p, h * p).round()
       target.scissor.copy(target.viewport)

@@ -89,8 +89,8 @@ float focusOf(vec3 p) {
 
 const SOUNDS = /* glsl */ `
 uniform vec4 uWave, uWaveMix, uMouth[8], uMouthLook[8], uMouthSide[8], uMouthUp[8]; uniform vec2 uMouths;
-vec3 sound(vec3 p, vec3 n, float soak, float spread, float seed, float many) {                     // where a front of sound runs over a surface: a line of light, one for every loudspeaker and every mirror image. soak: the surface takes sound in, and the line sinks into it slowly; spread: it breaks the front up; many: how many of them are looked at
-  vec3 sum = vec3(0.), px = dFdx(p), py = dFdy(p); float off = spread * uWaveMix.w * .9 * (hash(seed) - .5), step = 1. / uWave.w, deep = mix(22., 8., soak), least = min(60., 1.2 / max((length(px) + length(py)) * step, .004));
+vec3 sound(vec3 p, vec3 px, vec3 py, vec3 n, float soak, float spread, float seed, float many) {                     // where a front of sound runs over a surface: a line of light, one for every loudspeaker and every mirror image. soak: the surface takes sound in, and the line sinks into it slowly; spread: it breaks the front up; many: how many of them are looked at; px, py: from this point to its neighbours on the screen
+  vec3 sum = vec3(0.); float off = spread * uWaveMix.w * .9 * (hash(seed) - .5), step = 1. / uWave.w, deep = mix(22., 8., soak), least = min(60., 1.2 / max((length(px) + length(py)) * step, .004));
   for (int i = 0; i < int(many + .5); i++) {
     vec3 v = p - uMouth[i].xyz; float d = length(v), way = d + off, near = uWave.y - way, far = uMouth[i].w, x = fract((uWave.z - way) * step); if (near < 0. || d > far || (x * deep > 5.3 && (1. - x) * least > 5.3)) continue;      // between two fronts there is nothing to be seen
     if (dot(v, uMouthLook[i].xyz) <= 0.) continue; v /= d; float a = dot(v, uMouthSide[i].xyz), u = dot(v, uMouthUp[i].xyz), cover = 1. - a * a - u * u; if (cover <= 0.) continue;
@@ -98,7 +98,10 @@ vec3 sound(vec3 p, vec3 n, float soak, float spread, float seed, float many) {  
     sum += (uMouthLook[i].w > .5 ? vec3(.80, .74, .64) : vec3(1., .66, .32)) * uMouthSide[i].w * cover * cover * crest * face * min(1., fresh * fresh * 1.6) * (.62 + .75 / (1. + fresh * (.6 + .5 * fresh))) * smoothstep(1., .45, d) / (1. + d * 1.82);
   }
   return sum * uWave.x * mix(1., .72, soak);
-}`
+}
+vec3 sound(vec3 p, vec3 n, float soak, float spread, float seed, float many) { return sound(p, dFdx(p), dFdy(p), n, soak, spread, seed, many); }
+float answer(vec3 a, vec3 c) { return 1. / (1. + .25 * dot(a, vec3(1.)) / max(dot(c, vec3(1.)), 1e-4)); }      // how strongly a front would light up this surface, compared with the light that is there. uWave.x below 0: no sound is drawn, this number is kept beside the colour instead, for scene/still.ts
+`
 // ---- surfaces: tile picture, colour, roughness, reflection, tone variation, and lamps that shine by themselves
 const M: Record<string, any> = {
   Oak_Wall: { tile: 1, tint: [0.9, 1.12, 1.45], rough: 0.46, spec: 0.7, vary: 0.05 },
@@ -310,7 +313,7 @@ vec3 even(sampler2D map, vec2 at) {                                             
 }
 float slot(vec2 q) { q.y -= clamp(q.y, -.031, .031); return length(q) - .028; }           // one hole of the perforated board
 void main() {
-  float edge = 0.;
+  float edge = 0., keep = 1.;
   if (vReveal < .999) { float f = vReveal * 1.06 - vGrow; if (f < 0.) discard; float w = max(.0045, 1.6 * fwidth(vGrow)); edge = ((1. - smoothstep(w * .5, w, f)) + .16 * (1. - smoothstep(0., .07, f))) * (1. - smoothstep(.86, 1., vReveal)); }
   if (vP.y > topOf(vP, vC.x > .5 && vB.w > 5.5 && uGarden > .003 ? .6 : 0.)) discard;
   vec3 n = normalize(vN), v = normalize(uEye - vP); if (!gl_FrontFacing) n = -n; vec4 L = lampsAt(vRest); vec3 c;
@@ -343,11 +346,11 @@ void main() {
       c = c * (1. - cloth) + E * cloth + (uMirror.x > .5 && vB.w > 7.5 && vB.w < 8.5 ? floorMirror() * .85 * max(F, 0.) : mirrored(vP, reflect(-v, m), vB.x) * max(F, 0.) * max(vB.y, .8 + .2 * vB.y) * clamp(dot(E, vec3(.5)) + .3 * lit, 0., 1.)) * shade * uGloss;
     } else if (vB.y > .01) { float nv = clamp(dot(n, v), 0., 1.), fr = .04 + .96 * pow(1. - nv, 5.) * (1. - vB.x) * (1. - vB.x); float lum = clamp(dot(E, vec3(.33)) * 1.4 + .12, 0., 1.); c += around(vP, reflect(-v, m), vB.x) * fr * vB.y * lum * shade * uGloss; }
     c += spot(vP, n, v, albedo, vB.x, vB.y * shade);
-    if (uWave.x > .002) c += (albedo * 5. + .02) * shade * mix(1., .5, uRoom) * sound(vP, n, vSoak.x, vSoak.y, vSeed, uMouths.x);
+    if (uWave.x > .002) c += (albedo * 5. + .02) * shade * mix(1., .5, uRoom) * sound(vP, n, vSoak.x, vSoak.y, vSeed, uMouths.x); else if (uWave.x < 0.) keep = answer((albedo * 5. + .02) * shade, c);
     c *= 1. + vState.x * 1.1; c += albedo * vState.x * vec3(.10, .062, .032);
   }
   if (uRaw > .5) { o = vec4(min(c, vec3(30.)), 1.); return; }
-  c *= focusOf(vP); c += uEdge * edge; c *= uFade; o = vec4(look(c) + (grain(gl_FragCoord.xy) - .5) / 255., 1.);
+  c *= focusOf(vP); c += uEdge * edge; c *= uFade; o = vec4(look(c) + (grain(gl_FragCoord.xy) - .5) / 255., keep);
 }`
 // ---- clear glass, 12 mm: two surfaces that mirror the room, green where the way through it is long, and a trace of the cloth that wiped it
 const CLEAR_FRAG =
@@ -414,10 +417,10 @@ const SEAT_FRAG =
   /* glsl */ `
 in vec3 vP, vN, vE; in vec2 vUv, vLm; flat in float vSeed; uniform sampler2D uShade; uniform float uFrame, uRaw; uniform vec3 uCloth; out vec4 o;
 void main() {
-  if (vP.y > topOf(vP)) discard; if (uRaw > 1.5) { o = vec4(9. / 255., 0., 0., 1.); return; } vec3 n = normalize(vN), v = normalize(uEye - vP); float ao = texture(uShade, vLm).r; ao *= ao; vec3 albedo, c;
+  if (vP.y > topOf(vP)) discard; if (uRaw > 1.5) { o = vec4(9. / 255., 0., 0., 1.); return; } vec3 n = normalize(vN), v = normalize(uEye - vP); float ao = texture(uShade, vLm).r; ao *= ao; vec3 albedo, c; float keep = 1.;
   if (uFrame > .5) albedo = vec3(.022, .019, .018); else albedo = texture(uTiles, vec3(vUv, 4.)).rgb * uCloth * (.96 + .08 * hash(vSeed));
-  float rim = pow(1. - clamp(dot(n, v), 0., 1.), 3.); c = albedo * vE * ao * 1.35 + (uFrame > .5 ? 0. : .055) * rim * vE * ao; c += spot(vP, n, v, albedo, .8, 0.) * ao; if (uWave.x > .002) c += (albedo * 11. + .03) * ao * sound(vP, normalize(n + vec3(0., 1.2, 0.)), .45, 0., 0., uMouths.y);
-  c *= focusOf(vP) * uFade; o = vec4(look(c) + (grain(gl_FragCoord.xy) - .5) / 255., 1.);
+  float rim = pow(1. - clamp(dot(n, v), 0., 1.), 3.); c = albedo * vE * ao * 1.35 + (uFrame > .5 ? 0. : .055) * rim * vE * ao; c += spot(vP, n, v, albedo, .8, 0.) * ao; if (uWave.x > .002) c += (albedo * 11. + .03) * ao * sound(vP, normalize(n + vec3(0., 1.2, 0.)), .45, 0., 0., uMouths.y); else if (uWave.x < 0.) keep = answer((albedo * 11. + .03) * ao, c);
+  c *= focusOf(vP) * uFade; o = vec4(look(c) + (grain(gl_FragCoord.xy) - .5) / 255., keep);
 }`
 export const seatMaterial = (own) =>
   new THREE.RawShaderMaterial({

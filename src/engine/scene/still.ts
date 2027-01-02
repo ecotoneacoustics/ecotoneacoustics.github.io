@@ -9,18 +9,20 @@ import { uniforms as U, glsl } from '@/engine/materials/surfaces'
 const VERT =
   glsl.HEAD +
   `in vec3 position; out vec2 vAt; void main() { vAt = position.xy; gl_Position = vec4(position.xy, 0., 1.); }`
-/* uBack: from the screen back into the hall. The lines make what is there brighter, so they keep the colour of the wood, the cloth and the concrete */
+/* uBack: from the screen back into the hall. The lines make what is there brighter, so they keep the colour of the wood, the cloth and the concrete. By how much is kept in the fourth number of the picture (answer() in engine/materials/surfaces.ts): a lot where little light falls, less where a lamp shines. In the shade wood is deep red, in the light it is golden, so the lines never turn redder than that */
 const FRAG =
   glsl.HEAD +
   `float hash(float n) { return fract(sin(n * 91.345) * 47453.5453); }` +
   glsl.SOUNDS +
   `
 in vec2 vAt; out vec4 o; uniform sampler2D uHall, uFar; uniform mat4 uBack;
+vec3 place(ivec2 by) { ivec2 at = clamp(ivec2(gl_FragCoord.xy) + by, ivec2(0), textureSize(uFar, 0) - 1); vec4 h = uBack * vec4(vAt + vec2(by) * vec2(dFdx(vAt.x), dFdy(vAt.y)), texelFetch(uFar, at, 0).r * 2. - 1., 1.); return h.xyz / h.w; }
+vec3 along(vec3 p, ivec2 by) { vec3 a = p - place(-by), b = place(by) - p; return dot(a, a) < dot(b, b) ? a : b; }      // to the neighbour that lies on the same thing, not to the one behind its edge
 void main() {
-  ivec2 at = ivec2(gl_FragCoord.xy); float z = texelFetch(uFar, at, 0).r; vec3 c = texelFetch(uHall, at, 0).rgb; gl_FragDepth = z;
-  vec4 h = uBack * vec4(vAt, z * 2. - 1., 1.); vec3 p = h.xyz / h.w, n = cross(dFdx(p), dFdy(p)); n /= max(length(n), 1e-9);
-  if (uWave.x > .002 && z < 1.) c = (c + .012) * pow(1. + 4.2 * sound(p, n, .45 * uWaveMix.x, 0., 0., uMouths.x), vec3(.5)) - .012;
-  o = vec4(c, 1.);
+  ivec2 at = ivec2(gl_FragCoord.xy); float z = texelFetch(uFar, at, 0).r; vec4 c = texelFetch(uHall, at, 0); gl_FragDepth = z;
+  vec3 p = place(ivec2(0)), px = along(p, ivec2(1, 0)), py = along(p, ivec2(0, 1)), n = cross(px, py); n /= max(length(n), 1e-9);
+  if (uWave.x > .002 && z < 1. && c.a < .999) { vec3 more = (c.rgb + .012) * (pow(1. + 4. * (1. / max(c.a, .004) - 1.) * sound(p, px, py, n, .45 * uWaveMix.x, 0., 0., uMouths.x), vec3(.5)) - 1.); c.rgb += max(more, more.r * mix(vec3(1., .9, .76), vec3(1., .65, .26), uWaveMix.x)); }
+  o = vec4(c.rgb, 1.);
 }`
 
 export class Still {
