@@ -426,4 +426,4 @@ export const seatMaterial = (own) =>
     fragmentShader: SEAT_FRAG,
     uniforms: Object.assign(shared(), own),
   })
-export const glsl = { HEAD, COMMON, shared, PART_VERT, PART_FRAG }
+export const glsl = { HEAD, COMMON, SOUNDS, shared, PART_VERT, PART_FRAG }

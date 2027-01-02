@@ -16,6 +16,7 @@ import { Model } from '@/engine/scene/model'
 import { Rooms } from '@/engine/scene/rooms'
 import { Shell } from '@/engine/scene/shell'
 import { Soak, Seam } from '@/engine/scene/soak'
+import { Still } from '@/engine/scene/still'
 import { Drawing, Glow } from '@/engine/scene/strokes'
 import { smooth, smoother, clamp } from '@/lib/math'
 
@@ -31,6 +32,7 @@ export class Stage {
   rig!: Rig
   ready!: boolean
   need!: boolean
+  private points = new THREE.Vector2()
   last!: string
   clock!: number
   smooth!: boolean
@@ -50,6 +52,7 @@ export class Stage {
   glow!: Glow
   build!: Construction
   waves!: Acoustics
+  still!: Still
   soak!: Soak
   seam!: Seam
   ms!: number
@@ -195,13 +198,17 @@ export class Stage {
     this.scene.add(this.glow.mesh)
     this.build = new Construction(hall, seats, this.drawing)
     this.waves = new Acoustics()
+    this.still = new Still(this.waves.halves)
     this.soak = new Soak('hall')
     this.scene.add(this.waves.mesh, this.soak.mesh)
     this.seam = new Seam()
     this.scene.add(this.seam.mesh)
     await A.breathe()
     this.numbers(S())
-    if (this.renderer.compileAsync) await this.renderer.compileAsync(this.scene, this.rig.camera)
+    if (this.renderer.compileAsync) {
+      await this.renderer.compileAsync(this.scene, this.rig.camera)
+      await this.renderer.compileAsync(this.still.front, this.rig.camera)
+    }
     this.warm('hall')
     this.ready = true
     this.need = true
@@ -450,20 +457,46 @@ export class Stage {
       { s: second, set: 1, box: tall ? [0, d, 1, 1 - d] : [d, 0, 1 - d, 1] },
     ]
   }
-  paint(view) {
+  /** the hall stands still while its sound moves: it is drawn only when it has changed, the waves every time (scene/still.ts) */
+  compare(s, fresh) {
+    const r = this.renderer,
+      c = r.getDrawingBufferSize(this.points),
+      views = this.views(s),
+      whole = views.length < 2
+    if (fresh || !this.still.has(c.x, c.y)) {
+      const t = this.still.get(c.x, c.y, this.smooth)
+      for (const v of views) this.paint(v, t)
+      r.setRenderTarget(null)
+    }
+    for (const { s, box } of views) {
+      const [x, y, w, h] = this.place(box)
+      if (w < 1 || h < 1) continue
+      this.waves.set(s)
+      this.rig.apply(s.t, s.reel - 1, whole ? 0 : w / h)
+      this.still.from(this.rig.camera)
+      r.setViewport(x, y, w, h)
+      r.setScissorTest(!whole)
+      if (!whole) r.setScissor(x, y, w, h)
+      r.render(this.still.front, this.rig.camera)
+    }
+  }
+  /** a part of the window in pixels of the page, from the lower left */
+  place(box) {
+    const p = this.ratio,
+      snap = (v) => Math.round(v * p) / p,
+      x = snap(box[0] * this.w),
+      y = snap((1 - box[1] - box[3]) * this.h)
+    return [x, y, snap((box[0] + box[2]) * this.w) - x, snap((1 - box[1]) * this.h) - y]
+  }
+  /** one picture of the hall or a room. target: not onto the screen but into this picture, without the sound */
+  paint(view, target: THREE.WebGLRenderTarget | null = null) {
     const { s, box } = view,
       r = this.renderer,
       W = this.w,
       H = this.h,
       p = this.ratio,
       whole = box === WHOLE,
-      snap = (v) => Math.round(v * p) / p
-    const x0 = snap(box[0] * W),
-      y0 = snap((1 - box[1] - box[3]) * H),
-      x1 = snap((box[0] + box[2]) * W),
-      y1 = snap((1 - box[1]) * H),
-      w = x1 - x0,
-      h = y1 - y0
+      [x0, y0, w, h] = this.place(box)
     if (w < 1 || h < 1) return
     this.use(view.set)
     this.numbers(s)
@@ -471,7 +504,16 @@ export class Stage {
     this.rig.apply(s.t, s.reel - 1, whole ? 0 : w / h)
     this.rig.near = 0
     if (this.rooms && whole) this.rooms.mirror(r, this.rig.camera, W, H, p)
-    this.notes(s, view, x0, H - y1, w, h)
+    this.notes(s, view, x0, H - y0 - h, w, h)
+    if (target) {
+      U.uWave.value.x = 0
+      target.scissorTest = !whole
+      target.viewport.set(x0 * p, y0 * p, w * p, h * p).round()
+      target.scissor.copy(target.viewport)
+      r.setRenderTarget(target)
+      r.render(this.scene, this.rig.camera)
+      return
+    }
     r.setViewport(x0, y0, w, h)
     r.setScissorTest(!whole)
     if (!whole) r.setScissor(x0, y0, w, h)
@@ -483,9 +525,16 @@ export class Stage {
     this.clock += dt
     const s = S(),
       drawn = signature(s)
-    if (this.rig.lean(dt)) this.need = true
+    // while the two halls are compared the camera does not lean with the pointer, so that only the waves have to be drawn
+    const both = !!this.waves && !(s.model > 0) && this.waves.compared(s)
+    if (!both && this.still) this.still.drop()
+    if (this.rig.lean(dt, both)) this.need = true
     // the sound of the hall, and of the room one is in. It plays once, then nothing has to be drawn any more
-    if (this.waves && this.waves.tick(dt, s, !s.place)) this.need = true
+    let sound = false
+    if (this.waves && this.waves.tick(dt, s, !s.place)) {
+      if (both) sound = true
+      else this.need = true
+    }
     if (this.rooms && this.rooms.wave && this.rooms.wave.tick(dt, s, !!s.place)) this.need = true
     const soak =
       s.near > 0.002 &&
@@ -500,6 +549,14 @@ export class Stage {
       this.need = true
     }
     if (s.reel === 1 && this.blueprint.alive(s.t)) this.need = true
+    if (sound && !this.need && this.w) {
+      const began = performance.now()
+      this.compare(s, false)
+      this.renderer.setScissorTest(false)
+      if (dt) this.watch(began)
+      if (this.onDraw) this.onDraw(s.split, this.spots, this.gates) // the page waits for this before it asks for the next picture
+      return true
+    }
     if (!this.need || !this.w) return false
     if (this.low && dt && (s.reel > 1 || s.t > 0.4)) {
       this.moving = true
@@ -521,7 +578,8 @@ export class Stage {
     if (s.model > 0) this.model.paint(s, dt)
     else {
       this.model.rest()
-      for (const v of this.views(s)) this.paint(v)
+      if (both) this.compare(s, true)
+      else for (const v of this.views(s)) this.paint(v)
     }
     this.renderer.setScissorTest(false)
     if (dt) this.watch(began)

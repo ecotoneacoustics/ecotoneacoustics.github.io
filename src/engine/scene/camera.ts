@@ -301,14 +301,14 @@ export class Rig {
     }
     return moves
   }
-  /** follow the pointer a little, like leaning in a chair */
-  lean(dt) {
+  /** follow the pointer a little, like leaning in a chair. still: back to where the camera stands without the pointer */
+  lean(dt, still = false) {
     const p = this.pointer,
       k = 1 - Math.exp(-dt * 3.2),
       a = p.x,
       b = p.y
-    p.x += (p.tx - p.x) * k
-    p.y += (p.ty - p.y) * k
+    p.x += ((still ? 0 : p.tx) - p.x) * k
+    p.y += ((still ? 0 : p.ty) - p.y) * k
     return Math.abs(p.x - a) + Math.abs(p.y - b) > 1e-5
   }
   /** the camera of a reel. path: 0 auditorium, 1 office, 2 classroom. pane: shape of the part of the window this picture gets, if it is not all of it */

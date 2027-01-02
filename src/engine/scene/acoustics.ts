@@ -333,6 +333,10 @@ export class Acoustics {
   private air!: THREE.Mesh[]
   /** the bare and the finished hall, for the comparison. Only the hall has them */
   private sides: Acoustics[] = []
+  /** their waves, which are drawn on their own (scene/still.ts) */
+  get halves(): THREE.Object3D[] {
+    return this.sides.map((half) => half.mesh)
+  }
   /** what is played now, and for how many seconds already, in each half */
   private playing: 'nothing' | 'room' | 'both' = 'nothing'
   private time = [0, 0]
@@ -464,17 +468,14 @@ export class Acoustics {
       list: mouths,
     }
     this.phase = 0
-    if (place === HALL) {
-      this.sides = SIDES.map((half) => new Acoustics(half.place))
-      this.mesh.add(...this.sides.map((half) => half.mesh))
-    }
+    if (place === HALL) this.sides = SIDES.map((half) => new Acoustics(half.place))
   }
   alive(s) {
     return s.sound > 0.002
   }
   /** is the bare hall compared with the finished one? Then everything that comes back is shown and all loudspeakers play */
-  private compared(s) {
-    return this.sides.length > 0 && s.echoes > 0.5 && s.g3 > 0.5 && !(s.near > 0.002) && !s.place
+  compared(s) {
+    return this.alive(s) && this.sides.length > 0 && s.echoes > 0.5 && s.g3 > 0.5 && !(s.near > 0.002) && !s.place
   }
   /** The sound runs once and comes to rest softly. here: is this the place one is in? Returns whether the picture has to be drawn again */
   tick(dt, s, here) {
@@ -522,15 +523,10 @@ export class Acoustics {
     })
   }
   set(s) {
-    this.mesh.visible = this.alive(s)
-    if (!this.mesh.visible) return
     const both = this.compared(s)
-    for (const m of this.air) m.visible = !both
-    if (both) {
-      this.lines.visible = false
-      return this.compare(s)
-    }
-    for (const side of this.sides) side.mesh.visible = false
+    this.mesh.visible = this.alive(s) && !both
+    if (both) return this.compare(s)
+    if (!this.mesh.visible) return
     const o = this.o,
       g = [s.g1, s.g2, s.g3],
       M = this.mouths,
