@@ -105,6 +105,10 @@ export class Legend {
     w.item.classList.toggle('over', on)
     mark.classList.toggle('over', on)
   }
+  /** the picture is drawn once more, also when nothing in it has changed */
+  redraw(): void {
+    this.changes(200)
+  }
   /** the picture is drawn until everything has come to rest */
   private changes(ms = CHANGE * 1000 + 300): void {
     this.moving = Math.max(this.moving, performance.now() + ms)

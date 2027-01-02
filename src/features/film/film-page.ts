@@ -659,6 +659,7 @@ export function mountFilm(scope: Scope): void {
       }
       buildReel(r)
       r.now = null
+      legend!.redraw() // the names of the rooms are put where the picture says, and it is still the one from before the page covered it
       const q = r.gates.find((q) => !have[q[1]])
       r.limit = Math.max(r.limit, q ? q[0] : r.to)
     }
