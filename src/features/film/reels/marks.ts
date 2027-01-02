@@ -16,7 +16,7 @@ export const marks: Record<string, number> = {
 Object.entries({ beyond: 'hall', echo: 'untreated', calm: 'compare', acoustics: 'hall' }).forEach(([was, is]) => {
   marks[was] = marks[is]
 })
-/** links to a component: its room opens, and the camera goes there */
+/** links to a component or a scene: its room opens, and the camera goes there */
 export const told: Record<string, string> = {
   ...Object.fromEntries(BEATS.filter((b) => !b.walk).map((b) => [b.id, b.id])),
   speakers: 'hall-speakers',

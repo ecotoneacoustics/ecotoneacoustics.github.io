@@ -5,7 +5,7 @@ import { assets } from '@/engine/core/assets'
 import { sharpness, device, pixelRatio } from '@/engine/core/device'
 import { pixels, table, texture } from '@/engine/core/pictures'
 import { filmStore, signature } from '@/engine/film/state'
-import { filmTime, BEATS, noteAt, toldIn, viewOf } from '@/engine/film/stories'
+import { filmTime, BEATS, beat, noteAt, viewOf } from '@/engine/film/stories'
 import { uniforms } from '@/engine/materials/surfaces'
 import { Acoustics } from '@/engine/scene/acoustics'
 import { Blueprint } from '@/engine/scene/blueprint'
@@ -529,14 +529,16 @@ export class Stage {
     return true
   }
   /** points of the room, in pixels of the page, for the drawing on the page (features/film/annotation.ts): first which component they belong to, then x, y and whether it lies in front of the camera, for each point.
-      A component that is looked at: the end of its line, and the small numbers of its parts. -1: the whole room, one point for each component */
+      A component that is looked at: the end of its line, and the small numbers of its parts. A scene: one point for each of its components */
   notes(s, view, x, y, w, h) {
     const b = s.near > 0 ? BEATS[s.nearOf] : noteAt(s.reel, s.t),
       c = this.rig.camera,
       v = this.noteAt || (this.noteAt = new THREE.Vector3()),
       tall = h > w
+    if (!b) return
     let points: any[]
-    if (b) {
+    if (b.tell) points = b.tell.map(beat).map((b) => (tall && b.tall.spot) || b.spot || b.point)
+    else {
       const parts = b.inside && !b.walk ? b.inside.parts : [],
         place = s.part >= 0 && viewOf(b, s.part)
       // the numbers of those parts that are looked at from the same place
@@ -544,11 +546,8 @@ export class Stage {
         (tall && b.tall.point) || b.point,
         ...parts.map((p) => (p.view === place ? (tall && (p.tall || {}).mark) || p.mark : null)),
       ]
-      this.spots.push(b.i)
-    } else if (s.legend > 0) {
-      points = toldIn(s.reel).map((b) => (tall && b.tall.spot) || b.spot || b.point)
-      this.spots.push(-1)
-    } else return
+    }
+    this.spots.push(b.i)
     for (const p of points) {
       if (!p) {
         this.spots.push(0, 0, 0)

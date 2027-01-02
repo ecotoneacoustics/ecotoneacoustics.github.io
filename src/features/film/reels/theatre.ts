@@ -15,6 +15,5 @@ export const theatre: ReelPlan = {
     const { to } = film
     wayIn(film, { theatre: 1, ways: 0 })
     to({ roof1: 1 }, 0.1, 1.05)
-    to({ legend: 1 }, 1.3, 0.3)
   },
 }

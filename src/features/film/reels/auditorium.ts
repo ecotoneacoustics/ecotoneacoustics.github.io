@@ -1,4 +1,4 @@
-/* Reel 1, the film that is scrolled. The hall is built out of the drawing of the opening. Then it stands finished and waits for a moment: its two groups can be opened (features/film/legend.ts). After that it is shown without its finish, and finished again.
+/* Reel 1, the film that is scrolled. The hall is built out of the drawing of the opening. Then it stands finished, and its components are told in two scenes (features/film/legend.ts). After that it is shown without its finish, and finished again.
    The lights go down, a line of light opens the double door beside the stage, and the lamps of the passage run ahead of the visitor to the mini theatre, where they come on behind its entrance. Nobody goes in:
    from there the camera rises to the model of all rooms (features/film/zoom.ts), and the page goes on below it.
    Times are walk time: 1 = one step of scrolling. filmTime() turns them into the clock of the reel (engine/film/stories.ts). What a component looks like when it is opened is not here but in `num` and `inside` there.
@@ -53,10 +53,8 @@ export const auditorium: ReelPlan = {
     to({ lines: 0 }, 5.6, 0.9)
     to({ house: 1, stageLamps: 1 }, 6.5, 0.8, E)
 
-    // ---- the finished hall stands still: the small numbers of its two groups
-    to({ legend: 1 }, 8.2, 0.3)
+    // ---- the finished hall stands still, and its two scenes are told (engine/film/stories.ts)
     set({ reach: 0.2, calm: 1, echoes: 0, paths: 0, g1: 1, g2: 0, g3: 0 }, 8.4)
-    to({ legend: 0 }, 8.62, 0.2)
     // ---- the same hall without any treatment: a line crosses the picture, stands still between the two, and goes back
     to({ house: 0.5, wallLamps: 0.85, ceilLamps: 0.85, stageLamps: 0.9 }, 9.0, 0.4, E)
     set(

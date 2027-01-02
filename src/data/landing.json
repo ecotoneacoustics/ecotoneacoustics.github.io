@@ -5,6 +5,7 @@
       "still": "hall-speakers",
       "alt": "A hanging column of black loudspeakers beside the stage, its sound runs out over the rows",
       "title": "Speakers",
+      "line": "Every sound in this hall starts\u00a0here.",
       "text": "Two columns of loudspeakers hang left and right of the stage. Every sound you follow through this hall starts\u00a0here.",
       "inside": {
         "ask": "See how they work",
@@ -29,6 +30,7 @@
       "still": "hall-ceiling",
       "alt": "Long curved oak slats with lines of light above the rows",
       "title": "Acoustic\u00a0ceiling",
+      "line": "Curved oak slats carry it to every\u00a0row.",
       "text": "The largest surface of the hall. Its curves carry the sound from the stage to every row, evenly up to the last\u00a0one.",
       "inside": {
         "ask": "See the construction",
@@ -53,6 +55,7 @@
       "still": "hall-walls",
       "alt": "A perforated oak board pulled away from the wall, with the soft core and the backing behind it",
       "title": "Acoustic\u00a0panels",
+      "line": "Perforated oak that works like a\u00a0sponge.",
       "text": "Perforated oak along the walls. It looks like wood and works like a sponge: sound goes in and does not come back\u00a0out.",
       "inside": {
         "ask": "See the layers",
@@ -78,6 +81,7 @@
       "still": "hall-seats",
       "alt": "Upholstered auditorium seats from close by",
       "title": "Seating",
+      "line": "Soft rows take in sound, as an audience\u00a0does.",
       "text": "Upholstered seats in curved rows. They take in sound just as the audience does, so the hall sounds alike on a quiet rehearsal and a full\u00a0evening.",
       "inside": {
         "ask": "See the details",
@@ -102,6 +106,7 @@
       "still": "hall-floor",
       "alt": "Short pile carpet on the steps between the rows",
       "title": "Flooring",
+      "line": "Carpet quiets every\u00a0step.",
       "text": "Carpet between the rows quiets every step and keeps sound from coming back up off the\u00a0floor.",
       "inside": {
         "ask": "See the layers",
@@ -126,6 +131,7 @@
       "still": "theatre-walls",
       "alt": "A fabric wall panel taken apart: cloth in front, wool behind it, a timber frame on the wall",
       "title": "Acoustic wall",
+      "line": "Fabric and wool where the walls are\u00a0close.",
       "text": "Fabric panels line both side walls, with slim lines of light between them. In a small room the walls are close, so they matter\u00a0most.",
       "inside": {
         "ask": "See the layers",
@@ -151,6 +157,7 @@
       "still": "theatre-ceiling",
       "alt": "The ceiling of the mini theatre in three layers: walnut slats, a dark board and wool above it",
       "title": "Acoustic\u00a0ceiling",
+      "line": "Walnut slats scatter what comes\u00a0back.",
       "text": "Walnut slats hang below a dark ceiling, so the picture stays the brightest thing in the\u00a0room.",
       "inside": {
         "ask": "See the layers",
@@ -175,6 +182,7 @@
       "still": "theatre-seats",
       "alt": "Leather recliners on thick carpet",
       "title": "Seating",
+      "line": "Eight recliners, each with a clear\u00a0view.",
       "text": "Eight leather recliners in two rows. Every seat has a clear view of the screen and a clear line to the\u00a0sound.",
       "inside": {
         "ask": "See the details",
@@ -199,6 +207,7 @@
       "still": "theatre-floor",
       "alt": "Deep pile carpet in front of the recliners",
       "title": "Flooring",
+      "line": "Thick carpet, free of\u00a0reflections.",
       "text": "Thick carpet takes in the reflection from the floor, and the sound of every\u00a0step.",
       "inside": {
         "ask": "See the layers",
@@ -223,6 +232,7 @@
       "still": "office-ceiling",
       "alt": "Felt baffles with lines of light between them",
       "title": "Suspended\u00a0ceiling",
+      "line": "Felt baffles catch voices as they\u00a0rise.",
       "text": "Felt baffles hang side by side over the whole floor. Voices rise, get caught between them, and do not come down at the next\u00a0desk.",
       "inside": {
         "ask": "See the construction",
@@ -247,6 +257,7 @@
       "still": "office-glass",
       "alt": "A glass meeting room inside an open office",
       "title": "Glass\u00a0partition",
+      "line": "Everyone sees in, nobody has to listen\u00a0in.",
       "text": "A room for talks in the middle of the office. Everyone sees that it is taken, and nobody has to listen\u00a0in."
     },
     "office-panels": {
@@ -254,6 +265,7 @@
       "still": "office-panels",
       "alt": "Felt panels in grey and green on the end wall of an office",
       "title": "Soft wall\u00a0panels",
+      "line": "Felt that softens a hard\u00a0wall.",
       "text": "Large panels in calm colors. They make a hard wall softer to look at and warmer to sit next\u00a0to."
     },
     "office-slats": {
@@ -261,6 +273,7 @@
       "still": "office-slats",
       "alt": "Oak slats step forward and show the insulation behind them",
       "title": "Slatted wall with\u00a0insulation",
+      "line": "Oak in front, insulation\u00a0behind.",
       "text": "From the front it is an oak wall. The quiet comes from what you do not\u00a0see.",
       "inside": {
         "ask": "See behind the slats",
@@ -286,6 +299,7 @@
       "still": "class-ceiling",
       "alt": "Round felt and wood wool panels below the ceiling of a classroom",
       "title": "Acoustic\u00a0ceiling",
+      "line": "Round panels where all the voices\u00a0meet.",
       "text": "Round panels hang where all the voices meet. They keep the room from getting louder and\u00a0louder.",
       "inside": {
         "ask": "See the layers",
@@ -310,6 +324,7 @@
       "still": "class-walls",
       "alt": "Felt panels in white, blue and ochre on the wall of a classroom",
       "title": "Wall panels",
+      "line": "Felt at the height of the\u00a0ears.",
       "text": "Felt covers the long wall at the height of the ears. It quiets the class, and it holds drawings, maps and\u00a0timetables.",
       "inside": {
         "ask": "See the layers",
@@ -335,6 +350,7 @@
       "still": "class-floor",
       "alt": "Oak boards in the morning sun",
       "title": "Flooring",
+      "line": "Takes the knock out of chairs and\u00a0shoes.",
       "text": "Chairs, shoes and bags make much of the noise in a classroom. The floor is planned together with the\u00a0rest.",
       "inside": {
         "ask": "See the layers",
@@ -359,6 +375,7 @@
       "still": "class-slats",
       "alt": "Oak slats beside the board, dark felt between them",
       "title": "Slatted wall",
+      "line": "Catches what comes back from the\u00a0rear.",
       "text": "Beside the board the wall is more than wood. It catches what comes back from the rear of the\u00a0room.",
       "inside": {
         "ask": "See behind the slats",

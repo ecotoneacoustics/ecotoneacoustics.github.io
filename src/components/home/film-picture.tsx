@@ -37,6 +37,15 @@ export function FilmPicture() {
         <svg>
           <polyline className="told-under" />
           <polyline />
+          {/* one line for each component of a scene, and the dark below it */}
+          <g className="told-scene">
+            {[0, 1, 2].map((i) => (
+              <g key={i}>
+                <polyline className="told-under" />
+                <polyline />
+              </g>
+            ))}
+          </g>
         </svg>
         <i className="told-end" />
         <b className="told-number">1</b>

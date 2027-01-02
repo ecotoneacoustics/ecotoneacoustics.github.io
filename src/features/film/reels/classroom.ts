@@ -19,6 +19,5 @@ export const classroom: ReelPlan = {
     wayIn(film, { classroom: 1 })
     // the round panels, from the board to the last row
     to({ roof3: 1 }, 0.4, 1.05)
-    to({ legend: 1 }, 1.3, 0.3)
   },
 }

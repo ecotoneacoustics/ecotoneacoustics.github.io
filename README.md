@@ -48,7 +48,7 @@ npm run lint && npm run typecheck && npm run format
 | A service                | The same with `src/data/services.json`                                                                                                                                                                                         |
 | A product                | `src/data/products.json`. It appears on the Products page and in VR. `"room": false` keeps it out of VR, `"only": "vr"` out of the Products page                                                                               |
 | Landing page texts       | `src/data/landing.json` and `src/components/home`                                                                                                                                                                              |
-| The two groups of a room | `GROUPS` in `src/engine/film/stories.ts`. The names and texts of their parts are in `src/data/landing.json`                                                                                                                    |
+| The two scenes of a room | `SCENES` in `src/engine/film/stories.ts`. The names, the short lines and the texts of their parts are in `src/data/landing.json`                                                                                               |
 
 ## Connect a backend
 

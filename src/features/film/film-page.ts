@@ -1,7 +1,7 @@
 /* Starts the landing page: loading, scrolling, the film, and the links into it.
    The film is one scroll: the hall is built out of the drawing, told, shown without its finish and left through the passage. Before the entrance of the mini theatre the camera rises, all rooms are seen from outside, and the page goes on below.
-   Nobody is led through the small rooms. One goes into the mini theatre, the office or the classroom by choosing it (enter), its clock runs by itself, and one comes back to the picture of all rooms (leave), from where the scroll goes on.
-   What can be looked at from close by in a room is in features/film/legend.ts. */
+   Nobody is led through the small rooms. One goes into the mini theatre, the office or the classroom by choosing it (enter), its clock runs by itself. Each turn of the wheel leads on to the next scene of the room, and after the last one back to the picture of all rooms (leave), from where the scroll goes on.
+   The scenes of a room, and what can be looked at from close by, are in features/film/legend.ts. */
 
 import { gsap, ScrollTrigger } from '@/lib/gsap'
 import { $, $$, easeInOut } from '@/lib/dom'
@@ -12,7 +12,7 @@ import { openStage, type FilmStage } from '@/engine/film/open-stage'
 import { freshCanvas } from '@/engine/core/thread'
 import { startFilmWorker } from '@/engine/film/remote-stage'
 import { createFilmState, filmStore, type FilmState } from '@/engine/film/state'
-import { BEATS, beat, filmTime } from '@/engine/film/stories'
+import { BEATS, beat, filmTime, middleOf, sceneOf, scenesIn } from '@/engine/film/stories'
 import { BLUEPRINT } from '@/engine/scene/blueprint-settings'
 import { Annotation } from '@/features/film/annotation'
 import { ChapterList, ROOMS } from '@/features/film/chapter-list'
@@ -37,8 +37,10 @@ import { jumpTo, smooth as scroller, startSmoothScroll } from '@/features/scroll
 const NAMES = ['', 'the auditorium', 'the office', 'the classroom', 'the mini theatre']
 /** which piece of the model a reel plays in */
 const PIECE = [0, 0, 2, 3, 1]
-/** a turn of the wheel or a swipe of this many pixels leads out of a room */
+/** a turn of the wheel or a swipe of this many pixels leads on in a room */
 const PUSH = 90
+/** milliseconds until the next turn of the wheel counts: the camera is nearly there by then */
+const PAUSE = 1000
 
 /** the numbers of the picture on the way out of a room: S = where it began, p = how far it is, at = how deep in the room, now = clock of its reel */
 function wayOutNumbers(S: FilmState, p: number, at: number): any {
@@ -238,7 +240,7 @@ export function mountFilm(scope: Scope): void {
     await loaded(r.to, r)
     open(r, r.from)
     r.box!.focus({ preventScroll: true })
-    say(`You are in ${NAMES[i]}. Choose what to look at. Scroll or press Escape to go back to all rooms.`)
+    say(`You are in ${NAMES[i]}. Scroll to see what is in it. Press Escape to go back to all rooms.`)
     gates!.held = false
     gates!.point(-1)
     gates!.seen(ROOMS[i])
@@ -264,7 +266,7 @@ export function mountFilm(scope: Scope): void {
     }
     if (!tell) legend!.close()
     if (roomClock.t > rest! + 0.01) await play(rest!, 1)
-    if (tell) legend!.open(beat(tell))
+    if (tell) legend!.to(tell)
   }
   /** the buttons around the movable wall */
   const wall: Record<string, () => void> = {
@@ -276,17 +278,23 @@ export function mountFilm(scope: Scope): void {
     },
   }
   for (const b of $$('[data-play]')) scope.on(b, 'click', () => room && !busy && wall[b.dataset.play!]())
-  /** one step back, for the wheel, a swipe, and the keys that scroll: what is open closes, then the room is left */
-  function back(way: number) {
-    if (!room || busy || performance.now() - still < 700) return
+  /** one step on or back, for the wheel, a swipe, and the keys that scroll: what is open closes, then the scenes of the room follow each other, and at both ends the room is left */
+  function step(way: number) {
+    if (!room || busy || performance.now() - still < PAUSE) return
+    const scenes = scenesIn(room.i)
+    const at = legend!.scene ? scenes.indexOf(legend!.scene) : -1
+    const next = at + Math.sign(way)
+    if (next >= 0 && roomClock.t < room.rest! * 0.6) return // the room is still being completed
     still = performance.now()
-    if (legend!.on) return legend!.close()
+    if (legend!.on) return legend!.back()
     if (roomClock.t > room.rest! + 0.3) {
       // the movable wall: on to the next picture of it, or back
       const near = roomClock.t > (WALL.shut + WALL.near) / 2
       if (way > 0) return near ? wall.rest() : wall.divider()
       return void (near ? play(WALL.shut) : play(room.rest!))
     }
+    if (scenes[next]) return legend!.show(scenes[next])
+    if (at === 0) return legend!.close()
     if (roomClock.t > -WAY * 0.4) void travel('spaces')
   }
   /** when something was done last. What a wheel or a finger still sends after that does not count */
@@ -294,6 +302,17 @@ export function mountFilm(scope: Scope): void {
   /** Out of a room, or out of the hall, to the picture of all rooms: the room goes back to how it stands in the model while the camera rises out of it. This runs by itself, it takes two seconds */
   async function leave() {
     const r = reel!
+    if (filmStore.state.near > 0.02) {
+      // the flight begins where the camera stands in the whole room
+      busy = true
+      if (room) legend!.close(true)
+      else await dark(() => clock.yOf(stop))
+      if (!room) {
+        busy = false
+        return
+      }
+      await scope.wait(780)
+    }
     const S = { ...filmStore.state }
     const view = $('.view', r.box!)
     const hidden = !!(S.passage || S.shell || S.strip || !have.rooms || (r.i === 1 && now < 1))
@@ -328,8 +347,7 @@ export function mountFilm(scope: Scope): void {
   let pushed = 0
   /** something that scrolls by itself, like long words on a small screen */
   const scrolls = (e: Event) => {
-    const field = (e.target as Element).closest?.('[data-lenis-prevent]')
-    const box = field && (field.querySelector('.focus-words') ?? field)
+    const box = (e.target as Element).closest?.('[data-lenis-prevent]')
     return !!box && box.scrollHeight > box.clientHeight + 1
   }
   scope.on(
@@ -347,7 +365,7 @@ export function mountFilm(scope: Scope): void {
       if (wheel - still < 700) still = Math.max(still, wheel - 480)
       pushed += e.deltaY * (e.deltaMode === 1 ? 32 : 1)
       if (Math.abs(pushed) < PUSH) return
-      back(pushed)
+      step(pushed)
       pushed = 0
     },
     { passive: false },
@@ -368,7 +386,7 @@ export function mountFilm(scope: Scope): void {
       if (finger === null) return
       const way = finger - e.changedTouches[0].clientY
       finger = null
-      if (Math.abs(way) > PUSH * 0.7) back(way)
+      if (Math.abs(way) > PUSH * 0.7) step(way)
     },
     { passive: true },
   )
@@ -378,7 +396,7 @@ export function mountFilm(scope: Scope): void {
     if (!way || (e.target as Element).closest('input, .where') || (e.key === ' ' && e.target.closest('a, button')))
       return
     e.preventDefault()
-    back(way)
+    step(way)
   })
   const rest = async () => {
     const { lenis } = scroller
@@ -410,16 +428,19 @@ export function mountFilm(scope: Scope): void {
     else if (place?.y !== undefined) await go(place.y)
     else if (open3d && i > 1) await enter(i, id === 'partition' ? id : part)
     else if (open3d && part) {
-      // in the hall: to where it stands finished, then to the component
-      if (room || Math.abs(clock.gOf(scrollY) - clock.wish('hall')!) > 0.3 || !clock.inside())
-        await go(clock.yOf(wish('hall')!))
+      // in the hall: to the scene it is told in, then to the component
+      const scene = sceneOf(beat(part))
+      if (room || legend!.scene !== scene || !clock.inside()) await go(clock.yOf(middleOf(scene)))
       const since = performance.now()
-      while (Math.abs(now - clock.wish('hall')!) > 0.06 && performance.now() - since < 4000) await scope.wait(60)
-      if (!room && reel?.i === 1) legend!.open(beat(part))
+      while (Math.abs(now - middleOf(scene)) > 0.06 && performance.now() - since < 4500) {
+        if (legend!.scene === scene && !pace!.auto) break
+        await scope.wait(60)
+      }
+      if (!room && legend!.scene === scene) legend!.to(part)
     } else if (open3d && id === 'spaces' && inside()) await leave()
     else {
       if (flat && i > 1) $$('.room').forEach((e) => e.classList.toggle('chosen', e.id === reels[i - 1].id))
-      if (!room && legend?.on) legend.close()
+      if (!room) legend?.back()
       await go(placeOf(part && flat ? 'in-' + part : id || 'home'))
     }
     if (next && !busy) {
@@ -459,7 +480,7 @@ export function mountFilm(scope: Scope): void {
       keys = true
       if (e.key !== 'Escape') return
       if (list.isOpen || $('#menu').classList.contains('open')) return
-      if (legend?.on) legend.close()
+      if (legend?.on) legend.back()
       else if (inside()) void travel('spaces')
     },
     { capture: true },
@@ -610,7 +631,7 @@ export function mountFilm(scope: Scope): void {
       drawn++
       halves.seam(cut)
       const s = filmStore.state
-      if (reel) words!.draw(spots, reel.i, now, flight ? 0 : s.legend * (1 - s.near), flight ? 0 : s.near)
+      if (reel) words!.draw(spots, reel.i, now, flight ? 0 : s.near)
       gates!.draw(points, reel ? s.names : 0, s.dive === 0)
     }
     scope.after(document.fonts.ready, () => {
@@ -631,7 +652,7 @@ export function mountFilm(scope: Scope): void {
       if (!r) {
         chapters()
         legend!.end()
-        words!.draw([], 0, 0, 0, 0)
+        words!.draw([], 0, 0, 0)
         gates!.draw(null, 0)
         return
       }
@@ -708,7 +729,7 @@ export function mountFilm(scope: Scope): void {
           : into > 1
             ? stop
             : part
-              ? clock.wish('hall')!
+              ? middleOf(sceneOf(beat(part)))
               : wish(from) || 0
     const idle = () => new Promise<void>((ok) => scope.idle(ok))
     const deep = first > 0.5
@@ -748,7 +769,7 @@ export function mountFilm(scope: Scope): void {
         // a link into a room, or to something in it
         if (Math.abs(clock.gOf(scrollY) - first) > 0.1 || busy) return
         if (into > 1) void travel(kept.room ?? from, false)
-        else legend!.open(beat(part))
+        else if (part) legend!.to(part)
       }, 900)
     await scope.wait(900)
     for (const r of reels) {

@@ -1,38 +1,43 @@
-/* The two groups of a room. A button stands in the picture for each of them. Pressed, the camera goes to the first component of the group, everything else steps back into the dark, and the words of the component stand beside it.
-   The names above the words lead to the other components of the group, and a button below them opens what is inside: the component comes apart, and each line of the list leads to its own part.
-   Nothing here is moved by the scroll bar. What opens lies over the numbers of the film (filmStore.state) and goes back again when it is closed or the visitor scrolls on.
+/* The two scenes of a room. In a scene the camera stands where one sees two or three components at once. Their names, each with one line of words, stand together at the left, and a thin line leads from each of them to its component.
+   Nobody has to press anything for that: in the hall the scenes come with the scroll bar (apply), in the small rooms with each turn of the wheel (film-page.ts).
+   A name can be pressed: the camera goes to this one component, everything else steps back into the dark, and its words open where its name stands. The other names stay where they are. A button below the words opens what is inside:
+   the component comes apart, and each line of the list leads to its own part.
+   All this lies over the numbers of the film (filmStore.state) and goes back again when it is closed or the visitor scrolls on.
    Which numbers, and where the camera goes: engine/film/stories.ts. How the camera gets there: Rig.inside() in engine/scene/camera.ts. */
 
 import { $, $$ } from '@/lib/dom'
 import { gsap } from '@/lib/gsap'
 import type { Scope } from '@/lib/scope'
-import { GROUPS, beat, type Beat, type Group } from '@/engine/film/stories'
+import { SCENES, beat, sceneAt, sceneOf, type Beat, type Scene } from '@/engine/film/stories'
 import { lerp } from '@/lib/math'
 
-const AWAY = 0.32 // steps of scrolling after which an open group closes by itself
-/** seconds: how long the picture needs to change, and when the camera is close enough for the thin line */
+const AWAY = 0.2 // steps of scrolling after which an open component closes by itself
+/** seconds: how long the picture needs to change, and when the camera is close enough for the thin lines */
 const CHANGE = 1.3
 const ARRIVE = 0.85
 
 interface Words {
+  /** the name with its line, and everything that opens below it */
+  item: HTMLElement
+  name: HTMLElement
   el: HTMLElement
-  story: HTMLElement
-  tab: HTMLElement
   knob: HTMLElement | null
   rows: HTMLElement[]
   pull: HTMLInputElement | null
 }
 export class Legend {
-  /** the component that is looked at, and its group */
+  /** the scene that is told */
+  scene: Scene | null = null
+  /** the component that is looked at, or none: the whole scene */
   on: Beat | null = null
-  group: Group | null = null
   /** which part of its inside is open, -1 = none */
   part = -1
-  /** how far the thin line to the component has come out */
+  /** how far the thin lines have come out */
   line = { v: 0 }
   /** how much of the small numbers of its parts is there */
   deep = { v: 0 }
   private near = { v: 0 }
+  /** where the camera is, or comes from: a scene or a component */
   private last: Beat | null = null
   private words = new Map<Beat, Words>()
   private own = new Map<string, { v: number; w: number }>()
@@ -40,34 +45,41 @@ export class Legend {
   private since: number | null = null
   private turn = 0
   private moving = 0
-  /** the button that was pressed, the focus goes back to it */
-  private from: HTMLElement | null = null
 
   constructor(
     private scope: Scope,
     private say: (text: string) => void,
   ) {
-    for (const g of GROUPS) {
-      const box = $(`#focus-${g.id}`)
+    for (const c of SCENES) {
+      const box = this.field(c)
       if (!box) continue
-      const knob = this.button(g)
-      scope.on(knob, 'click', () => this.open(beat(g.tell[0]), knob))
-      scope.on($('.focus-back', box), 'click', () => this.close())
-      for (const id of g.tell) {
+      // words that are longer than the screen scroll by themselves, all others leave the wheel to the film
+      scope
+        .watch(
+          new ResizeObserver(() => box.toggleAttribute('data-lenis-prevent', box.scrollHeight > box.clientHeight + 1)),
+        )
+        .observe($('.focus-items', box))
+      for (const id of c.tell) {
         const b = beat(id)
-        const el: HTMLElement = $(`[data-beat="${id}"]`, box)
+        const item: HTMLElement = $(`[data-item="${id}"]`, box)
+        const el: HTMLElement = $('.beat', item)
         const w: Words = {
+          item,
+          name: $('.item-name', item),
           el,
-          story: el.closest('.story')!,
-          tab: $(`[data-tell="${id}"]`, box),
           knob: $('.inside-open', el),
           rows: $$('.inside-list button', el),
           pull: $('.inside-pull input', el),
         }
         this.words.set(b, w)
-        scope.on(w.tab, 'click', () => this.open(b))
-        const mark = $(`[data-mark="${id}"]`)
-        if (mark) scope.on(mark, 'click', () => this.open(b, knob))
+        scope.on(w.name, 'click', () => (this.on === b ? this.back() : this.open(b)))
+        const mark: HTMLElement = $(`[data-mark="${id}"]`)
+        scope.on(mark, 'click', () => this.open(b))
+        // pointed at, a name and its component belong together
+        for (const e of [item, mark]) {
+          scope.on(e, 'pointerenter', () => this.point(w, mark, true))
+          scope.on(e, 'pointerleave', () => this.point(w, mark, false))
+        }
         if (!w.knob || !b.inside) continue
         w.knob.hidden = false
         scope.on(w.knob, 'click', () => this.look(this.part < 0 ? 0 : -1))
@@ -86,14 +98,18 @@ export class Legend {
       }
     }
   }
-  private button(g: Group): HTMLElement {
-    return $(`[data-group="${g.id}"]`)
+  private field(c: Scene): HTMLElement {
+    return $(`#focus-${c.id}`)
+  }
+  private point(w: Words, mark: HTMLElement, on: boolean): void {
+    w.item.classList.toggle('over', on)
+    mark.classList.toggle('over', on)
   }
   /** the picture is drawn until everything has come to rest */
   private changes(ms = CHANGE * 1000 + 300): void {
     this.moving = Math.max(this.moving, performance.now() + ms)
   }
-  /** the numbers and the dark around the component go over to those of a component, or of a part of it */
+  /** the numbers and the dark around the component go over to those of a component, of a part of it, or of a scene */
   private go(b: Beat, part: number, quick: boolean): void {
     const inside = part >= 0 ? b.inside! : null
     const to: Record<string, number> = { ...b.num, ...inside?.num, ...inside?.parts[part].num }
@@ -112,37 +128,67 @@ export class Legend {
     gsap.to(this.box, { ...box, held: dark, ...how })
     this.changes()
   }
-  /** the camera goes to a component. by: the button that asked for it */
-  open(b: Beat, by?: HTMLElement): void {
-    if (this.on === b) return
-    const before = this.on
+  /** the camera goes to a scene or a component, from wherever it is */
+  private aim(b: Beat): void {
     const quick = this.near.v < 0.01
-    const g = GROUPS.find((g) => g.tell.includes(b.id))!
-    if (before) this.leave(before)
-    if (by) this.from = by
-    if (g !== this.group) {
-      if (this.group) this.shut(this.group)
-      this.group = g
-      const box: HTMLElement = $(`#focus-${g.id}`)
-      box.classList.add('on')
-      box.closest('.view')!.classList.add('telling')
-      $('.stop', box.closest('.view')!).inert = true
-      this.button(g).setAttribute('aria-expanded', 'true')
-    }
-    this.on = this.last = b
+    this.last = b
     this.part = -1
     this.since = null
-    const w = this.words.get(b)!
-    w.story.classList.add('now')
-    w.tab.setAttribute('aria-pressed', 'true')
-    w.tab.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-    if (by?.matches(':focus-visible')) w.tab.focus({ preventScroll: true })
-    this.say($('h3', w.el).textContent + '. ' + $('.gist', w.el).textContent)
     this.go(b, -1, quick)
     gsap.to(this.near, { v: 1, duration: 1.5 * (1 - this.near.v * 0.5), ease: 'power2.inOut', overwrite: true })
     this.draw(quick ? ARRIVE : ARRIVE * 0.8)
   }
-  /** the thin line comes out again, once the camera is there */
+  /** the names of a scene are there */
+  private enter(c: Scene): void {
+    if (c === this.scene) return
+    if (this.scene) this.shut(this.scene)
+    this.scene = c
+    const box = this.field(c)
+    box.scrollTop = 0
+    box.classList.add('on')
+    const view = box.closest('.view')!
+    view.classList.add('telling')
+    $('.stop', view).inert = true
+  }
+  private shut(c: Scene): void {
+    const box = this.field(c)
+    const view = box.closest('.view')!
+    box.classList.remove('on')
+    view.classList.remove('telling')
+    $('.stop', view).inert = false
+  }
+  /** a scene: all its components at once */
+  show(c: Scene): void {
+    if (c === this.scene && !this.on) return
+    if (this.on) this.leave(this.on)
+    this.enter(c)
+    this.say(c.tell.map((id) => $('b', this.words.get(beat(id))!.name).textContent).join(', '))
+    this.aim(c)
+  }
+  /** one component of it */
+  open(b: Beat): void {
+    if (this.on === b) return
+    if (this.on) this.leave(this.on)
+    this.enter(sceneOf(b))
+    this.on = b
+    const w = this.words.get(b)!
+    w.item.classList.add('now')
+    w.name.setAttribute('aria-expanded', 'true')
+    this.field(this.scene!).classList.add('reading')
+    this.say($('h3', w.el).textContent + '. ' + $('.gist', w.el).textContent)
+    this.aim(b)
+  }
+  /** a scene or a component, by its name in engine/film/stories.ts */
+  to(id: string): void {
+    const b = beat(id)
+    if (b.tell) this.show(sceneOf(b))
+    else this.open(b)
+  }
+  /** from a component back to its scene */
+  back(): void {
+    if (this.on) this.show(this.scene!)
+  }
+  /** the thin lines come out again, once the camera is there */
   private draw(after: number): void {
     gsap.killTweensOf(this.line)
     this.line.v = 0
@@ -153,10 +199,22 @@ export class Legend {
   look(part: number): void {
     const b = this.on
     if (!b || part === this.part || (part >= 0 && !b.inside)) return
-    const w = this.words.get(b)!
     const first = this.part < 0
     this.part = part
     this.since = null
+    this.fold(b, part)
+    const { pull } = this.words.get(b)!
+    if (pull && first) {
+      pull.value = '100'
+      pull.style.setProperty('--p', '1')
+    }
+    this.go(b, part, false)
+    if (first || part < 0) this.count(part >= 0)
+    if (part < 0) this.draw(ARRIVE * 0.6)
+  }
+  /** the list of the parts opens at one of them, or closes */
+  private fold(b: Beat, part: number): void {
+    const w = this.words.get(b)!
     w.el.classList.toggle('open', part >= 0)
     if (w.knob) {
       w.knob.setAttribute('aria-expanded', String(part >= 0))
@@ -166,46 +224,38 @@ export class Legend {
       r.setAttribute('aria-expanded', String(k === part))
       r.parentElement!.classList.toggle('now', k === part)
     })
-    if (w.pull && first) {
-      w.pull.value = '100'
-      w.pull.style.setProperty('--p', '1')
-    }
-    this.go(b, part, false)
-    if (first || part < 0)
-      gsap.to(this.deep, {
-        v: part < 0 ? 0 : 1,
-        duration: part < 0 ? 0.25 : 0.9,
-        delay: part < 0 ? 0 : 0.7,
-        overwrite: true,
-      })
-    if (part < 0) this.draw(ARRIVE * 0.6)
+  }
+  /** the small numbers of the parts come or go */
+  private count(there: boolean): void {
+    gsap.to(this.deep, {
+      v: there ? 1 : 0,
+      duration: there ? 0.9 : 0.25,
+      delay: there ? 0.7 : 0,
+      overwrite: true,
+    })
   }
   private leave(b: Beat): void {
     const w = this.words.get(b)!
-    w.story.classList.remove('now')
-    w.tab.setAttribute('aria-pressed', 'false')
-    if (this.part >= 0) this.look(-1)
-  }
-  private shut(g: Group): void {
-    const box: HTMLElement = $(`#focus-${g.id}`)
-    const view = box.closest('.view')!
-    box.classList.remove('on')
-    view.classList.remove('telling')
-    $('.stop', view).inert = false
-    this.button(g).setAttribute('aria-expanded', 'false')
+    w.item.classList.remove('now')
+    w.name.setAttribute('aria-expanded', 'false')
+    this.field(this.scene!).classList.remove('reading')
+    if (this.part >= 0) {
+      this.fold(b, -1)
+      this.count(false)
+    }
+    this.on = null
+    this.part = -1
   }
   /** back to the whole room */
   close(quick = false): void {
-    if (!this.on) return
-    const inside = this.group && $(`#focus-${this.group.id}`).contains(document.activeElement)
-    this.leave(this.on)
-    this.shut(this.group!)
-    this.on = this.group = null
+    if (!this.scene) return
+    if (this.on) this.leave(this.on)
+    this.shut(this.scene)
+    this.scene = null
     this.line.v = 0
     gsap.killTweensOf(this.line)
     gsap.to(this.near, { v: 0, duration: quick ? 0.75 : 1.2, ease: 'power2.inOut', overwrite: true })
     this.changes()
-    if (inside && !quick) this.from?.focus({ preventScroll: true })
   }
   /** the room is left: everything is as before at once */
   end(): void {
@@ -214,19 +264,25 @@ export class Legend {
     this.near.v = 0
     this.last = null
   }
-  /** for every picture: s = the numbers of the film, now = its clock */
+  /** for every picture: s = the numbers of the film, now = its clock. In the hall the clock says which scene is there */
   apply(s, now: number): void {
     if (performance.now() < this.moving) this.turn++
     s.turn = this.turn
+    if (this.last && s.reel !== this.last.reel) this.end()
+    if (s.reel === 1) {
+      const c = sceneAt(now)
+      if (c !== this.scene) {
+        if (c) this.show(c)
+        else this.close(true)
+      } else if (this.on) {
+        this.since ??= now
+        if (Math.abs(now - this.since) > AWAY) this.back()
+      }
+    }
     const b = this.last
     if (!b) return
-    if (this.on) {
-      if (this.since === null) this.since = now
-      if (s.reel !== b.reel || Math.abs(now - this.since) > AWAY) this.close(true)
-    }
     const v = this.near.v
-    if (s.reel !== b.reel) return this.end()
-    if (!this.on && v < 1e-4) {
+    if (!this.scene && v < 1e-4) {
       this.last = null
       return
     }

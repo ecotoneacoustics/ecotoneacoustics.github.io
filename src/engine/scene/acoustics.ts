@@ -105,6 +105,7 @@ const mirrored = (o, m, names) => {
 }
 /* The same waves in the same hall, for the comparison: bare and finished. Both use the loudspeakers and the drawing of the hall, only what the room does with the sound differs.
    Bare: wherever the sound meets concrete a new front springs back at the moment it arrives, so fronts from all sides cross each other.
+   How many there are decides how much the picture costs: step (fewer, further apart), the list of bounces, and lines (how many of them run over seats and walls, worked out for every point of the picture).
    Finished: the fronts of one loudspeaker run through the hall one after the other, and nothing worth seeing comes back. */
 const [LEFT, RIGHT] = HALL.mouths
 /** a front that springs back from a hard surface: where, which way, how strong and how far. It starts when the first sound has reached this place */
@@ -120,9 +121,9 @@ const bounce = (at: number[], look: number[], gain: number, far: number) => ({
 })
 const BARE = {
     ...HALL,
-    step: 2.75,
+    step: 3.4,
     crisp: true,
-    lines: 6,
+    lines: 4,
     room: [-2.43, 27.95, 0.1, 12, -18.4, 8.9],
     top: '8.55',
     mouths: [
@@ -134,18 +135,15 @@ const BARE = {
     more: [
       // the wall on the right
       bounce([27.9, 4.6, -5.4], [-1, -0.05, 0.1], 1, 20),
-      bounce([27.9, 6.2, 0.6], [-1, -0.2, -0.3], 0.9, 17),
       bounce([25.8, 4.2, -12.6], [-1, 0, 0.25], 1, 18),
       // the ceiling
       bounce([8.6, 8.5, -11.5], [0.25, -1, 0.1], 0.9, 13),
       bounce([15, 8.5, -8.6], [-0.2, -1, 0.1], 0.95, 14),
-      bounce([21.4, 8.5, -5.4], [-0.35, -1, 0], 0.9, 13),
       // the wall behind the stage
       bounce([9.5, 4.4, -18.3], [0.85, 0.1, 0.5], 0.9, 15),
       bounce([18.6, 5.2, -18.3], [-0.85, 0.05, 0.5], 0.9, 15),
       // the floor, and the wall on the left
       bounce([12.4, 0.2, -6.2], [0.15, 1, 0.1], 0.8, 11),
-      bounce([20.6, 0.3, -4.2], [-0.3, 1, -0.1], 0.8, 11),
       bounce([-2.4, 5, -7], [1, 0, -0.1], 0.9, 18),
     ],
   },

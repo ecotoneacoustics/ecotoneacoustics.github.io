@@ -141,76 +141,13 @@
   pointer-events: auto;
 }
 
-/* the two groups of a room: a button for each one. Its number is also on the things themselves in the picture */
-.groups,
+/* a scene of a room: the names of two or three components stand together, each with one line of words, and a thin line leads from the rule above each name to its component. Pressed, a name opens its words where it stands */
 .marks,
-.focus-bar {
+.item > .rule,
+.item-name {
   display: none;
 }
-.film .groups {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(15.5rem, max-content));
-  gap: 12px;
-  width: max-content;
-  max-width: calc(100vw - 2 * var(--side));
-  margin-top: 6px;
-}
-.group {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 15px;
-  min-height: 76px;
-  padding: 13px 18px 13px 16px;
-  border: 1.5px solid rgba(255, 255, 255, 0.72);
-  background: rgb(var(--veil) / 0.72);
-  color: var(--bright);
-  font: 500 1rem/1.38 var(--body);
-  letter-spacing: -0.01em;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    background-color 0.3s,
-    border-color 0.3s,
-    color 0.3s;
-}
-.group-number,
-.mark b {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-  font: 500 0.82rem/1 var(--body);
-  font-variant-numeric: tabular-nums;
-}
-.group-names span {
-  display: block;
-  text-wrap: pretty;
-}
-@media (hover: hover) {
-  .group:hover {
-    background: var(--lit);
-    border-color: var(--lit);
-    color: var(--lit-text);
-  }
-  .group:hover .run g:first-child {
-    transform: none;
-  }
-  .group:hover .run g:last-child {
-    transform: translateX(26px);
-  }
-}
-.group:active {
-  background: var(--lit-over);
-  color: var(--lit-text);
-}
-.group:focus-visible {
-  outline: 2px solid var(--bright);
-  outline-offset: 4px;
-}
-/* the small numbers in the picture. Pointed at, one says what it is */
+/* the points on the components. On upright screens the name stands beside its point */
 .film .marks {
   display: block;
   position: absolute;
@@ -222,8 +159,8 @@
   position: absolute;
   left: 0;
   top: 0;
-  display: flex;
-  align-items: center;
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
   margin: -22px 0 0 -22px;
@@ -236,66 +173,37 @@
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
 }
-.mark b {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  margin: 9px;
-  border-color: rgba(255, 255, 255, 0.9);
-  background: rgb(var(--veil) / 0.78);
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.14);
-  transition:
-    background-color 0.3s,
-    color 0.3s,
-    box-shadow 0.3s;
+.mark i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bright);
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.24),
+    0 0 0 5px rgba(24, 24, 23, 0.3);
+  transition: box-shadow 0.3s;
+}
+.mark.over i {
+  box-shadow:
+    0 0 0 8px rgba(255, 255, 255, 0.34),
+    0 0 0 9px rgba(24, 24, 23, 0.3);
 }
 .mark span {
-  padding: 7px 11px;
-  background: rgb(var(--veil) / 0.9);
-  font: 500 0.875rem/1.2 var(--body);
-  white-space: nowrap;
-  opacity: 0;
-  translate: -6px 0;
-  pointer-events: none;
-  transition:
-    opacity 0.25s,
-    translate 0.5s var(--ease);
+  display: none;
 }
-.mark.left {
-  flex-direction: row-reverse;
-  justify-content: flex-start;
-}
-.mark.left span {
-  position: absolute;
-  right: 42px;
-}
-@media (hover: hover) {
-  .mark:hover span {
-    opacity: 1;
-    translate: none;
-  }
-}
-.mark:hover b,
-.view:has([data-group]:nth-child(1):is(:hover, :focus-visible)) [data-in-group='1'] b,
-.view:has([data-group]:nth-child(2):is(:hover, :focus-visible)) [data-in-group='2'] b {
-  background: var(--bright);
-  color: var(--dusk);
-  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.24);
-}
-.film .telling .marks {
-  opacity: 0;
-}
-
-/* looking closer: the camera stands before one thing of the group. Its words are at the left, above them the way back and the other things of the group */
 .film .focus {
   position: absolute;
-  left: var(--side);
-  top: clamp(96px, calc(34vh - 120px), 230px);
-  bottom: 84px;
+  left: 0;
+  top: 84px;
+  bottom: 64px;
   z-index: 2;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  width: min(28rem, max(34vw, 16rem));
+  align-content: safe center;
+  width: calc(var(--side) + min(25rem, max(29vw, 15rem)));
+  padding: 12px 0 12px var(--side);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
   opacity: 0;
   visibility: hidden;
   translate: 0 20px;
@@ -313,110 +221,85 @@
     opacity 0.6s 0.25s,
     translate 1s var(--ease) 0.25s;
 }
-.film .focus.on :is(button, a, input, .focus-words) {
+.film .focus.on :is(button, a, input) {
   pointer-events: auto;
 }
-.film .focus-bar {
+.film .focus.on .item:not(.now) .item-words {
+  visibility: hidden;
+}
+.film .item > .rule {
+  display: block;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.82);
+}
+.film .item-name {
   display: grid;
-  justify-items: start;
-  gap: 14px;
-}
-.focus-back {
-  display: inline-flex;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 18px 0 13px;
-  border: 1.5px solid rgba(255, 255, 255, 0.72);
-  background: rgb(var(--veil) / 0.72);
-  color: var(--bright);
-  font: 500 0.9375rem/1 var(--body);
-  cursor: pointer;
-  transition:
-    background-color 0.3s,
-    border-color 0.3s,
-    color 0.3s;
-}
-.focus-names {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 20px;
-}
-.focus-names button {
-  position: relative;
-  min-height: 44px;
-  padding: 0;
+  gap: 0 16px;
+  width: 100%;
+  min-height: 48px;
+  padding: 15px 0 22px;
   border: 0;
   background: none;
-  color: var(--dim);
-  font: 500 0.9688rem/1.2 var(--body);
-  letter-spacing: -0.008em;
-  white-space: nowrap;
+  color: var(--bright);
+  text-align: left;
   cursor: pointer;
-  transition: color 0.3s;
 }
-.focus-names button::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 7px;
-  height: 2px;
-  background: var(--bright);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
+.item-name b {
+  display: block;
+  font: 400 clamp(1.3rem, 1.6vw, 1.8rem)/1.14 var(--head);
+  letter-spacing: -0.022em;
+}
+.item-line {
+  display: block;
+  padding-top: 6px;
+  font: 400 clamp(0.9375rem, 0.98vw, 1.1rem)/1.42 var(--body);
+  color: var(--pale);
+  text-wrap: pretty;
+}
+.item-name .icon {
   transition: transform 0.6s var(--ease);
 }
-.focus-names [aria-pressed='true'] {
-  color: var(--bright);
+.now > .item-name .icon {
+  transform: rotate(135deg);
 }
-.focus-names [aria-pressed='true']::after {
-  transform: none;
-}
-@media (hover: hover) {
-  .focus-back:hover {
-    background: var(--lit);
-    border-color: var(--lit);
-    color: var(--lit-text);
-  }
-  .focus-names button:hover {
-    color: var(--bright);
-  }
-}
-.film .focus :is(.focus-back, .focus-names button):focus-visible {
+.film .item-name:focus-visible {
   outline: 2px solid var(--bright);
   outline-offset: 3px;
 }
-.film .focus-words {
-  position: relative;
-  min-height: 0;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
+/* while one of them is read, its own line makes way for its words, and the others step back a little */
+.film .focus.reading .item-name {
+  padding-block: 12px;
 }
-.film .focus-words .story {
-  position: absolute;
-  inset: 0 0 auto;
-  padding: 0 0 8px;
-  background: none;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.2s,
-    visibility 0s 0.2s;
+.film .focus.reading .item-line {
+  display: none;
 }
-.film .focus-words .story.now {
-  position: relative;
+.film .focus.reading .item:not(.now) :is(.rule, .item-name) {
+  opacity: 0.66;
+}
+.film .focus.reading .item:not(.now):is(.over, :focus-within) :is(.rule, .item-name) {
   opacity: 1;
-  visibility: visible;
-  transition: opacity 0.5s 0.2s;
 }
-.film .focus-words .beat {
+.film .item-words {
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.75s var(--ease);
+}
+.film .now > .item-words {
+  grid-template-rows: 1fr;
+}
+.film .item-words .story {
+  padding: 0 0 22px;
+  background: none;
+}
+.film .item-words .beat {
   max-width: none;
 }
-.film .focus-words .beat .rule {
-  margin-top: 6px;
-  transform: scaleX(var(--draw, 1));
+.film .item-words .beat :is(.rule, h3) {
+  display: none;
+}
+.film .item-words .gist p {
+  padding-top: 0;
 }
 .film .beat .fold {
   transition: grid-template-rows 0.75s var(--ease);
@@ -490,7 +373,7 @@
   margin-top: 12px;
 }
 /* the link to more about it waits until the list is closed again */
-.film .focus-words .beat.open > p:last-child {
+.film .item-words .beat.open > p:last-child {
   display: none;
 }
 .film .inside-pull {

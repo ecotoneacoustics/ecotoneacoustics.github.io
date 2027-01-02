@@ -190,6 +190,8 @@ export interface Story {
   /** for screen readers: the part and its room */
   label: string
   title: string
+  /** one short line below the title, while several parts are seen at once */
+  line?: string
   text: string
   /** the picture that stands here without the film */
   still?: string

@@ -97,13 +97,12 @@ export const filmTexts: Record<string, (tl: FilmLine) => void> = {
         a,
       )
     })
-    // one sentence in two halves over the finished hall, then the two groups
+    // one sentence in two halves over the finished hall. It makes way for the first scene
     line('hall', '.see', 7.7, 0, '.shade-corner', 0.95)
     line('hall', '.feel', 7.95, 0)
-    line('hall', '.group', 8.2, 0)
-    tl.to('#hall .see, #hall .feel, #hall .group', { y: -22, autoAlpha: 0, duration: 0.16, ease: 'power1.in' }, W(8.62))
-    tl.to('.veil-opening .shade-corner', { opacity: 0, duration: 0.3 }, W(8.62))
-    tl.set('#hall', { visibility: 'hidden' }, W(8.8))
+    tl.to('#hall .see, #hall .feel', { y: -22, autoAlpha: 0, duration: 0.16, ease: 'power1.in' }, 8.76)
+    tl.to('.veil-opening .shade-corner', { opacity: 0, duration: 0.3 }, 8.8)
+    tl.set('#hall', { visibility: 'hidden' }, 8.94)
     // the same hall without treatment, side by side, and finished again
     line('untreated', '.copy > *', W(9.9), W(10.8), '.shade-corner', 1)
     line('compare', '.half', W(11.1), W(12.15), '.shade-halves', 0.85)
@@ -129,7 +128,7 @@ export const filmTexts: Record<string, (tl: FilmLine) => void> = {
     stop(tl, 'theatre', 'theatre-stop')
   },
 }
-/** the words of a room: its name and a sentence when one arrives, then its groups, and another sentence when the room is complete */
+/** the words of a room: its name and a sentence when one arrives, then the sign to scroll and the ways on, and another sentence when the room is complete */
 function stop(tl: FilmLine, reel: string, id: string): void {
   const box = $('#' + id),
     come = (sel: string, at: number) =>
@@ -147,7 +146,7 @@ function stop(tl: FilmLine, reel: string, id: string): void {
     -0.35,
   )
   come('h3, .swap-first', -0.25)
-  come('.group, .actions', 1.05)
+  come('.cue, .actions', 1.05)
   tl.to($('.swap-first', box), { y: -14, autoAlpha: 0, duration: 0.16, ease: 'power1.in' }, 1.5)
   come('.swap-then', 1.64)
 }

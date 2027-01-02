@@ -18,7 +18,7 @@ const HALL = [
   { at: 5.3, eye: [0.7, 4.7, -0.4], to: [14.0, 4.4, -9.4], fov: 57 },
   { at: 6.3, eye: [2.7, 2.9, -1.9], to: [14.4, 5.9, -11.4], fov: 54 },
   { at: 7.5, eye: [0, 3.3, 0], to: [15.5, 3.3, -12.64], fov: 49.6, sy: 0.127, hold: 1 },
-  // here the walk rests, and the two groups of the hall can be opened (engine/film/stories.ts)
+  // here the walk rests while the two scenes of the hall are told (engine/film/stories.ts)
   { at: 8.6, eye: [0, 3.3, 0], to: [15.5, 3.3, -12.64], fov: 49.6, sy: 0.127, hold: 1 },
   { at: 8.6001, eye: [0, 3.3, 0], to: [15.5, 3.3, -12.64], fov: 49.6, sy: 0.127, hold: 1 },
   // from above the rows: the same hall without any treatment

@@ -1,5 +1,5 @@
 /* Reel 2: the office. One goes in from the model of all rooms, and its clock runs by itself: the room is bare when the visitor arrives, then the ceiling comes down and the clock rests.
-   From there its button "See the movable wall" lets the clock go on: the wall comes out of its pocket and divides the room, and goes back again. No sound is drawn here.
+   From there the entry "The movable wall" in the list of chapters lets the clock go on: the wall comes out of its pocket and divides the room, and goes back again. No sound is drawn here.
    Times are walk time, see features/film/reels/auditorium.ts */
 
 import type { ReelPlan } from '@/features/film/reels/types'
@@ -23,11 +23,8 @@ export const office: ReelPlan = {
     wayIn(film, { office: 1 })
     // the ceiling, baffle by baffle
     to({ roof2: 1 }, 0.45, 1.05)
-    to({ legend: 1 }, 1.3, 0.3)
     // the movable wall comes out of its pocket, and goes back
-    to({ legend: 0 }, 2.25, 0.2)
     to({ divide: 1 }, 3.2, 1.35)
     to({ divide: 0 }, 6.35, 0.6)
-    to({ legend: 1 }, 6.8, 0.2)
   },
 }

@@ -1,7 +1,7 @@
 import { ButtonLink } from '@/components/ui/button-link'
 import { Icon } from '@/components/ui/icon'
 import { ReadMore } from '@/components/ui/read-more'
-import { Focus, Groups } from '@/components/home/legend'
+import { Scenes } from '@/components/home/legend'
 import { Still } from '@/components/home/still'
 import { arrowsHorizontal } from '@/icons/paths'
 
@@ -58,10 +58,9 @@ export function ReelAuditorium() {
               <span className="see">Beautiful to look&nbsp;at.</span>{' '}
               <span className="feel">Better to&nbsp;experience.</span>
             </h2>
-            <Groups reel={1} />
           </div>
         </section>
-        <Focus reel={1} back="Auditorium" />
+        <Scenes reel={1} />
         <section className="chapter low" id="untreated">
           <Still
             name="echo"

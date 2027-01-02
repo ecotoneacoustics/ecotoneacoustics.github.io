@@ -419,9 +419,26 @@ html:not(.film) .aside .button {
 .say span {
   display: block;
 }
-/* a room that stands still: its name, its two groups and the ways on. When one looks closer at something, these words step back */
+/* a room that stands still: its name, the sign to scroll and the ways on. In its scenes these words step back */
 .film .stop .copy {
   transition: none;
+}
+.cue {
+  display: none;
+}
+.film .cue {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--bright);
+}
+.cue .mouse {
+  width: 20px;
+  height: 33px;
+  --far: 11px;
+}
+.cue .mouse::after {
+  top: 6px;
 }
 .swap {
   display: grid;

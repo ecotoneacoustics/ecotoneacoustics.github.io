@@ -1,10 +1,10 @@
 /* The components of the rooms, and the clocks of the reels: 1 auditorium, 2 office, 3 classroom, 4 mini theatre.
-   Every component can be looked at from close by. That is never part of the scroll: each room has two groups (GROUPS), a button for each of them stands in the picture, and the camera goes to the
-   component when it is asked to (features/film/legend.ts). So the walk stays short, and nobody has to scroll through a list.
+   Every room is told in two scenes (SCENES), one after the other, by scrolling alone. In a scene the camera stands where one sees two or three components at once. Each of them has its name and one line of words at the left,
+   and a thin line leads from there to the component. Pressed, the camera goes to this one component and its words open (features/film/legend.ts).
 
    A component: id, reel = its room
      eye, to, fov   where the camera stands and what it looks at (metres). The words stand on the left, so the picture is moved to the right by itself
-     point          where the thin line from the words ends (else it is "to"), spot = where its small number stands while one sees the whole room
+     point          where the thin line from the words ends (else it is "to"), spot = the same while one sees the whole scene
      box            the component: everything outside this box gets darker. dim = how much of that (0 to 1)
      num            numbers of the picture while it is told (features/film/reels), for example the lamps
      tall           other values for upright screens
@@ -12,8 +12,9 @@
      eye, to, fov, tall   where the camera goes; without them it stays where the part before it was
      box (of inside)   the piece that opens: everything around it gets darker
      mark   where the small number stands, num = numbers of the picture that are different for this part
+   A scene: tell = its components from top to bottom, span = from when to when it is there. Only the hall has that, it is scrolled; in the rooms each turn of the wheel leads to the next scene (features/film/film-page.ts).
    A note of the walk (walk: true, from and to in walk time) belongs to the clock, like the movable wall of the office.
-   The words are in src/components/home (Story), the drawing on the page is in features/film/annotation.ts, what moves in the building is in features/film/reels/. */
+   The words are in src/components/home (Story, Focus), the drawing on the page is in features/film/annotation.ts, what moves in the building is in features/film/reels/. */
 
 import type { Point } from '@/engine/types'
 
@@ -31,7 +32,7 @@ interface Part extends Lens {
   tall?: Lens
   view?: { wide: number[]; tall: number[] } | null
 }
-/** a component, or a note of the walk */
+/** a component, a scene of several components, or a note of the walk */
 export interface Beat extends Lens {
   id: string
   reel: number
@@ -42,6 +43,8 @@ export interface Beat extends Lens {
   num?: Record<string, number>
   tall?: any
   inside?: { num?: Record<string, number>; box?: Point[]; parts: Part[] }
+  tell?: string[]
+  span?: [from: number, to: number]
   walk?: boolean
   from?: number
   to?: any
@@ -76,7 +79,7 @@ const C_DISCS = box(C(0.8, 1.2, 3.1), C(10, 9.4, 3.7)),
   C_FELT = box(C(-0.2, 0.2, 0.7), C(0.15, 9.6, 3)),
   C_FLOOR = box(C(0, 0, -0.1), C(10.4, 10.6, 0.06)),
   C_SLATS = box(C(0.2, 10.4, 0), C(10.4, 10.7, 3.6))
-export const BEATS: Beat[] = [
+const PARTS: Beat[] = [
   // ---- the hall. The sound starts at the loudspeakers and is on its way while the other parts are told
   {
     id: 'hall-speakers',
@@ -212,6 +215,7 @@ export const BEATS: Beat[] = [
     to: [27.4, 3.9, -2.6],
     fov: 50,
     point: [27.8, 3.5, -4.0],
+    tall: { spot: [27.8, 4.3, -12.6] },
     box: WALL,
     num: { house: 0.42, wallLamps: 1, ceilLamps: 0.7, stageLamps: 0.8 },
     inside: {
@@ -264,7 +268,7 @@ export const BEATS: Beat[] = [
     fov: 44,
     spot: [12, 0, -7.6],
     point: [2.9, 0, -5.0],
-    tall: { spot: [18, 1.5, -6], point: [2.75, 0, -4.6] },
+    tall: { spot: [13, 0, -7.2], point: [2.75, 0, -4.6] },
     num: { house: 0.62, wallLamps: 0.8, ceilLamps: 0.8, stageLamps: 0.8 },
     inside: {
       num: { peel: 1, sound: 0, spot: 0.7, sxx: 2.7, syy: 3.4, szz: -5.9, spotSize: 2.6 },
@@ -289,7 +293,7 @@ export const BEATS: Beat[] = [
     to: T(3.2, 4.8, 1.45),
     fov: 52,
     point: T(3.24, 4.2, 1.6),
-    tall: { spot: T(3.24, 6.2, 1.9) },
+    tall: { spot: T(3.24, 5, 1.8) },
     box: T_WALL,
     inside: {
       box: box(T(2.35, 4.3, 0), T(3.45, 5.85, 3)),
@@ -348,9 +352,9 @@ export const BEATS: Beat[] = [
     eye: T(1.5, 5.95, 0.95),
     to: T(0.75, 5.25, 0.02),
     fov: 46,
-    spot: T(1.6, 6.3, 0),
+    spot: T(-0.4, 5.65, 0),
     point: T(0.6, 5.5, 0),
-    tall: { spot: T(-0.7, 6, 0), point: T(0.78, 5.36, 0) },
+    tall: { spot: T(-0.15, 4.9, 0), point: T(0.78, 5.36, 0) },
     inside: {
       num: { peel: 1 },
       parts: [
@@ -403,6 +407,7 @@ export const BEATS: Beat[] = [
     fov: 50,
     spot: O(10.9, 7, 1.8),
     point: O(10.9, 4.0, 1.7),
+    tall: { spot: O(10.9, 6.6, 2.35) },
     box: O_FELT,
   },
   {
@@ -412,6 +417,7 @@ export const BEATS: Beat[] = [
     to: O(8.4, 7.4, 1.5),
     fov: 50,
     point: O(8.2, 7.44, 1.8),
+    tall: { spot: O(8.2, 7.44, 1.35) },
     box: O_SLATS,
     inside: {
       num: { slits: 1, hold: 0.8 },
@@ -429,7 +435,7 @@ export const BEATS: Beat[] = [
     to: C(3.8, 6.4, 2.75),
     fov: 56,
     point: C(3.4, 5.35, 3.27),
-    tall: { spot: C(5.6, 6.5, 3.2) },
+    tall: { spot: C(3.6, 5.5, 3.2) },
     box: C_DISCS,
     inside: {
       num: { disc: 1, hold: 0.7 },
@@ -472,6 +478,7 @@ export const BEATS: Beat[] = [
     fov: 50,
     spot: C(7, 9.6, 0),
     point: C(5.6, 8.6, 0),
+    tall: { spot: C(3, 9.6, 0) },
     box: C_FLOOR,
     inside: {
       num: { peel: 1, hold: 0.5 },
@@ -488,6 +495,7 @@ export const BEATS: Beat[] = [
     eye: C(5.2, 6.6, 1.55),
     to: C(2.1, 10.5, 1.6),
     fov: 50,
+    spot: C(2.1, 10.5, 1.5),
     point: C(1.7, 10.5, 1.7),
     box: C_SLATS,
     inside: {
@@ -501,26 +509,85 @@ export const BEATS: Beat[] = [
   // ---- the movable wall of the office, after the others
   { id: 'office-divider', reel: 2, walk: true, from: 5.15, to: 6.3, point: O(5.33, 3.7, 1.9) },
 ]
-/** the two groups of every room. Their buttons stand in the picture, the first component is shown first */
-export interface Group {
-  id: string
-  reel: number
+export interface Scene extends Beat {
   tell: string[]
 }
-export const GROUPS: Group[] = [
-  { id: 'hall-sound', reel: 1, tell: ['hall-speakers', 'hall-ceiling', 'hall-walls'] },
-  { id: 'hall-rows', reel: 1, tell: ['hall-seats', 'hall-floor'] },
-  { id: 'office-air', reel: 2, tell: ['office-ceiling', 'office-glass'] },
-  { id: 'office-wall', reel: 2, tell: ['office-panels', 'office-slats'] },
-  { id: 'class-air', reel: 3, tell: ['class-ceiling', 'class-walls'] },
-  { id: 'class-base', reel: 3, tell: ['class-floor', 'class-slats'] },
-  { id: 'theatre-shell', reel: 4, tell: ['theatre-walls', 'theatre-ceiling'] },
-  { id: 'theatre-rows', reel: 4, tell: ['theatre-seats', 'theatre-floor'] },
+/** the two scenes of every room, in the order in which they are seen */
+export const SCENES: Scene[] = [
+  {
+    id: 'hall-sound',
+    reel: 1,
+    tell: ['hall-speakers', 'hall-ceiling', 'hall-walls'],
+    span: [8.95, 10.45],
+    eye: [0, 3.5, 0.2],
+    to: [14, 4.7, -10],
+    fov: 52,
+    tall: { to: [14, 4.9, -12.5], fov: 80 },
+  },
+  {
+    id: 'hall-rows',
+    reel: 1,
+    tell: ['hall-seats', 'hall-floor'],
+    span: [10.45, 11.95],
+    eye: [3.4, 4.2, -9.4],
+    to: [14, 1.6, -1],
+    fov: 52,
+    tall: { to: [14, 1.2, -4.5] },
+  },
+  {
+    id: 'office-air',
+    reel: 2,
+    tell: ['office-ceiling', 'office-glass'],
+    eye: O(8.6, 1.0, 1.6),
+    to: O(3.6, 7.2, 2.0),
+    fov: 60,
+  },
+  {
+    id: 'office-wall',
+    reel: 2,
+    tell: ['office-panels', 'office-slats'],
+    eye: O(4.8, 1.6, 1.6),
+    to: O(9.8, 6.6, 1.6),
+    fov: 58,
+  },
+  {
+    id: 'class-air',
+    reel: 3,
+    tell: ['class-ceiling', 'class-walls'],
+    eye: C(8.6, 2.0, 1.7),
+    to: C(1.8, 6.4, 2.3),
+    fov: 58,
+  },
+  {
+    id: 'class-base',
+    reel: 3,
+    tell: ['class-slats', 'class-floor'],
+    eye: C(8.6, 4.2, 1.75),
+    to: C(3.6, 10.2, 1.1),
+    fov: 58,
+  },
+  {
+    id: 'theatre-shell',
+    reel: 4,
+    tell: ['theatre-ceiling', 'theatre-walls'],
+    eye: T(-2.5, 0.7, 1.75),
+    to: T(1.7, 5.2, 2.0),
+    fov: 60,
+  },
+  {
+    id: 'theatre-rows',
+    reel: 4,
+    tell: ['theatre-seats', 'theatre-floor'],
+    eye: T(2.3, 6.9, 1.9),
+    to: T(-0.4, 2.6, 0.2),
+    fov: 58,
+  },
 ]
+export const BEATS: Beat[] = [...PARTS, ...SCENES]
 // ---- the clock
-/** In the finished hall the walk rests for a while, so there is time for its two groups: at walk time REST it stops for PAUSE steps */
+/** In the finished hall the walk rests while its two scenes are told: at walk time REST it stops for PAUSE steps */
 export const REST = 8.6
-export const PAUSE = 0.9
+export const PAUSE = 3.4
 /** walk time of a room to film time. The time where the walk rests means the moment before that */
 export const filmTime = (t: number, reel: number): number => t + (reel === 1 && t > REST + 1e-6 ? PAUSE : 0)
 
@@ -558,5 +625,12 @@ export const viewOf = (b: Beat, part: number) => (part < 0 || !b.inside ? b.view
 /** the note of the walk that is on at a moment, if there is one */
 export const noteAt = (reel: number, t: number): Beat | null =>
   BEATS.find((b) => b.walk && b.reel === reel && t >= b.first - 0.1 && t < b.last) || null
-/** the components of a room, in the order of its groups */
-export const toldIn = (reel: number): Beat[] => GROUPS.filter((g) => g.reel === reel).flatMap((g) => g.tell.map(beat))
+/** the scenes of a room */
+export const scenesIn = (reel: number): Scene[] => SCENES.filter((c) => c.reel === reel)
+/** the scene a component is told in, or the scene itself */
+export const sceneOf = (b: Beat): Scene => SCENES.find((c) => c.id === b.id || c.tell.includes(b.id))!
+/** the scene that is there at a moment of the scrolled film */
+export const sceneAt = (t: number): Scene | null =>
+  SCENES.find((c) => c.span && t >= c.span[0] && t < c.span[1]) ?? null
+/** the middle of its time */
+export const middleOf = ({ span }: Scene): number => (span ? (span[0] + span[1]) / 2 : 0)

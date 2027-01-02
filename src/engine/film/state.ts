@@ -68,7 +68,6 @@ const EMPTY = {
   nearOf: 0,
   part: -1,
   deep: 0,
-  legend: 0,
   turn: 0,
   hx: 0,
   hy: 0,
@@ -76,7 +75,7 @@ const EMPTY = {
   hsx: 1,
   hsy: 1,
   hsz: 1,
-  held: 0, // a component that is looked at (features/film/legend.ts): how far the camera is with it, which beat, which part of it (-1 = all of it), how far its inside is open. legend: the small numbers on the whole room are there. turn: counts on whenever something of this changes. hx to held: the box around the component, its middle and half its size, and how dark everything outside is
+  held: 0, // a component that is looked at (features/film/legend.ts): how far the camera is with it, which beat, which part of it (-1 = all of it), how far its inside is open. turn: counts on whenever something of this changes. hx to held: the box around the component, its middle and half its size, and how dark everything outside is
   dots: 1,
   run: 1,
   low: 1,
@@ -151,7 +150,6 @@ export const signature = (s: FilmState): string =>
     s.near,
     s.nearOf,
     s.part,
-    s.legend,
     s.turn,
     s.screen + s.row + s.passLamps,
     s.sound > 0.002 ? 1 : 0,
