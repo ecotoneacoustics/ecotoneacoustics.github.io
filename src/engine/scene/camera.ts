@@ -313,6 +313,7 @@ export class Rig {
   }
   /** the camera of a reel. path: 0 auditorium, 1 office, 2 classroom. pane: shape of the part of the window this picture gets, if it is not all of it */
   apply(t, path = 0, pane = 0) {
+    if (!pane) this.lift(path, t) // works out its plan first: that sends this camera through all the rooms, so it must not happen while the camera is being placed
     const [wide, tall] = this.paths[path],
       a = wide.at(t),
       b = this.mix > 0 ? tall.at(t) : a,
