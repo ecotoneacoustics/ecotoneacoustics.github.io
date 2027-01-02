@@ -113,7 +113,7 @@ export const filmTexts: Record<string, (tl: FilmLine) => void> = {
     const W = (t) => filmTime(t, 2)
     stop(tl, 'office', 'office-stop')
     // while the movable wall is shown, these words step back
-    const copy = $('#office-stop .copy'),
+    const copy = $$('#office-stop :is(.copy, .cue)'),
       shade = $('.veil-office .shade-corner')
     tl.to(copy, { y: -22, autoAlpha: 0, duration: 0.2, ease: 'power1.in' }, 2.25)
     tl.to(shade, { opacity: 0, duration: 0.3 }, 2.25)

@@ -12,7 +12,7 @@ interface Props {
   vr: string
   still: { name: string; alt: string }
 }
-/** Where one stands after the way into a room: its name, the sign that scrolling leads on to its two scenes, and the ways on */
+/** Where one stands after the way into a room: its name and the ways on, and at the foot of the picture, where the landing page begins with the same one, the sign that scrolling leads on to its two scenes. Phones and small tablets do without the sign */
 export function RoomStop({ id, name, first, then, vr, still }: Props) {
   return (
     <section className="chapter low place stop" id={id}>
@@ -23,10 +23,6 @@ export function RoomStop({ id, name, first, then, vr, still }: Props) {
           <p className="swap-first">{first}</p>
           <p className="swap-then">{then}</p>
         </div>
-        <p className="cue">
-          <i className="mouse" aria-hidden="true" />
-          <span>Scroll to look&nbsp;closer</span>
-        </p>
         <div className="actions pair">
           <ButtonLink href={`/vr-visualisation/?room=${vr}`} look="prime" arrow>
             Explore VR Visualisation
@@ -36,6 +32,10 @@ export function RoomStop({ id, name, first, then, vr, still }: Props) {
           </ButtonLink>
         </div>
       </div>
+      <p className="cue" aria-hidden="true">
+        <i className="mouse" />
+        <span>Scroll to look&nbsp;closer</span>
+      </p>
     </section>
   )
 }

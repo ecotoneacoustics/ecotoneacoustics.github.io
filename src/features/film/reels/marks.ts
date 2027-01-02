@@ -6,7 +6,7 @@ const A = (t) => filmTime(t, 1)
 /** where on the clock of the scrolled film */
 export const marks: Record<string, number> = {
   home: 0,
-  auditorium: 0.8,
+  auditorium: 0, // the hall begins with the first picture of the page
   hall: 8.55,
   untreated: A(10.55),
   compare: A(11.75),
